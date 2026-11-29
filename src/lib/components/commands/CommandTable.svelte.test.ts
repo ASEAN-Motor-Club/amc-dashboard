@@ -27,3 +27,15 @@ it('CMD-W-01 renders one row per visible command and web badges only for panel c
     ),
   ).toBe(true);
 });
+
+it('CH-CMD-01 web badges link to the production webPanel path exactly once', async () => {
+  const visible = visibleCommands(COMMANDS_PAYLOAD.commands, 'All', false);
+  await render(CommandTable, { commands: visible });
+  const hrefs = page
+    .getByTestId('web-badge')
+    .elements()
+    .map((badge) => badge.getAttribute('href'));
+  // Production webPanel values already include /dashboard; the component must
+  // not prefix a second copy (/dashboard/dashboard/bank).
+  expect(hrefs).toEqual(['/dashboard/bank', '/dashboard/jobs']);
+});

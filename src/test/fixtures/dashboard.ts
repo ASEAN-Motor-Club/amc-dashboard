@@ -369,7 +369,7 @@ export const COMMANDS_PAYLOAD: CommandsResponse = {
       description: 'Show your balance and recent ledger.',
       category: 'Money',
       deprecated: false,
-      webPanel: '/bank',
+      webPanel: '/dashboard/bank',
     },
     {
       command: 'jobs',
@@ -377,7 +377,7 @@ export const COMMANDS_PAYLOAD: CommandsResponse = {
       description: 'List active delivery jobs.',
       category: 'Jobs',
       deprecated: false,
-      webPanel: '/jobs',
+      webPanel: '/dashboard/jobs',
     },
     {
       command: 'tp',

@@ -237,10 +237,21 @@ describe('remaining dashboard pages (browser)', () => {
   });
 
   it('CMD-W-01 row count equals the payload and web badges mark panel commands', async () => {
-    await page.goto(`${appUrl}/dashboard/commands`, { waitUntil: 'domcontentloaded' });
+    // Wait for hydration before driving the reactive deprecated filter.
+    await page.goto(`${appUrl}/dashboard/commands`, { waitUntil: 'networkidle' });
     await page.getByTestId('command-row').first().waitFor({ state: 'visible' });
     expect(await page.getByTestId('command-row').count()).toBe(3);
     expect(await page.getByTestId('web-badge').count()).toBe(2);
+    // CH-CMD-01: no badge may double the /dashboard prefix that production payloads carry.
+    expect(await page.locator('a[href^="/dashboard/dashboard"]').count()).toBe(0);
+    const badgeHrefs = await page
+      .getByTestId('web-badge')
+      .evaluateAll((badges: Element[]) => badges.map((badge) => badge.getAttribute('href')));
+    expect(badgeHrefs).toEqual(
+      COMMANDS_PAYLOAD.commands
+        .filter((command) => command.webPanel)
+        .map((command) => command.webPanel),
+    );
     await page.getByTestId('deprecated-filter').check();
     expect(await page.getByTestId('command-row').count()).toBe(COMMANDS_PAYLOAD.commands.length);
     await noCanary();
