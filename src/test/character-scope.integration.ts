@@ -8,8 +8,19 @@ import { createServer, type AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ALT_DASHBOARD_PAYLOADS } from './fixtures/dashboard';
-import { startMockBackend, type DashboardEndpoint, type MockBackend } from './mock-backend';
+import {
+  ALT_DASHBOARD_PAYLOADS,
+  BANK_PAYLOAD,
+  ME_PAYLOAD,
+  OTHER_CHARACTER_CANARY,
+} from './fixtures/dashboard';
+import {
+  startMockBackend,
+  type DashboardEndpoint,
+  type DashboardResponseOverride,
+  type MockBackend,
+  type MockBackendOptions,
+} from './mock-backend';
 import { TEST_SECRET, signedCharacter, signedSession } from './session-fixture';
 
 let backend: MockBackend;
@@ -18,6 +29,10 @@ let browser: Browser;
 let page: Page;
 let appUrl: string;
 let serverLog = '';
+
+/** Mutable by reference so tests can swap responses between navigations. */
+const responses: Partial<Record<DashboardEndpoint, DashboardResponseOverride>> = {};
+const backendOptions: MockBackendOptions = { dashboardResponses: responses };
 
 async function freePort(): Promise<number> {
   const probe = createServer();
@@ -46,11 +61,13 @@ function callsFor(endpoint: DashboardEndpoint) {
 }
 
 beforeAll(async () => {
-  backend = await startMockBackend({
-    dashboardResponses: Object.fromEntries(
+  Object.assign(
+    responses,
+    Object.fromEntries(
       Object.entries(ALT_DASHBOARD_PAYLOADS).map(([endpoint, body]) => [endpoint, { body }]),
     ),
-  });
+  );
+  backend = await startMockBackend(backendOptions);
   const port = await freePort();
   appUrl = `http://127.0.0.1:${port}`;
   app = spawn(
@@ -142,5 +159,56 @@ describe('character-scoped loads (browser)', () => {
     expect(calls.every((request) => !new URLSearchParams(request.query).has('character_id'))).toBe(
       true,
     );
+  });
+
+  it('CH-UI-04 the second character is named and its scoped values are visible', async () => {
+    await page.goto(`${appUrl}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await expect
+      .poll(async () => (await page.getByTestId('character-scope').textContent()) ?? '')
+      .toContain('Viewing SecondAlt');
+    expect(await page.getByTestId('summary-deliveries').textContent()).toContain('1');
+    expect(await page.getByText('Your characters (switch in header)').count()).toBe(1);
+
+    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'domcontentloaded' });
+    expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
+    expect(await page.getByTestId('bank-balance').textContent()).toContain('777,777');
+    expect(await page.getByText(OTHER_CHARACTER_CANARY, { exact: true }).count()).toBe(1);
+
+    await page.goto(`${appUrl}/dashboard/deliveries?days=7`, { waitUntil: 'domcontentloaded' });
+    expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
+    expect(await page.getByTestId('delivery-row').count()).toBe(1);
+
+    await page.goto(`${appUrl}/dashboard/jobs`, { waitUntil: 'domcontentloaded' });
+    expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
+    expect(await page.getByTestId('history-row').first().textContent()).toContain(
+      OTHER_CHARACTER_CANARY,
+    );
+    expect(await page.getByText('Active jobs (server-wide)').count()).toBe(1);
+
+    await page.goto(`${appUrl}/dashboard/gov`, { waitUntil: 'domcontentloaded' });
+    expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
+    expect(await page.getByTestId('gov-status').textContent()).toContain(
+      'Not currently an employee',
+    );
+  });
+
+  it('CH-UI-04 no selection shows an empty notice and sends no character id', async () => {
+    backendOptions.meBody = { ...ME_PAYLOAD, characters: [] };
+    responses.bank = {
+      body: { ...BANK_PAYLOAD, character_id: null, character_name: null },
+    };
+    backend.requests.length = 0;
+    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('character-empty').waitFor({ state: 'visible' });
+    await expect
+      .poll(async () => (await page.getByTestId('character-scope').textContent()) ?? '')
+      .toContain('No character selected');
+    const calls = callsFor('bank');
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every((request) => !new URLSearchParams(request.query).has('character_id'))).toBe(
+      true,
+    );
+    delete responses.bank;
+    delete backendOptions.meBody;
   });
 });

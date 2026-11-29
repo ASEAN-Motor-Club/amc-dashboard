@@ -6,7 +6,7 @@
 </script>
 
 <section aria-label="Active jobs" class="space-y-4">
-  <h2 class="text-lg font-semibold">Active jobs</h2>
+  <h2 class="text-lg font-semibold">Active jobs (server-wide)</h2>
   {#if active.length === 0}
     <p data-testid="jobs-empty" class="text-sm text-slate-400">No active jobs.</p>
   {:else}
