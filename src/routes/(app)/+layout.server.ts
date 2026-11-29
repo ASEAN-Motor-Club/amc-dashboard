@@ -1,4 +1,3 @@
-import { dashboardFetch } from '$lib/server/api';
 import {
   CHARACTER_COOKIE,
   CHARACTER_COOKIE_V2,
@@ -9,7 +8,7 @@ import {
   verifyCharacter,
   verifyLegacyCharacter,
 } from '$lib/server/session';
-import type { CharacterSummary, MeResponse } from '$lib/types';
+import type { CharacterSummary } from '$lib/types';
 import { redirect } from '@sveltejs/kit';
 import { getEnv, isSecureOrigin } from '../../env';
 import type { LayoutServerLoad } from './$types';
@@ -23,7 +22,7 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
   }
 
   const env = getEnv();
-  const me = await dashboardFetch<MeResponse>('/dashboard/me', locals);
+  const me = await locals.me();
   // Characters whose GUID is null (or malformed) have no stable identity:
   // they are excluded from the selector and can never become the selection.
   const selectable: SelectableCharacter[] =

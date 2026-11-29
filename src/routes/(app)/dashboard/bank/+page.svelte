@@ -1,11 +1,15 @@
 <script lang="ts">
   import BankSummary from '$lib/components/bank/BankSummary.svelte';
   import LedgerTable from '$lib/components/bank/LedgerTable.svelte';
-  import FetchError from '$lib/components/FetchError.svelte';
+  import WithdrawalForm from '$lib/components/bank/WithdrawalForm.svelte';
+  import BarChart from '$lib/components/charts/BarChart.svelte';
+  import LineChart from '$lib/components/charts/LineChart.svelte';
   import CharacterScope from '$lib/components/CharacterScope.svelte';
-  import type { PageData } from './$types';
+  import FetchError from '$lib/components/FetchError.svelte';
+  import { cashflowPoints } from '$lib/ledger';
+  import type { ActionData, PageData } from './$types';
 
-  let { data }: { data: PageData } = $props();
+  let { data, form = null }: { data: PageData; form?: ActionData | null } = $props();
 </script>
 
 <svelte:head>
@@ -24,7 +28,57 @@
       characterName={data.bank.data.character_name}
     />
     <BankSummary bank={data.bank.data} />
-    <LedgerTable entries={data.bank.data.ledger} />
+
+    {#if data.balanceSeries.state === 'ok'}
+      <section
+        data-testid="bank-balance-sparkline"
+        aria-label="Bank balance series"
+        class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
+      >
+        <h2 class="text-lg font-semibold">Balance over 30 days</h2>
+        <div class="mt-4">
+          <LineChart
+            points={data.balanceSeries.data.points}
+            title="Bank balance · 30 days"
+            description="Daily closing balance over 30 days"
+          />
+        </div>
+      </section>
+    {/if}
+
+    <WithdrawalForm balance={data.bank.data.balance} {form} />
+
+    {#if data.ledger.state === 'ok'}
+      <section
+        data-testid="bank-cashflow-bars"
+        aria-label="Bank cashflow series"
+        class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
+      >
+        <h2 class="text-lg font-semibold">Daily cashflow</h2>
+        <div class="mt-4">
+          <BarChart
+            points={cashflowPoints(data.ledger.data.items)}
+            title="Daily cashflow"
+            description="Net credits minus debits each day, derived from this page of the ledger"
+          />
+        </div>
+      </section>
+
+      <LedgerTable
+        items={data.ledger.data.items}
+        page={data.query.page}
+        limit={data.query.limit}
+        total={data.ledger.data.total}
+        direction={data.query.direction}
+        hasMore={data.ledger.data.has_more}
+      />
+    {:else}
+      <FetchError
+        state={data.ledger.state === 'error' ? 'error' : data.ledger.state}
+        resource="bank ledger"
+        status={data.ledger.state === 'error' ? data.ledger.status : undefined}
+      />
+    {/if}
   {:else if data.bank.state === 'error'}
     <FetchError state="error" status={data.bank.status} resource="bank data" />
   {:else}

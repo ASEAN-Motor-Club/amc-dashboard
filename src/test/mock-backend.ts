@@ -13,10 +13,19 @@ import {
   ME_PAYLOAD,
   SYNTHETIC_DISCORD_ID,
   makeBackendJwt,
+  seriesPayload,
 } from './fixtures/dashboard';
-import type { MeResponse } from '../lib/types';
+import type { BankResponse, LedgerItem, LedgerResponse, MeResponse } from '../lib/types';
 
-export type DashboardEndpoint = keyof typeof DASHBOARD_PAYLOADS;
+export type DashboardEndpoint =
+  keyof typeof DASHBOARD_PAYLOADS | 'bank/ledger' | 'series' | 'bank/withdraw';
+
+/** Mutated by withdrawal tests between navigations. */
+export interface WithdrawalOverride {
+  status?: number;
+  code?: string;
+  body?: unknown;
+}
 
 export interface DashboardResponseOverride {
   /** Non-200 status, e.g. 403 with not_member, or 500 for a backend outage. */
@@ -32,6 +41,10 @@ export interface RecordedRequest {
   path: string;
   query: string;
   authorization: string | null;
+  /** Parsed JSON body for POST/PUT calls. */
+  body?: unknown;
+  /** Idempotency-Key header sent with a mutation. */
+  idempotencyKey?: string | null;
 }
 
 export interface MockBackendOptions {
@@ -48,6 +61,8 @@ export interface MockBackendOptions {
    * navigations without restarting the SSR server.
    */
   dashboardResponses?: Partial<Record<DashboardEndpoint, DashboardResponseOverride>>;
+  /** Mutable override for POST /dashboard/bank/withdraw. */
+  withdraw?: WithdrawalOverride;
 }
 
 export interface MockBackend {
@@ -64,11 +79,25 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
     req.on('data', (chunk: Buffer) => body.push(chunk));
     req.on('end', () => {
       const url = new URL(req.url ?? '/', 'http://localhost');
+      const rawBody = Buffer.concat(body).toString('utf8');
+      let parsedBody: unknown = rawBody || undefined;
+      if (rawBody) {
+        try {
+          parsedBody = JSON.parse(rawBody);
+        } catch {
+          // keep the raw string
+        }
+      }
       requests.push({
         method: req.method ?? '',
         path: url.pathname,
         query: url.search,
         authorization: req.headers.authorization ?? null,
+        body: parsedBody,
+        idempotencyKey:
+          typeof req.headers['idempotency-key'] === 'string'
+            ? req.headers['idempotency-key']
+            : null,
       });
 
       const json = (status: number, value: unknown): void => {
@@ -105,6 +134,87 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
         return json(200, options.meBody ?? ME_PAYLOAD);
       }
 
+      if (req.method === 'POST' && url.pathname === '/api/dashboard/bank/withdraw') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        if (!req.headers['idempotency-key']) {
+          return json(400, { error: 'missing_idempotency_key' });
+        }
+        if (options.withdraw?.status && options.withdraw.status !== 200) {
+          return json(options.withdraw.status, {
+            error: options.withdraw.code ?? 'withdrawal_failed',
+          });
+        }
+        const amount = (parsedBody as { amount?: number } | undefined)?.amount ?? 0;
+        return json(
+          200,
+          options.withdraw?.body ?? {
+            amount,
+            balance_after: 125_000 - amount,
+            journal_id: 7788,
+            status: 'ok',
+          },
+        );
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/dashboard/bank/ledger') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        const explicit = options.dashboardResponses?.['bank/ledger'];
+        if (explicit?.status && explicit.status !== 200) {
+          return json(explicit.status, explicit.body ?? { error: explicit.error ?? 'forbidden' });
+        }
+        const guid = url.searchParams.get('character_guid');
+        const bankOverride = options.dashboardResponses?.bank;
+        const bank = ((guid && bankOverride?.byGuid?.[guid]) ??
+          bankOverride?.body ??
+          DASHBOARD_PAYLOADS.bank) as BankResponse;
+        const direction = url.searchParams.get('direction') ?? 'all';
+        let items: LedgerItem[] = (bank?.ledger ?? []).map((entry, index) => ({
+          id: 1000 - index,
+          journal_id: 9000 - index,
+          date: entry.date,
+          created_at: `${entry.date}T00:00:00Z`,
+          description: entry.description,
+          debit: entry.amount < 0 ? -entry.amount : 0,
+          credit: entry.amount > 0 ? entry.amount : 0,
+          amount: entry.amount,
+          account_name: entry.amount < 0 ? 'Loan' : 'Bank',
+        }));
+        if (direction === 'debit') items = items.filter((entry) => entry.debit > 0);
+        if (direction === 'credit') items = items.filter((entry) => entry.credit > 0);
+        const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+        const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
+        const total = items.length;
+        const body: LedgerResponse = {
+          character_id: 1001,
+          character_name: bank?.character_name ?? null,
+          character_guid: bank?.character_guid ?? null,
+          items: items.slice((page - 1) * limit, page * limit),
+          page,
+          limit,
+          total,
+          has_more: page * limit < total,
+        };
+        return json(200, explicit?.body ?? body);
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/dashboard/series') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        const override = options.dashboardResponses?.series;
+        if (override?.status && override.status !== 200) {
+          return json(override.status, override.body ?? { error: override.error ?? 'forbidden' });
+        }
+        if (override?.body) return json(200, override.body);
+        const metric = url.searchParams.get('metric') ?? 'bank_balance';
+        const days = Number(url.searchParams.get('days')) || 30;
+        return json(200, seriesPayload(metric, days));
+      }
+
       if (req.method === 'GET' && url.pathname.startsWith('/api/dashboard/')) {
         const endpoint = url.pathname.slice('/api/dashboard/'.length) as DashboardEndpoint;
         const override = options.dashboardResponses?.[endpoint];
@@ -116,7 +226,11 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
         }
         const guid = url.searchParams.get('character_guid');
         const byGuidBody = guid && override?.byGuid ? override.byGuid[guid] : undefined;
-        const payload = byGuidBody ?? override?.body ?? DASHBOARD_PAYLOADS[endpoint];
+        const payload =
+          byGuidBody ??
+          override?.body ??
+          (DASHBOARD_PAYLOADS as Record<string, unknown>)[endpoint] ??
+          undefined;
         if (!payload) return json(404, { error: 'not found' });
         return json(200, payload);
       }

@@ -259,6 +259,9 @@ describe('character-scoped loads (browser)', () => {
       jobs: [TWIN_CANARY_A, TWIN_CANARY_B],
       gov: ['111,111', '222,222'],
       commands: ['', ''],
+      series: ['', ''],
+      'bank/ledger': [TWIN_CANARY_A, TWIN_CANARY_B],
+      'bank/withdraw': ['', ''],
     };
 
     try {

@@ -52,6 +52,52 @@ export interface BankResponse {
   interest_rate: number;
 }
 
+/** Contract of GET /api/dashboard/bank/ledger (full, paginated). */
+export interface LedgerItem {
+  id: number;
+  journal_id: number;
+  /** Date-only 'YYYY-MM-DD'. */
+  date: string;
+  created_at: string;
+  description: string;
+  debit: number;
+  credit: number;
+  /** Signed amount, negative for debits. */
+  amount: number;
+  account_name: string;
+}
+
+export interface LedgerResponse {
+  character_id: number;
+  character_name: string | null;
+  character_guid: string | null;
+  items: LedgerItem[];
+  page: number;
+  limit: number;
+  total: number;
+  has_more: boolean;
+}
+
+/** Contract of POST /api/dashboard/bank/withdraw. */
+export interface WithdrawalResponse {
+  amount: number;
+  balance_after: number;
+  journal_id: number;
+  status: string;
+}
+
+/** Contract of GET /api/dashboard/series. */
+export interface SeriesPoint {
+  date: string;
+  value: number;
+}
+
+export interface SeriesResponse {
+  metric: string;
+  days: number;
+  points: SeriesPoint[];
+}
+
 /** Contract of GET /api/dashboard/deliveries. */
 export interface DeliveryOut {
   timestamp: string;
