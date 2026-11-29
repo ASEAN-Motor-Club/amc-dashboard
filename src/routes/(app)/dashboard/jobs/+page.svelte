@@ -1,5 +1,6 @@
 <script lang="ts">
   import FetchError from '$lib/components/FetchError.svelte';
+  import CharacterScope from '$lib/components/CharacterScope.svelte';
   import JobList from '$lib/components/jobs/JobList.svelte';
   import type { PageData } from './$types';
 
@@ -11,6 +12,10 @@
 <section class="mx-auto max-w-5xl space-y-6">
   <h1 class="text-2xl font-semibold">Jobs</h1>
   {#if data.jobs.state === 'ok'}
+    <CharacterScope
+      characterId={data.jobs.data.character_id}
+      characterName={data.jobs.data.character_name}
+    />
     <JobList active={data.jobs.data.active} history={data.jobs.data.history} />
   {:else}
     <FetchError

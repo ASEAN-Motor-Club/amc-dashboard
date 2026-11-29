@@ -1,11 +1,16 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import { avatarUrl } from '$lib/avatar';
+  import CharacterSelector from '$lib/components/CharacterSelector.svelte';
   import NavLinks from '$lib/components/NavLinks.svelte';
   import type { NavItem } from '$lib/types';
   import type { Snippet } from 'svelte';
   import type { LayoutData } from './$types';
 
   let { data, children }: { data: LayoutData; children: Snippet } = $props();
+
+  // Return to the page the player was viewing after switching characters.
+  const next = $derived(page.url.pathname + page.url.search);
 
   const items: NavItem[] = [
     { label: 'Dashboard', href: '/dashboard' },
@@ -28,7 +33,7 @@
     <a href="/dashboard" class="text-sm font-semibold tracking-wide text-slate-100">
       AMC Dashboard
     </a>
-    <div class="flex items-center gap-3">
+    <div class="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
       <img
         src={avatarUrl(data.session.sub, data.session.avatar)}
         alt=""
@@ -36,7 +41,22 @@
         height="32"
         class="h-8 w-8 shrink-0 rounded-full bg-slate-800"
       />
-      <span class="max-w-[40vw] truncate text-sm text-slate-300">{data.session.name}</span>
+      <span class="max-w-[28vw] truncate text-sm text-slate-300 sm:max-w-[40vw]"
+        >{data.session.name}</span
+      >
+      <CharacterSelector
+        characters={data.characters}
+        selectedId={data.selectedCharacter?.id ?? null}
+        {next}
+      />
+      {#if data.selectedCharacter}
+        <span
+          data-testid="active-character"
+          class="rounded-full border border-sky-800 bg-sky-950/60 px-2.5 py-1 text-xs text-sky-200"
+        >
+          {data.selectedCharacter.name}
+        </span>
+      {/if}
       <form method="post" action="/auth/logout">
         <button
           type="submit"

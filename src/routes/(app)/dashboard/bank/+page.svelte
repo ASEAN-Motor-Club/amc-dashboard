@@ -2,6 +2,7 @@
   import BankSummary from '$lib/components/bank/BankSummary.svelte';
   import LedgerTable from '$lib/components/bank/LedgerTable.svelte';
   import FetchError from '$lib/components/FetchError.svelte';
+  import CharacterScope from '$lib/components/CharacterScope.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -18,6 +19,10 @@
   </div>
 
   {#if data.bank.state === 'ok'}
+    <CharacterScope
+      characterId={data.bank.data.character_id}
+      characterName={data.bank.data.character_name}
+    />
     <BankSummary bank={data.bank.data} />
     <LedgerTable entries={data.bank.data.ledger} />
   {:else if data.bank.state === 'error'}

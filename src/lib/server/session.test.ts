@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHARACTER_COOKIE,
+  CHARACTER_TTL,
   SESSION_COOKIE,
   SESSION_TTL,
   STATE_COOKIE,
   STATE_TTL,
   cookieOptions,
   serializeCookie,
+  signCharacter,
   signSession,
   signState,
   validateNext,
+  verifyCharacter,
   verifySession,
   verifyState,
 } from './session';
@@ -98,6 +102,8 @@ describe('signed state and session cookies', () => {
   it('AUTH-W-04 sets HttpOnly, Secure, SameSite=Lax, Path=/ and the right TTLs', () => {
     expect(STATE_TTL).toBe(600);
     expect(SESSION_TTL).toBe(86400);
+    expect(CHARACTER_TTL).toBe(SESSION_TTL);
+    expect(CHARACTER_COOKIE).toBe('amc_dashboard_character');
 
     const state = serializeCookie(STATE_COOKIE, 'value', cookieOptions(true, STATE_TTL));
     expect(state).toContain(`${STATE_COOKIE}=value`);
@@ -119,5 +125,23 @@ describe('signed state and session cookies', () => {
       path: '/',
       maxAge: 600,
     });
+  });
+
+  it('CH-U-01 signed character ids round-trip and reject forgery, expiry and invalid ids', () => {
+    const cookie = signCharacter(1002, SECRET);
+    expect(verifyCharacter(cookie, SECRET)).toBe(1002);
+    expect(verifyCharacter(cookie, OTHER_SECRET)).toBeNull();
+
+    const tampered = `${cookie.slice(0, -1)}${cookie.endsWith('a') ? 'b' : 'a'}`;
+    expect(verifyCharacter(tampered, SECRET)).toBeNull();
+    expect(verifyCharacter(signCharacter(1002, SECRET, -1), SECRET)).toBeNull();
+
+    expect(verifyCharacter('0', SECRET)).toBeNull();
+    expect(verifyCharacter('abc', SECRET)).toBeNull();
+    expect(verifyCharacter(undefined, SECRET)).toBeNull();
+    // Even correctly signed values must be positive integers.
+    expect(verifyCharacter(signCharacter(0, SECRET), SECRET)).toBeNull();
+    expect(verifyCharacter(signCharacter(-1, SECRET), SECRET)).toBeNull();
+    expect(verifyCharacter(signCharacter(1.5, SECRET), SECRET)).toBeNull();
   });
 });

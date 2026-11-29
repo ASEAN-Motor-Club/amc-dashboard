@@ -70,7 +70,10 @@ function assertScopedCall(endpoint: DashboardEndpoint): void {
   const calls = backend.requests.filter((request) => request.path === `/api/dashboard/${endpoint}`);
   expect(calls.length).toBeGreaterThan(0);
   expect(calls.every((request) => request.authorization?.startsWith('Bearer '))).toBe(true);
-  const denied = ['player_id', 'discord_id', 'playerId', 'discordId', 'character_id'];
+  const denied = ['player_id', 'discord_id', 'playerId', 'discordId'];
+  // Commands is the one endpoint that stays server-wide; the five
+  // per-character endpoints now carry the signed selection explicitly.
+  if (endpoint === 'commands') denied.push('character_id');
   expect(
     calls.some((request) => denied.some((key) => new URLSearchParams(request.query).has(key))),
   ).toBe(false);

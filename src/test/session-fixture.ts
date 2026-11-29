@@ -5,12 +5,15 @@
  */
 
 import {
+  CHARACTER_COOKIE,
+  CHARACTER_TTL,
   SESSION_COOKIE,
   SESSION_TTL,
   STATE_COOKIE,
   STATE_TTL,
   cookieOptions,
   serializeCookie,
+  signCharacter,
   signSession,
   signState,
   type SessionPayload,
@@ -67,6 +70,11 @@ export function expiredSession(claims: SessionClaims = DEFAULT_CLAIMS): CookiePa
 /** Signed with a different key — must be rejected as a forgery. */
 export function forgedSession(claims: SessionClaims = DEFAULT_CLAIMS): CookiePair {
   return signedSession(claims, 'a-different-signing-key');
+}
+
+/** A valid character-selection cookie, signed with the test server's secret. */
+export function signedCharacter(id: number, secret = TEST_SECRET, ttl = CHARACTER_TTL): CookiePair {
+  return { name: CHARACTER_COOKIE, value: signCharacter(id, secret, ttl) };
 }
 
 /** Serialised Set-Cookie string for pure attribute assertions. */

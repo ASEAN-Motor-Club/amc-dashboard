@@ -33,6 +33,9 @@ export interface LedgerEntry {
 }
 
 export interface BankResponse {
+  /** Character context resolved server-side from the signed selection. */
+  character_id: number | null;
+  character_name: string | null;
   balance: number;
   loan_balance: number;
   max_loan: number;
@@ -70,6 +73,8 @@ export interface DeliveryTotals {
 }
 
 export interface DeliveriesResponse {
+  character_id: number | null;
+  character_name: string | null;
   days: number;
   limit: number;
   totals: DeliveryTotals;
@@ -104,6 +109,8 @@ export interface HistoryJobOut {
 }
 
 export interface JobsResponse {
+  character_id: number | null;
+  character_name: string | null;
   active: ActiveJobOut[];
   history: HistoryJobOut[];
 }
@@ -120,6 +127,8 @@ export interface GovEvent {
 }
 
 export interface GovResponse {
+  character_id: number | null;
+  character_name: string | null;
   is_employee: boolean;
   until: string | null;
   contributions: number;
@@ -130,6 +139,8 @@ export interface GovResponse {
 
 /** Contract of GET /api/dashboard/summary. */
 export interface SummaryResponse {
+  character_id: number | null;
+  character_name: string | null;
   characters: number;
   deliveries_30d: number;
   active_jobs: number;

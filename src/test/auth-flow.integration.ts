@@ -113,7 +113,7 @@ describe('dashboard auth (browser)', () => {
     await displayName.waitFor({ state: 'visible' });
     expect(await displayName.isVisible()).toBe(true);
     for (const character of ME_PAYLOAD.characters) {
-      const entry = page.getByText(character.name, { exact: true });
+      const entry = page.getByTestId('characters').getByText(character.name, { exact: true });
       await entry.waitFor({ state: 'visible' });
       expect(await entry.isVisible()).toBe(true);
     }

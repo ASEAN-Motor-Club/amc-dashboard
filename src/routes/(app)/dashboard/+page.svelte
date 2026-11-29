@@ -1,5 +1,6 @@
 <script lang="ts">
   import FetchError from '$lib/components/FetchError.svelte';
+  import CharacterScope from '$lib/components/CharacterScope.svelte';
   import { formatAmount } from '$lib/format';
   import type { PageData } from './$types';
 
@@ -46,6 +47,10 @@
   </div>
 
   {#if data.summary.state === 'ok'}
+    <CharacterScope
+      characterId={data.summary.data.character_id}
+      characterName={data.summary.data.character_name}
+    />
     <div class="grid gap-4 sm:grid-cols-2" data-testid="summary-cards">
       {#each links as link (link.label)}
         <a
@@ -77,7 +82,7 @@
       class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
       data-testid="characters"
     >
-      <h2 class="text-lg font-semibold">Your characters</h2>
+      <h2 class="text-lg font-semibold">Your characters (switch in header)</h2>
       <ul class="mt-2 space-y-1 text-sm text-slate-400">
         {#each data.me.data.characters as character (character.id)}
           <li>{character.name}</li>
