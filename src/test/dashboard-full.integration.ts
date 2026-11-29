@@ -200,6 +200,28 @@ describe('charts (CH-D-04)', () => {
       '90',
     );
   });
+
+  it('CH-D-05 bank balance switches between 30, 90 and 365 days', async () => {
+    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    await page.getByTestId('bank-balance-sparkline').waitFor({ state: 'visible' });
+    const link = page.getByTestId('balance-series-90');
+    expect(await link.getAttribute('aria-current')).toBeNull();
+
+    backend.requests.length = 0;
+    await link.click();
+    await page.waitForURL('**/dashboard/bank?**series=90**');
+    const balanceCalls = callsTo('/api/dashboard/series').filter(
+      (call) => new URLSearchParams(call.query).get('metric') === 'bank_balance',
+    );
+    expect(balanceCalls.length).toBeGreaterThan(0);
+    expect(new URLSearchParams(balanceCalls[0]?.query ?? '').get('days')).toBe('90');
+    await expect
+      .poll(async () => await page.getByTestId('balance-series-90').getAttribute('aria-current'))
+      .toBe('page');
+    expect(
+      await page.getByTestId('bank-balance-sparkline').locator('title').textContent(),
+    ).toContain('90');
+  });
 });
 
 describe('withdrawals (CH-F-02)', () => {

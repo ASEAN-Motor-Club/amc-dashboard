@@ -1,3 +1,4 @@
+import { parseSeriesDays } from '$lib/charts';
 import { randomUUID } from 'node:crypto';
 import { characterPath, dashboardFetch } from '$lib/server/api';
 import { parseLedgerDirection, parseLedgerLimit, parseLedgerPage } from '$lib/ledger';
@@ -12,8 +13,6 @@ import { fail, redirect } from '@sveltejs/kit';
 import { getEnv } from '../../../../env';
 import type { Actions, PageServerLoad } from './$types';
 
-const SPARKLINE_DAYS = 30;
-
 // Everything is fetched through the server-side JWT client. Pagination comes
 // only from the URL; identity comes only from the signed character cookie.
 export const load: PageServerLoad = async ({ locals, parent, url }) => {
@@ -24,6 +23,8 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
     limit: parseLedgerLimit(url.searchParams.get('limit')),
     direction: parseLedgerDirection(url.searchParams.get('direction')),
   };
+  // `series` is independent of ledger pagination, matching deliveries/gov.
+  const seriesDays = parseSeriesDays(url.searchParams.get('series'));
   const ledgerPath = characterPath(
     `/dashboard/bank/ledger?page=${query.page}&limit=${query.limit}&direction=${query.direction}`,
     guid,
@@ -33,11 +34,11 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
     dashboardFetch<BankResponse>(characterPath('/dashboard/bank', guid), locals),
     dashboardFetch<LedgerResponse>(ledgerPath, locals),
     dashboardFetch<SeriesResponse>(
-      characterPath(`/dashboard/series?metric=bank_balance&days=${SPARKLINE_DAYS}`, guid),
+      characterPath(`/dashboard/series?metric=bank_balance&days=${seriesDays}`, guid),
       locals,
     ),
   ]);
-  return { bank, ledger, balanceSeries, query };
+  return { bank, ledger, balanceSeries, query, seriesDays };
 };
 
 export const actions = {

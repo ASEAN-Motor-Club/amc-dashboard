@@ -7,6 +7,7 @@
   import CharacterScope from '$lib/components/CharacterScope.svelte';
   import FetchError from '$lib/components/FetchError.svelte';
   import { cashflowPoints } from '$lib/ledger';
+  import { SERIES_DAYS } from '$lib/charts';
   import type { ActionData, PageData } from './$types';
 
   let { data, form = null }: { data: PageData; form?: ActionData | null } = $props();
@@ -35,12 +36,29 @@
         aria-label="Bank balance series"
         class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
       >
-        <h2 class="text-lg font-semibold">Balance over 30 days</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-semibold">Balance over {data.seriesDays} days</h2>
+          <nav aria-label="Balance series window" class="flex flex-wrap gap-2">
+            {#each SERIES_DAYS as option (option)}
+              <a
+                href={`/dashboard/bank?page=${data.query.page}&limit=${data.query.limit}&direction=${data.query.direction}&series=${option}`}
+                data-testid={`balance-series-${option}`}
+                aria-current={option === data.seriesDays ? 'page' : undefined}
+                class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===
+                data.seriesDays
+                  ? 'bg-slate-700 text-slate-50'
+                  : 'text-slate-300 hover:bg-slate-800'}"
+              >
+                {option} days
+              </a>
+            {/each}
+          </nav>
+        </div>
         <div class="mt-4">
           <LineChart
             points={data.balanceSeries.data.points}
-            title="Bank balance · 30 days"
-            description="Daily closing balance over 30 days"
+            title={`Bank balance · ${data.seriesDays} days`}
+            description="Daily closing checking-account balance over the selected window"
           />
         </div>
       </section>
