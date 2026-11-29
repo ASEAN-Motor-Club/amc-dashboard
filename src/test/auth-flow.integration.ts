@@ -93,7 +93,9 @@ describe('dashboard auth (browser)', () => {
 
     await page.getByRole('heading', { name: 'Overview' }).waitFor({ state: 'visible' });
     expect(await page.getByRole('heading', { name: 'Overview' }).isVisible()).toBe(true);
-    const displayName = page.getByText(ME_PAYLOAD.discord_name, { exact: true });
+    const displayName = page.getByText(ME_PAYLOAD.discord_name ?? 'Synthetic Member', {
+      exact: true,
+    });
     await displayName.waitFor({ state: 'visible' });
     expect(await displayName.isVisible()).toBe(true);
     for (const character of ME_PAYLOAD.characters) {

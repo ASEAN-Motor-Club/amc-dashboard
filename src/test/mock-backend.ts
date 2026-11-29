@@ -8,6 +8,7 @@
 import { createServer, type Server } from 'node:http';
 import type { Page } from 'playwright';
 import {
+  DASHBOARD_PAYLOADS,
   DISCORD_CONFIG,
   ME_PAYLOAD,
   SYNTHETIC_DISCORD_ID,
@@ -15,9 +16,19 @@ import {
 } from './fixtures/dashboard';
 import type { MeResponse } from '../lib/types';
 
+export type DashboardEndpoint = keyof typeof DASHBOARD_PAYLOADS;
+
+export interface DashboardResponseOverride {
+  /** Non-200 status, e.g. 403 with not_member, or 500 for a backend outage. */
+  status?: number;
+  error?: string;
+  body?: unknown;
+}
+
 export interface RecordedRequest {
   method: string;
   path: string;
+  query: string;
   authorization: string | null;
 }
 
@@ -30,6 +41,11 @@ export interface MockBackendOptions {
   meError?: string;
   /** Override the /dashboard/me success payload. */
   meBody?: MeResponse;
+  /**
+   * Mutable by reference: a test can change one endpoint's response between
+   * navigations without restarting the SSR server.
+   */
+  dashboardResponses?: Partial<Record<DashboardEndpoint, DashboardResponseOverride>>;
 }
 
 export interface MockBackend {
@@ -49,6 +65,7 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
       requests.push({
         method: req.method ?? '',
         path: url.pathname,
+        query: url.search,
         authorization: req.headers.authorization ?? null,
       });
 
@@ -84,6 +101,20 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
           return json(options.meStatus, { error: options.meError ?? 'forbidden' });
         }
         return json(200, options.meBody ?? ME_PAYLOAD);
+      }
+
+      if (req.method === 'GET' && url.pathname.startsWith('/api/dashboard/')) {
+        const endpoint = url.pathname.slice('/api/dashboard/'.length) as DashboardEndpoint;
+        const override = options.dashboardResponses?.[endpoint];
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        if (override?.status && override.status !== 200) {
+          return json(override.status, override.body ?? { error: override.error ?? 'forbidden' });
+        }
+        const payload = override?.body ?? DASHBOARD_PAYLOADS[endpoint];
+        if (!payload) return json(404, { error: 'not found' });
+        return json(200, payload);
       }
 
       return json(404, { error: 'not found' });

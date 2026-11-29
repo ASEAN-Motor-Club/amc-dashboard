@@ -7,7 +7,7 @@ export interface CharacterSummary {
 /** Contract of GET /api/dashboard/me. */
 export interface MeResponse {
   player_id: number;
-  discord_name: string;
+  discord_name: string | null;
   verified: boolean;
   member: boolean;
   characters: CharacterSummary[];
@@ -16,4 +16,137 @@ export interface MeResponse {
 export interface NavItem {
   label: string;
   href?: string;
+}
+
+/** Contract of GET /api/dashboard/bank. */
+export interface BankNpl {
+  period_days: number;
+  is_npl: boolean;
+  repaid: number;
+  required: number;
+}
+
+export interface LedgerEntry {
+  date: string;
+  description: string;
+  amount: number;
+}
+
+export interface BankResponse {
+  balance: number;
+  loan_balance: number;
+  max_loan: number;
+  max_loan_reason: string | null;
+  credit_score: number;
+  credit_label: string;
+  /** Fraction, e.g. 0.022 = 2.2%. */
+  saving_rate: number;
+  npl: BankNpl | null;
+  ledger: LedgerEntry[];
+  /** Live BankPolicy fraction, never the hardcoded in-game 2.2% string. */
+  interest_rate: number;
+}
+
+/** Contract of GET /api/dashboard/deliveries. */
+export interface DeliveryOut {
+  timestamp: string;
+  character: string | null;
+  cargo: string;
+  quantity: number;
+  payment: number;
+  subsidy: number;
+  rp_mode: boolean;
+  sender: string | null;
+  destination: string | null;
+  job_id: number | null;
+  job_name: string | null;
+}
+
+export interface DeliveryTotals {
+  count: number;
+  payment: number;
+  subsidy: number;
+  quantity: number;
+}
+
+export interface DeliveriesResponse {
+  days: number;
+  limit: number;
+  totals: DeliveryTotals;
+  deliveries: DeliveryOut[];
+}
+
+/** Contract of GET /api/dashboard/jobs. */
+export interface ActiveJobOut {
+  id: number;
+  name: string | null;
+  quantity_requested: number;
+  quantity_fulfilled: number;
+  fulfilled: boolean;
+  expired_at: string | null;
+  completion_bonus: number;
+  bonus_multiplier: number;
+  cargos: string[];
+  source_points: string[];
+  destination_points: string[];
+  description: string | null;
+}
+
+export interface HistoryJobOut {
+  id: number;
+  name: string | null;
+  latest_timestamp: string;
+  fulfilled: number;
+  payment: number;
+  subsidy: number;
+  completion_bonus: number;
+  bonus_multiplier: number;
+}
+
+export interface JobsResponse {
+  active: ActiveJobOut[];
+  history: HistoryJobOut[];
+}
+
+/** Contract of GET /api/dashboard/gov. */
+export interface GovMonth {
+  month: string;
+  contribution: number;
+}
+
+export interface GovEvent {
+  timestamp: string;
+  contribution: number;
+}
+
+export interface GovResponse {
+  is_employee: boolean;
+  until: string | null;
+  contributions: number;
+  level: number;
+  monthly: GovMonth[];
+  recent: GovEvent[];
+}
+
+/** Contract of GET /api/dashboard/summary. */
+export interface SummaryResponse {
+  characters: number;
+  deliveries_30d: number;
+  active_jobs: number;
+  is_gov_employee: boolean;
+  loan_balance: number;
+}
+
+/** Contract of GET /api/dashboard/commands. */
+export interface DashboardCommand {
+  command: string;
+  aliases: string[];
+  description: string;
+  category: string;
+  deprecated: boolean;
+  webPanel: string | null;
+}
+
+export interface CommandsResponse {
+  commands: DashboardCommand[];
 }

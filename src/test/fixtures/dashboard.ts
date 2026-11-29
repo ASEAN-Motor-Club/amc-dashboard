@@ -1,10 +1,19 @@
 /**
- * Synthetic payloads for the dashboard test tiers. Nothing here is real
- * player data: ids, names and amounts are invented, and the "other player"
- * payload carries a canary that must never render for the signed-in member.
+ * Synthetic payloads mirroring the exact response schemas in amc-backend's
+ * dashboard_routes.py. Nothing here is real player data: ids, names and
+ * amounts are invented, and the "other player" payloads carry a canary that
+ * must never render for the signed-in member.
  */
 
-import type { MeResponse } from '../../lib/types';
+import type {
+  BankResponse,
+  CommandsResponse,
+  DeliveriesResponse,
+  GovResponse,
+  JobsResponse,
+  MeResponse,
+  SummaryResponse,
+} from '../../lib/types';
 
 export const SYNTHETIC_DISCORD_ID = '396519630755110912';
 export const OTHER_PLAYER_CANARY = 'OTHER_PLAYERS_PRIVATE_CHARACTER';
@@ -50,155 +59,258 @@ export function makeBackendJwt(
   return `${header}.${payload}.synthetic-signature`;
 }
 
-export interface BankRow {
-  id: number;
-  label: string;
-  amount: number;
-  posted_at: string;
-}
-
-export interface BankPayload {
-  balance: number;
-  interest_rate: number;
-  npl_status: string | null;
-  ledger: BankRow[];
-}
-
-export const BANK_PAYLOAD: BankPayload = {
+export const BANK_PAYLOAD: BankResponse = {
   balance: 125_000,
-  interest_rate: 2.2,
-  npl_status: null,
+  loan_balance: 40_000,
+  max_loan: 300_000,
+  max_loan_reason: null,
+  credit_score: 720,
+  credit_label: 'Good',
+  saving_rate: 0.022,
+  npl: null,
   ledger: [
-    { id: 1, label: 'Deposit', amount: 10_000, posted_at: '2026-11-28T09:00:00Z' },
-    { id: 2, label: 'Withdrawal', amount: -2_500, posted_at: '2026-11-27T18:30:00Z' },
+    { date: '2026-11-28', description: 'Delivery payout', amount: 10_000 },
+    { date: '2026-11-27', description: 'Loan repayment', amount: -2_500 },
   ],
+  interest_rate: 0.022,
 };
 
-export interface DeliveryRow {
-  id: number;
-  cargo: string;
-  origin: string;
-  destination: string;
-  amount: number;
-  paid_at: string;
-}
+export const BANK_NPL_PAYLOAD: BankResponse = {
+  ...BANK_PAYLOAD,
+  npl: { period_days: 30, is_npl: true, repaid: 1_000, required: 5_000 },
+};
 
-export interface DeliveriesPayload {
-  days: number;
-  limit: number;
-  total: number;
-  rows: DeliveryRow[];
-}
+/** Another player's ledger row; its description is the canary. */
+export const OTHER_PLAYER_BANK: BankResponse = {
+  ...BANK_PAYLOAD,
+  ledger: [{ date: '2026-11-28', description: OTHER_PLAYER_CANARY, amount: 1 }],
+};
 
-export const DELIVERIES_PAYLOAD: DeliveriesPayload = {
-  days: 7,
-  limit: 100,
-  total: 2,
-  rows: [
+export const DELIVERIES_PAYLOAD: DeliveriesResponse = {
+  days: 30,
+  limit: 50,
+  totals: { count: 2, payment: 11_550, subsidy: 1_200, quantity: 40 },
+  deliveries: [
     {
-      id: 11,
+      timestamp: '2026-11-28T12:00:00Z',
+      character: 'TestDriver',
       cargo: 'Steel Coils',
-      origin: 'Bangkok',
-      destination: 'Chiang Mai',
-      amount: 8_400,
-      paid_at: '2026-11-28T12:00:00Z',
+      quantity: 20,
+      payment: 8_400,
+      subsidy: 900,
+      rp_mode: false,
+      sender: 'Bangkok Depot',
+      destination: 'Chiang Mai Depot',
+      job_id: 21,
+      job_name: 'Airport Run',
     },
     {
-      id: 12,
+      timestamp: '2026-11-26T07:45:00Z',
+      character: 'SecondAlt',
       cargo: 'Fresh Produce',
-      origin: 'Phuket',
-      destination: 'Bangkok',
-      amount: 3_150,
-      paid_at: '2026-11-26T07:45:00Z',
+      quantity: 20,
+      payment: 3_150,
+      subsidy: 300,
+      rp_mode: true,
+      sender: 'Phuket Depot',
+      destination: 'Bangkok Depot',
+      job_id: null,
+      job_name: null,
     },
   ],
 };
 
 /** Another player's delivery row; its cargo label is the canary. */
-export const OTHER_PLAYER_DELIVERIES: DeliveriesPayload = {
-  days: 7,
-  limit: 100,
-  total: 1,
-  rows: [
+export const OTHER_PLAYER_DELIVERIES: DeliveriesResponse = {
+  days: 30,
+  limit: 50,
+  totals: { count: 1, payment: 1, subsidy: 0, quantity: 1 },
+  deliveries: [
     {
-      id: 911,
-      cargo: OTHER_PLAYER_CANARY,
-      origin: 'Hidden',
-      destination: 'Nowhere',
-      amount: 1,
-      paid_at: '2026-11-28T00:00:00Z',
+      timestamp: '2026-11-28T00:00:00Z',
+      character: OTHER_PLAYER_CANARY,
+      cargo: 'Unknown cargo',
+      quantity: 1,
+      payment: 1,
+      subsidy: 0,
+      rp_mode: false,
+      sender: null,
+      destination: null,
+      job_id: null,
+      job_name: null,
     },
   ],
 };
 
-export interface JobRow {
-  id: number;
-  name: string;
-  bonus_multiplier: number;
-  active: boolean;
-}
-
-export interface JobsPayload {
-  jobs: JobRow[];
-  history: Array<{ job_id: number; contributed: number }>;
-}
-
-export const JOBS_PAYLOAD: JobsPayload = {
-  jobs: [
-    { id: 21, name: 'Airport Run', bonus_multiplier: 1.5, active: true },
-    { id: 22, name: 'Island Loop', bonus_multiplier: 2.0, active: true },
-    { id: 23, name: 'Expired Haul', bonus_multiplier: 1.0, active: false },
+export const JOBS_PAYLOAD: JobsResponse = {
+  active: [
+    {
+      id: 21,
+      name: 'Airport Run',
+      quantity_requested: 100,
+      quantity_fulfilled: 40,
+      fulfilled: false,
+      expired_at: '2026-12-31T00:00:00Z',
+      completion_bonus: 5_000,
+      bonus_multiplier: 1.5,
+      cargos: ['Steel Coils'],
+      source_points: ['Bangkok Depot'],
+      destination_points: ['Chiang Mai Depot'],
+      description: 'Run supplies up to the airport.',
+    },
+    {
+      id: 22,
+      name: 'Island Loop',
+      quantity_requested: 50,
+      quantity_fulfilled: 30,
+      fulfilled: false,
+      expired_at: '2026-12-25T00:00:00Z',
+      completion_bonus: 2_500,
+      bonus_multiplier: 2,
+      cargos: ['Fresh Produce'],
+      source_points: ['Phuket Depot'],
+      destination_points: ['Bangkok Depot'],
+      description: null,
+    },
   ],
   history: [
-    { job_id: 21, contributed: 4 },
-    { job_id: 22, contributed: 1 },
+    {
+      id: 21,
+      name: 'Airport Run',
+      latest_timestamp: '2026-11-28T12:00:00Z',
+      fulfilled: 20,
+      payment: 8_400,
+      subsidy: 900,
+      completion_bonus: 5_000,
+      bonus_multiplier: 1.5,
+    },
+    {
+      id: 22,
+      name: 'Island Loop',
+      latest_timestamp: '2026-11-26T07:45:00Z',
+      fulfilled: 12,
+      payment: 3_150,
+      subsidy: 300,
+      completion_bonus: 2_500,
+      bonus_multiplier: 2,
+    },
   ],
 };
 
-export interface GovPayload {
-  is_employee: boolean;
-  level: number;
-  contributions: Array<{ month: string; amount: number }>;
-}
+/** Another player's job contribution; its job name is the canary. */
+export const OTHER_PLAYER_JOBS: JobsResponse = {
+  active: JOBS_PAYLOAD.active,
+  history: [
+    {
+      id: 911,
+      name: OTHER_PLAYER_CANARY,
+      latest_timestamp: '2026-11-28T00:00:00Z',
+      fulfilled: 1,
+      payment: 1,
+      subsidy: 0,
+      completion_bonus: 0,
+      bonus_multiplier: 1,
+    },
+  ],
+};
 
-export const GOV_PAYLOAD: GovPayload = {
+const GOV_MONTHS = [
+  '2025-12',
+  '2026-01',
+  '2026-02',
+  '2026-03',
+  '2026-04',
+  '2026-05',
+  '2026-06',
+  '2026-07',
+  '2026-08',
+  '2026-09',
+  '2026-10',
+  '2026-11',
+];
+
+export const GOV_PAYLOAD: GovResponse = {
   is_employee: true,
-  level: 7,
-  contributions: [
-    { month: '2026-10', amount: 120 },
-    { month: '2026-11', amount: 180 },
+  until: '2026-11-30T00:00:00Z',
+  contributions: 1_200_000,
+  // floor(1_200_000 / 500_000) + 1 — never the stored gov_employee_level.
+  level: 3,
+  monthly: GOV_MONTHS.map((month, index) => ({
+    month,
+    contribution: index === 10 ? 120_000 : index === 11 ? 180_000 : 0,
+  })),
+  recent: [
+    { timestamp: '2026-11-28T10:00:00Z', contribution: 5_000 },
+    { timestamp: '2026-11-27T09:00:00Z', contribution: 3_000 },
   ],
 };
 
-export interface SummaryPayload {
-  bank_balance: number;
-  deliveries: number;
-  active_jobs: number;
-  gov_level: number;
-}
-
-export const SUMMARY_PAYLOAD: SummaryPayload = {
-  bank_balance: BANK_PAYLOAD.balance,
-  deliveries: DELIVERIES_PAYLOAD.total,
-  active_jobs: JOBS_PAYLOAD.jobs.filter((job) => job.active).length,
-  gov_level: GOV_PAYLOAD.level,
+/** Inactive is a valid 200 state with no expiry to render. */
+export const GOV_INACTIVE_PAYLOAD: GovResponse = {
+  ...GOV_PAYLOAD,
+  is_employee: false,
+  until: null,
 };
 
-export interface CommandRow {
-  name: string;
-  category: string;
-  web_panel: boolean;
-  deprecated: boolean;
-}
+export const SUMMARY_PAYLOAD: SummaryResponse = {
+  characters: ME_PAYLOAD.characters.length,
+  deliveries_30d: DELIVERIES_PAYLOAD.totals.count,
+  active_jobs: JOBS_PAYLOAD.active.length,
+  is_gov_employee: GOV_PAYLOAD.is_employee,
+  loan_balance: BANK_PAYLOAD.loan_balance,
+};
 
-export interface CommandsPayload {
-  commands: CommandRow[];
-}
-
-export const COMMANDS_PAYLOAD: CommandsPayload = {
+export const COMMANDS_PAYLOAD: CommandsResponse = {
   commands: [
-    { name: 'bank', category: 'money', web_panel: true, deprecated: false },
-    { name: 'jobs', category: 'jobs', web_panel: true, deprecated: false },
-    { name: 'oldpay', category: 'money', web_panel: false, deprecated: true },
+    {
+      command: 'bank',
+      aliases: ['balance'],
+      description: 'Show your balance and recent ledger.',
+      category: 'Money',
+      deprecated: false,
+      webPanel: '/bank',
+    },
+    {
+      command: 'jobs',
+      aliases: ['job'],
+      description: 'List active delivery jobs.',
+      category: 'Jobs',
+      deprecated: false,
+      webPanel: '/jobs',
+    },
+    {
+      command: 'tp',
+      aliases: ['teleport'],
+      description: 'Teleport to a saved waypoint.',
+      category: 'Travel',
+      deprecated: false,
+      webPanel: null,
+    },
+    {
+      command: 'oldpay',
+      aliases: [],
+      description: 'Legacy payment command.',
+      category: 'Money',
+      deprecated: true,
+      webPanel: null,
+    },
   ],
 };
+
+/** Default success payloads used by the in-process mock backend. */
+export const DASHBOARD_PAYLOADS = {
+  bank: BANK_PAYLOAD,
+  deliveries: DELIVERIES_PAYLOAD,
+  jobs: JOBS_PAYLOAD,
+  gov: GOV_PAYLOAD,
+  summary: SUMMARY_PAYLOAD,
+  commands: COMMANDS_PAYLOAD,
+} as const;
+
+/** Every canary-bearing payload: assertions must find none of their strings. */
+export const OTHER_PLAYER_PAYLOADS = {
+  me: OTHER_PLAYER_ME,
+  bank: OTHER_PLAYER_BANK,
+  deliveries: OTHER_PLAYER_DELIVERIES,
+  jobs: OTHER_PLAYER_JOBS,
+} as const;

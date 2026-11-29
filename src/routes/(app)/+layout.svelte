@@ -9,11 +9,11 @@
 
   const items: NavItem[] = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Bank' },
-    { label: 'Deliveries' },
-    { label: 'Jobs' },
-    { label: 'Gov record' },
-    { label: 'Commands' },
+    { label: 'Bank', href: '/dashboard/bank' },
+    { label: 'Deliveries', href: '/dashboard/deliveries' },
+    { label: 'Jobs', href: '/dashboard/jobs' },
+    { label: 'Gov record', href: '/dashboard/gov' },
+    { label: 'Commands', href: '/dashboard/commands' },
   ];
 </script>
 
