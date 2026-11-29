@@ -48,7 +48,7 @@
 
   {#if data.summary.state === 'ok'}
     <CharacterScope
-      characterId={data.summary.data.character_id}
+      characterGuid={data.summary.data.character_guid}
       characterName={data.summary.data.character_name}
     />
     <div class="grid gap-4 sm:grid-cols-2" data-testid="summary-cards">

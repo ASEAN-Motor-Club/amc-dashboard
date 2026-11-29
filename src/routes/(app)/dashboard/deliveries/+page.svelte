@@ -14,7 +14,7 @@
   <h1 class="text-2xl font-semibold">Deliveries</h1>
   {#if data.deliveries.state === 'ok'}
     <CharacterScope
-      characterId={data.deliveries.data.character_id}
+      characterGuid={data.deliveries.data.character_guid}
       characterName={data.deliveries.data.character_name}
     />
     <DeliveryTotals totals={data.deliveries.data.totals} days={data.days} />

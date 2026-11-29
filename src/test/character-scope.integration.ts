@@ -1,6 +1,6 @@
 /**
- * CH-UI-03: the signed character selection, not the URL, decides which
- * character's data every per-character request is scoped to.
+ * CH-ID-02: the signed GUID selection, not the URL, decides which character's
+ * data every per-character request is scoped to.
  */
 
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -11,8 +11,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ALT_DASHBOARD_PAYLOADS,
   BANK_PAYLOAD,
+  GUID_ALT,
+  GUID_OTHER,
+  GUID_TWIN_A,
+  GUID_TWIN_B,
   ME_PAYLOAD,
+  ME_PAYLOAD_TWINS,
   OTHER_CHARACTER_CANARY,
+  TWIN_CANARY_A,
+  TWIN_CANARY_B,
+  TWIN_NAME,
+  TWIN_PAYLOADS_A,
+  TWIN_PAYLOADS_B,
 } from './fixtures/dashboard';
 import {
   startMockBackend,
@@ -56,8 +66,35 @@ async function waitForServer(url: string, timeoutMs = 30_000): Promise<void> {
   throw new Error(`SSR dev server never became ready at ${url}\n${serverLog}`);
 }
 
+async function gotoStable(path: string): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await page.goto(`${appUrl}${path}`, { waitUntil: 'domcontentloaded' });
+      await page.waitForLoadState('networkidle');
+      return;
+    } catch (error) {
+      const aborted = error instanceof Error && error.message.includes('ERR_ABORTED');
+      if (attempt === 2 || !aborted) throw error;
+    }
+  }
+}
+
 function callsFor(endpoint: DashboardEndpoint) {
   return backend.requests.filter((request) => request.path === `/api/dashboard/${endpoint}`);
+}
+
+async function seedCookies(guid: string): Promise<void> {
+  await page.context().clearCookies();
+  const cookies = [signedSession(), signedCharacter(guid)];
+  await page.context().addCookies(
+    cookies.map((cookie) => ({
+      name: cookie.name,
+      value: cookie.value,
+      url: appUrl,
+      httpOnly: true,
+      sameSite: 'Lax' as const,
+    })),
+  );
 }
 
 beforeAll(async () => {
@@ -99,24 +136,7 @@ beforeAll(async () => {
   browser = await chromium.launch({ headless: true });
   page = await browser.newPage();
   await waitForServer(appUrl);
-  const session = signedSession();
-  const character = signedCharacter(1002);
-  await page.context().addCookies([
-    {
-      name: session.name,
-      value: session.value,
-      url: appUrl,
-      httpOnly: true,
-      sameSite: 'Lax',
-    },
-    {
-      name: character.name,
-      value: character.value,
-      url: appUrl,
-      httpOnly: true,
-      sameSite: 'Lax',
-    },
-  ]);
+  await seedCookies(GUID_ALT);
 }, 60_000);
 
 afterAll(async () => {
@@ -126,7 +146,7 @@ afterAll(async () => {
 });
 
 describe('character-scoped loads (browser)', () => {
-  it('CH-UI-03 all five per-character pages send the selected id', async () => {
+  it('CH-ID-02 all five per-character pages send the selected GUID', async () => {
     const pages: [DashboardEndpoint, string][] = [
       ['summary', '/dashboard'],
       ['bank', '/dashboard/bank'],
@@ -141,24 +161,27 @@ describe('character-scoped loads (browser)', () => {
       const calls = callsFor(endpoint);
       expect(calls.length, endpoint).toBeGreaterThan(0);
       expect(
-        calls.every((request) => new URLSearchParams(request.query).get('character_id') === '1002'),
+        calls.every(
+          (request) => new URLSearchParams(request.query).get('character_guid') === GUID_ALT,
+        ),
         endpoint,
       ).toBe(true);
+      expect(calls.some((request) => request.query.includes('character_id'))).toBe(false);
     }
   });
 
-  it('CH-UI-03 a forged URL id is ignored and commands stays unscoped', async () => {
+  it('CH-ID-02 a forged URL GUID is ignored and commands stays unscoped', async () => {
     backend.requests.length = 0;
-    await page.goto(`${appUrl}/dashboard/commands?character_id=9001`, {
+    await page.goto(`${appUrl}/dashboard/commands?character_guid=${GUID_OTHER}`, {
       waitUntil: 'domcontentloaded',
     });
     await page.getByRole('heading', { name: 'Commands' }).waitFor({ state: 'visible' });
-    expect(backend.requests.some((request) => request.query.includes('9001'))).toBe(false);
+    expect(backend.requests.some((request) => request.query.includes(GUID_OTHER))).toBe(false);
     const calls = callsFor('commands');
     expect(calls.length).toBeGreaterThan(0);
-    expect(calls.every((request) => !new URLSearchParams(request.query).has('character_id'))).toBe(
-      true,
-    );
+    expect(
+      calls.every((request) => !new URLSearchParams(request.query).has('character_guid')),
+    ).toBe(true);
   });
 
   it('CH-UI-04 the second character is named and its scoped values are visible', async () => {
@@ -192,10 +215,10 @@ describe('character-scoped loads (browser)', () => {
     );
   });
 
-  it('CH-UI-04 no selection shows an empty notice and sends no character id', async () => {
+  it('CH-UI-04 no selection shows an empty notice and sends no character GUID', async () => {
     backendOptions.meBody = { ...ME_PAYLOAD, characters: [] };
     responses.bank = {
-      body: { ...BANK_PAYLOAD, character_id: null, character_name: null },
+      body: { ...BANK_PAYLOAD, character_guid: null, character_name: null },
     };
     backend.requests.length = 0;
     await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'domcontentloaded' });
@@ -205,10 +228,96 @@ describe('character-scoped loads (browser)', () => {
       .toContain('No character selected');
     const calls = callsFor('bank');
     expect(calls.length).toBeGreaterThan(0);
-    expect(calls.every((request) => !new URLSearchParams(request.query).has('character_id'))).toBe(
-      true,
-    );
+    expect(
+      calls.every((request) => !new URLSearchParams(request.query).has('character_guid')),
+    ).toBe(true);
     delete responses.bank;
     delete backendOptions.meBody;
+  });
+
+  it('CH-ID-02 duplicate names are disambiguated by GUID on all five pages', async () => {
+    backendOptions.meBody = ME_PAYLOAD_TWINS;
+    for (const endpoint of ['bank', 'deliveries', 'jobs', 'gov', 'summary'] as const) {
+      responses[endpoint] = {
+        byGuid: {
+          [GUID_TWIN_A]: TWIN_PAYLOADS_A[endpoint],
+          [GUID_TWIN_B]: TWIN_PAYLOADS_B[endpoint],
+        },
+      };
+    }
+    const pages: [DashboardEndpoint, string][] = [
+      ['summary', '/dashboard'],
+      ['bank', '/dashboard/bank'],
+      ['deliveries', '/dashboard/deliveries?days=7'],
+      ['jobs', '/dashboard/jobs'],
+      ['gov', '/dashboard/gov'],
+    ];
+    const markers: Record<DashboardEndpoint, [string, string]> = {
+      summary: ['13', '37'],
+      bank: [TWIN_CANARY_A, TWIN_CANARY_B],
+      deliveries: [TWIN_CANARY_A, TWIN_CANARY_B],
+      jobs: [TWIN_CANARY_A, TWIN_CANARY_B],
+      gov: ['111,111', '222,222'],
+      commands: ['', ''],
+    };
+
+    try {
+      for (const [expected, _other, guid] of [
+        [TWIN_CANARY_A, TWIN_CANARY_B, GUID_TWIN_A],
+        [TWIN_CANARY_B, TWIN_CANARY_A, GUID_TWIN_B],
+      ]) {
+        if (guid === GUID_TWIN_B) {
+          // Switch through the real selector; with two identical names the
+          // only distinguishing information is the short GUID in the option.
+          await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+          const labels = await page.getByTestId('character-option').allTextContents();
+          expect(labels[0]).toContain(TWIN_NAME);
+          expect(labels[0]).toContain(GUID_TWIN_A.slice(0, 8));
+          expect(labels[1]).toContain(TWIN_NAME);
+          expect(labels[1]).toContain(GUID_TWIN_B.slice(0, 8));
+          await page.getByTestId('character-select').selectOption(GUID_TWIN_B);
+          // waitForURL alone resolves before the POST finishes: the URL is
+          // already /dashboard/bank. Wait for the server-rendered new scope.
+          await expect
+            .poll(async () => page.getByTestId('character-scope').getAttribute('data-guid'), {
+              timeout: 15_000,
+            })
+            .toBe(GUID_TWIN_B);
+        } else {
+          await seedCookies(guid);
+        }
+
+        for (const [endpoint, path] of pages) {
+          backend.requests.length = 0;
+          await gotoStable(path);
+          await page.getByRole('heading').first().waitFor({ state: 'visible' });
+          const scope = page.getByTestId('character-scope');
+          await expect.poll(async () => scope.getAttribute('data-guid')).toBe(guid);
+          expect(await scope.textContent()).toContain(TWIN_NAME);
+          // innerText excludes the SvelteKit hydration script, which legitimately
+          // contains both characters' /me data.
+          const body = await page.locator('body').innerText();
+          expect(body).toContain(
+            expected === TWIN_CANARY_A ? markers[endpoint][0] : markers[endpoint][1],
+          );
+          expect(body).not.toContain(
+            expected === TWIN_CANARY_A ? markers[endpoint][1] : markers[endpoint][0],
+          );
+          const calls = callsFor(endpoint);
+          expect(calls.length, endpoint).toBeGreaterThan(0);
+          expect(
+            calls.every(
+              (request) => new URLSearchParams(request.query).get('character_guid') === guid,
+            ),
+            endpoint,
+          ).toBe(true);
+        }
+      }
+    } finally {
+      for (const endpoint of ['bank', 'deliveries', 'jobs', 'gov', 'summary'] as const) {
+        delete responses[endpoint];
+      }
+      delete backendOptions.meBody;
+    }
   });
 });

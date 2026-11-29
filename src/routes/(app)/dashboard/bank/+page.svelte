@@ -20,7 +20,7 @@
 
   {#if data.bank.state === 'ok'}
     <CharacterScope
-      characterId={data.bank.data.character_id}
+      characterGuid={data.bank.data.character_guid}
       characterName={data.bank.data.character_name}
     />
     <BankSummary bank={data.bank.data} />

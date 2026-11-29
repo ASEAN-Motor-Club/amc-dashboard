@@ -46,7 +46,7 @@
       >
       <CharacterSelector
         characters={data.characters}
-        selectedId={data.selectedCharacter?.id ?? null}
+        selectedGuid={data.selectedCharacter?.guid ?? null}
         {next}
       />
       {#if data.selectedCharacter}

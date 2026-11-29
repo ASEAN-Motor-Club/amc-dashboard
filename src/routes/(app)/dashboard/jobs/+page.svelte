@@ -13,7 +13,7 @@
   <h1 class="text-2xl font-semibold">Jobs</h1>
   {#if data.jobs.state === 'ok'}
     <CharacterScope
-      characterId={data.jobs.data.character_id}
+      characterGuid={data.jobs.data.character_guid}
       characterName={data.jobs.data.character_name}
     />
     <JobList active={data.jobs.data.active} history={data.jobs.data.history} />

@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
   const days = parseDeliveryDays(url.searchParams.get('days') ?? String(DEFAULT_DELIVERY_DAYS));
   const path = characterPath(
     `/dashboard/deliveries?days=${days}&limit=${DELIVERY_LIMIT}`,
-    selectedCharacter?.id ?? null,
+    selectedCharacter?.guid ?? null,
   );
   return { days, deliveries: await dashboardFetch<DeliveriesResponse>(path, locals) };
 };
