@@ -8,7 +8,7 @@ import {
   signCharacter,
   validateNext,
 } from '$lib/server/session';
-import type { MeResponse, SummaryResponse } from '$lib/types';
+import type { SummaryResponse } from '$lib/types';
 import { fail, redirect } from '@sveltejs/kit';
 import { getEnv, isSecureOrigin } from '../../../env';
 import type { Actions, PageServerLoad } from './$types';
@@ -16,13 +16,14 @@ import type { Actions, PageServerLoad } from './$types';
 // Identity and counts both come from JWT-scoped backend calls; nothing from the URL.
 export const load: PageServerLoad = async ({ locals, parent }) => {
   const { selectedCharacter } = await parent();
-  return {
-    me: await dashboardFetch<MeResponse>('/dashboard/me', locals),
-    summary: await dashboardFetch<SummaryResponse>(
+  const [me, summary] = await Promise.all([
+    locals.me(),
+    dashboardFetch<SummaryResponse>(
       characterPath('/dashboard/summary', selectedCharacter?.guid ?? null),
       locals,
     ),
-  };
+  ]);
+  return { me, summary };
 };
 
 /** Selection lives in a signed cookie; the URL is never allowed to set identity. */
@@ -40,7 +41,7 @@ export const actions = {
     // Re-check the GUID against the live /me list for this JWT: a signed cookie
     // from another player is never accepted just because it parses, and a
     // legacy numeric id is not accepted as an alias.
-    const me = await dashboardFetch<MeResponse>('/dashboard/me', locals);
+    const me = await locals.me();
     if (
       me.state !== 'ok' ||
       !me.data.characters.some(

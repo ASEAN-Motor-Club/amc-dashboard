@@ -1,4 +1,5 @@
 import { SESSION_COOKIE, verifySession } from '$lib/server/session';
+import { createMeLoader } from '$lib/server/me';
 import type { Handle } from '@sveltejs/kit';
 import { getEnv } from './env';
 
@@ -6,5 +7,8 @@ export const handle: Handle = async ({ event, resolve }) => {
   const secret = getEnv().SESSION_SECRET;
   const cookie = event.cookies.get(SESSION_COOKIE);
   event.locals.session = secret ? verifySession(cookie, secret) : null;
+  // One loader per request: layout, page loads and actions share the same
+  // in-flight promise, so the JWT-scoped /me call happens exactly once.
+  event.locals.me = createMeLoader(event.locals);
   return resolve(event);
 };

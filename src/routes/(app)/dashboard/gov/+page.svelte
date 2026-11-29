@@ -2,6 +2,8 @@
   import FetchError from '$lib/components/FetchError.svelte';
   import CharacterScope from '$lib/components/CharacterScope.svelte';
   import GovChart from '$lib/components/gov/GovChart.svelte';
+  import LineChart from '$lib/components/charts/LineChart.svelte';
+  import { SERIES_DAYS } from '$lib/charts';
   import { formatAmount, formatDate } from '$lib/format';
   import type { PageData } from './$types';
 
@@ -24,6 +26,40 @@
         {formatAmount(gov.contributions)} lifetime contributions
       </p>
     </div>
+
+    {#if data.series.state === 'ok'}
+      <section
+        data-testid="gov-series-chart"
+        aria-label="Gov contribution series"
+        class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-semibold">Contributions over {data.days} days</h2>
+          <nav aria-label="Gov series window" class="flex flex-wrap gap-2">
+            {#each SERIES_DAYS as option (option)}
+              <a
+                href={`/dashboard/gov?days=${option}`}
+                data-testid={`gov-series-${option}`}
+                aria-current={option === data.days ? 'page' : undefined}
+                class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===
+                data.days
+                  ? 'bg-slate-700 text-slate-50'
+                  : 'text-slate-300 hover:bg-slate-800'}"
+              >
+                {option} days
+              </a>
+            {/each}
+          </nav>
+        </div>
+        <div class="mt-4">
+          <LineChart
+            points={data.series.data.points}
+            title={`Gov contributions · ${data.days} days`}
+            description="Daily government contributions over the selected window"
+          />
+        </div>
+      </section>
+    {/if}
 
     {#if !gov.is_employee}
       <p

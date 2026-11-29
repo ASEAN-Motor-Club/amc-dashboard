@@ -20,6 +20,7 @@ import {
   signedCharacter,
   signedLegacyCharacter,
 } from './session-fixture';
+import { createMeLoader } from '../lib/server/me';
 import { load } from '../routes/(app)/+layout.server';
 
 type LoadEvent = Parameters<typeof load>[0];
@@ -71,7 +72,7 @@ async function runLoad(jar: CookieJar, body: MeResponse = ME_PAYLOAD): Promise<L
   stubMe(body);
   return (await load({
     cookies: jar as unknown as Cookies,
-    locals: { session: SESSION },
+    locals: { session: SESSION, me: createMeLoader({ session: SESSION }) },
     url: new URL('http://localhost/dashboard'),
   } as LoadEvent)) as LoadResult;
 }

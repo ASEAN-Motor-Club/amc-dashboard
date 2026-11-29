@@ -12,6 +12,8 @@ import type {
   GovResponse,
   JobsResponse,
   MeResponse,
+  SeriesPoint,
+  SeriesResponse,
   SummaryResponse,
 } from '../../lib/types';
 
@@ -491,6 +493,25 @@ export const TWIN_PAYLOADS_B = {
     loan_balance: 222,
   },
 } as const;
+
+/**
+ * Deterministic daily series for the mock backend. Dates and values are
+ * synthetic and depend only on (metric, days) so SSR and browser agree.
+ */
+export function seriesPayload(metric: string, days: number): SeriesResponse {
+  const start = Date.UTC(2026, 10, 29);
+  const dayMs = 86_400_000;
+  const points: SeriesPoint[] = Array.from({ length: days }, (_, index) => {
+    const date = new Date(start - (days - 1 - index) * dayMs).toISOString().slice(0, 10);
+    let value = 100 + index;
+    if (metric === 'bank_balance') value = 120_000 + index * 10 + (index % 7) * 5;
+    if (metric === 'deliveries') value = ((index * 37) % 200) + 50;
+    if (metric === 'gov') value = index % 5 === 0 ? 5_000 : 250;
+    if (metric === 'jobs') value = 50 + (index % 4) * 25;
+    return { date, value };
+  });
+  return { metric, days, points };
+}
 
 export const COMMANDS_PAYLOAD: CommandsResponse = {
   commands: [
