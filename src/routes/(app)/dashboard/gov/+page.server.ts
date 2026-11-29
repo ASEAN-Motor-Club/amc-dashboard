@@ -6,7 +6,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
   const { selectedCharacter } = await parent();
   return {
     gov: await dashboardFetch<GovResponse>(
-      characterPath('/dashboard/gov', selectedCharacter?.id ?? null),
+      characterPath('/dashboard/gov', selectedCharacter?.guid ?? null),
       locals,
     ),
   };

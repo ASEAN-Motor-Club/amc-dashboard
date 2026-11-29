@@ -6,6 +6,7 @@
 
 import {
   CHARACTER_COOKIE,
+  CHARACTER_COOKIE_V2,
   CHARACTER_TTL,
   SESSION_COOKIE,
   SESSION_TTL,
@@ -14,6 +15,7 @@ import {
   cookieOptions,
   serializeCookie,
   signCharacter,
+  signLegacyCharacter,
   signSession,
   signState,
   type SessionPayload,
@@ -72,9 +74,22 @@ export function forgedSession(claims: SessionClaims = DEFAULT_CLAIMS): CookiePai
   return signedSession(claims, 'a-different-signing-key');
 }
 
-/** A valid character-selection cookie, signed with the test server's secret. */
-export function signedCharacter(id: number, secret = TEST_SECRET, ttl = CHARACTER_TTL): CookiePair {
-  return { name: CHARACTER_COOKIE, value: signCharacter(id, secret, ttl) };
+/** A valid V2 character-selection cookie carrying a 32-hex GUID. */
+export function signedCharacter(
+  guid: string,
+  secret = TEST_SECRET,
+  ttl = CHARACTER_TTL,
+): CookiePair {
+  return { name: CHARACTER_COOKIE_V2, value: signCharacter(guid, secret, ttl) };
+}
+
+/** The pre-migration numeric-id cookie, readable only for one-time migration. */
+export function signedLegacyCharacter(
+  id: number,
+  secret = TEST_SECRET,
+  ttl = CHARACTER_TTL,
+): CookiePair {
+  return { name: CHARACTER_COOKIE, value: signLegacyCharacter(id, secret, ttl) };
 }
 
 /** Serialised Set-Cookie string for pure attribute assertions. */

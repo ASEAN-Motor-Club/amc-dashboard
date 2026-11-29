@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dashboardFetch, characterPath, type RequestLocals } from './api';
+import { GUID_ALT } from '../../test/fixtures/dashboard';
 
 const SESSION: RequestLocals = {
   session: {
@@ -72,17 +73,19 @@ describe('dashboardFetch', () => {
 });
 
 describe('characterPath', () => {
-  it('leaves the path unchanged with no selection and appends a valid one', () => {
+  it('leaves the path unchanged with no selection and appends the GUID', () => {
     expect(characterPath('/dashboard/bank', null)).toBe('/dashboard/bank');
-    expect(characterPath('/dashboard/bank', 1002)).toBe('/dashboard/bank?character_id=1002');
+    expect(characterPath('/dashboard/bank', GUID_ALT)).toBe(
+      `/dashboard/bank?character_guid=${GUID_ALT}`,
+    );
   });
 
-  it('preserves an existing query string', () => {
-    expect(characterPath('/dashboard/deliveries?days=7', 1002)).toBe(
-      '/dashboard/deliveries?days=7&character_id=1002',
+  it('preserves an existing query string without any character_id alias', () => {
+    expect(characterPath('/dashboard/deliveries?days=7', GUID_ALT)).toBe(
+      `/dashboard/deliveries?days=7&character_guid=${GUID_ALT}`,
     );
-    expect(characterPath('/dashboard/deliveries?days=7&limit=50', 1002)).toBe(
-      '/dashboard/deliveries?days=7&limit=50&character_id=1002',
+    expect(characterPath('/dashboard/deliveries?days=7&limit=50', GUID_ALT)).toBe(
+      `/dashboard/deliveries?days=7&limit=50&character_guid=${GUID_ALT}`,
     );
   });
 });

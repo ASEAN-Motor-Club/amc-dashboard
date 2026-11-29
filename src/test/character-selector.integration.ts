@@ -8,10 +8,22 @@ import { createServer, type AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BANK_PAYLOAD, ME_PAYLOAD, OTHER_CHARACTER_CANARY } from './fixtures/dashboard';
+import {
+  BANK_PAYLOAD,
+  GUID_ALT,
+  GUID_DRIVER,
+  GUID_OTHER,
+  ME_PAYLOAD,
+  OTHER_CHARACTER_CANARY,
+} from './fixtures/dashboard';
 import { startMockBackend, type MockBackend } from './mock-backend';
-import { TEST_SECRET, signedCharacter, signedSession } from './session-fixture';
-import { CHARACTER_COOKIE, verifyCharacter } from '../lib/server/session';
+import {
+  TEST_SECRET,
+  signedCharacter,
+  signedLegacyCharacter,
+  signedSession,
+} from './session-fixture';
+import { CHARACTER_COOKIE, CHARACTER_COOKIE_V2, verifyCharacter } from '../lib/server/session';
 
 let backend: MockBackend;
 let app: ChildProcess;
@@ -42,9 +54,22 @@ async function waitForServer(url: string, timeoutMs = 30_000): Promise<void> {
   throw new Error(`SSR dev server never became ready at ${url}\n${serverLog}`);
 }
 
-async function characterCookie(): Promise<{ name: string; value: string } | undefined> {
+async function cookieValue(name: string): Promise<string | undefined> {
   const cookies = await page.context().cookies();
-  return cookies.find((cookie) => cookie.name === CHARACTER_COOKIE);
+  return cookies.find((cookie) => cookie.name === name)?.value;
+}
+
+async function seedCookies(...pairs: { name: string; value: string }[]): Promise<void> {
+  await page.context().clearCookies();
+  await page.context().addCookies(
+    pairs.map((pair) => ({
+      name: pair.name,
+      value: pair.value,
+      url: appUrl,
+      httpOnly: true,
+      sameSite: 'Lax' as const,
+    })),
+  );
 }
 
 beforeAll(async () => {
@@ -53,7 +78,7 @@ beforeAll(async () => {
       bank: {
         body: {
           ...BANK_PAYLOAD,
-          character_id: 1002,
+          character_guid: GUID_ALT,
           character_name: 'SecondAlt',
           balance: 777_777,
           ledger: [{ date: '2026-11-28', description: OTHER_CHARACTER_CANARY, amount: 900 }],
@@ -101,51 +126,58 @@ afterAll(async () => {
 });
 
 describe('character selection (browser)', () => {
-  it('CH-UI-02 switching character persists the cookie and reloads the current page', async () => {
-    const session = signedSession();
-    const character = signedCharacter(1001);
-    await page.context().addCookies([
-      {
-        name: session.name,
-        value: session.value,
-        url: appUrl,
-        httpOnly: true,
-        sameSite: 'Lax',
-      },
-      {
-        name: character.name,
-        value: character.value,
-        url: appUrl,
-        httpOnly: true,
-        sameSite: 'Lax',
-      },
-    ]);
+  it('CH-UI-02 switching character persists the GUID and reloads the current page', async () => {
+    await seedCookies(signedSession(), signedCharacter(GUID_DRIVER));
 
     await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
     await page.getByTestId('active-character').waitFor({ state: 'visible' });
     expect(await page.getByTestId('active-character').textContent()).toContain('TestDriver');
     expect(ME_PAYLOAD.characters).toHaveLength(2);
 
-    await page.getByTestId('character-select').selectOption('1002');
+    await page.getByTestId('character-select').selectOption(GUID_ALT);
     await page.waitForURL(`${appUrl}/dashboard/bank`, { timeout: 15_000 });
     await expect
       .poll(async () => (await page.getByTestId('active-character').textContent()) ?? '')
       .toContain('SecondAlt');
 
-    const written = await characterCookie();
-    expect(verifyCharacter(written?.value, TEST_SECRET)).toBe(1002);
+    expect(verifyCharacter(await cookieValue(CHARACTER_COOKIE_V2), TEST_SECRET)).toBe(GUID_ALT);
     const body = (await page.locator('body').textContent()) ?? '';
     expect(body).toContain('777,777');
     expect(body).toContain(OTHER_CHARACTER_CANARY);
   });
 
-  it('CH-UI-02 a forged character id is rejected without changing the cookie', async () => {
-    const before = (await characterCookie())?.value;
-    expect(verifyCharacter(before, TEST_SECRET)).toBe(1002);
+  it('CH-ID-02 a legacy numeric-id cookie is migrated once to a signed GUID cookie', async () => {
+    await seedCookies(signedSession(), signedLegacyCharacter(1002));
 
-    const result = await page.evaluate(async () => {
+    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    await expect
+      .poll(async () => (await page.getByTestId('active-character').textContent()) ?? '')
+      .toContain('SecondAlt');
+
+    const cookies = await page.context().cookies();
+    const v2 = cookies.find((cookie) => cookie.name === CHARACTER_COOKIE_V2);
+    expect(v2).toBeDefined();
+    expect(verifyCharacter(v2?.value, TEST_SECRET)).toBe(GUID_ALT);
+    expect(cookies.find((cookie) => cookie.name === CHARACTER_COOKIE)).toBeUndefined();
+
+    const firstWrite = v2?.value;
+    await page.reload({ waitUntil: 'networkidle' });
+    expect(
+      (await page.context().cookies()).find((cookie) => cookie.name === CHARACTER_COOKIE_V2)?.value,
+    ).toBe(firstWrite);
+    expect(await page.getByTestId('active-character').textContent()).toContain('SecondAlt');
+  });
+
+  it('CH-ID-02 a forged but well-formed GUID is rejected without changing the cookie', async () => {
+    await seedCookies(signedSession(), signedCharacter(GUID_ALT));
+    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    const before = await cookieValue(CHARACTER_COOKIE_V2);
+    expect(verifyCharacter(before, TEST_SECRET)).toBe(GUID_ALT);
+    backend.requests.length = 0;
+
+    const result = await page.evaluate(async (guid) => {
       const form = new FormData();
-      form.set('character_id', '9001');
+      form.set('character_guid', guid);
       form.set('next', '/dashboard/bank');
       const response = await fetch('/dashboard', {
         method: 'POST',
@@ -153,12 +185,12 @@ describe('character selection (browser)', () => {
         headers: { Accept: 'application/json' },
       });
       return (await response.json()) as { type: string; status: number; data: unknown };
-    });
+    }, GUID_OTHER);
     // SvelteKit wraps action failures in a 200 JSON envelope for fetch clients.
     expect(result.type).toBe('failure');
     expect(result.status).toBe(400);
     expect(JSON.stringify(result.data)).toContain('invalid_character');
-    expect((await characterCookie())?.value).toBe(before);
-    expect(backend.requests.some((request) => request.query.includes('9001'))).toBe(false);
+    expect(await cookieValue(CHARACTER_COOKIE_V2)).toBe(before);
+    expect(backend.requests.some((request) => request.query.includes(GUID_OTHER))).toBe(false);
   });
 });

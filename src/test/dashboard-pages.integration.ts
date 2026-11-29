@@ -14,6 +14,7 @@ import {
   BANK_PAYLOAD,
   COMMANDS_PAYLOAD,
   DELIVERIES_PAYLOAD,
+  GUID_DRIVER,
   GOV_PAYLOAD,
   JOBS_PAYLOAD,
   OTHER_PLAYER_CANARY,
@@ -73,7 +74,7 @@ function assertScopedCall(endpoint: DashboardEndpoint): void {
   const denied = ['player_id', 'discord_id', 'playerId', 'discordId'];
   // Commands is the one endpoint that stays server-wide; the five
   // per-character endpoints now carry the signed selection explicitly.
-  if (endpoint === 'commands') denied.push('character_id');
+  if (endpoint === 'commands') denied.push('character_guid');
   expect(
     calls.some((request) => denied.some((key) => new URLSearchParams(request.query).has(key))),
   ).toBe(false);
@@ -197,7 +198,15 @@ describe('remaining dashboard pages (browser)', () => {
     await noCanary();
     assertScopedCall('jobs');
 
-    responses.jobs = { status: 200, body: { active: [], history: [] } };
+    responses.jobs = {
+      status: 200,
+      body: {
+        ...JOBS_PAYLOAD,
+        character_guid: GUID_DRIVER,
+        active: [],
+        history: [],
+      },
+    };
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.getByTestId('history-empty').waitFor({ state: 'visible' });
     delete responses.jobs;
@@ -237,7 +246,7 @@ describe('remaining dashboard pages (browser)', () => {
   });
 
   it('CMD-W-01 row count equals the payload and web badges mark panel commands', async () => {
-    await page.goto(`${appUrl}/dashboard/commands`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/dashboard/commands`, { waitUntil: 'networkidle' });
     await page.getByTestId('command-row').first().waitFor({ state: 'visible' });
     expect(await page.getByTestId('command-row').count()).toBe(3);
     expect(await page.getByTestId('web-badge').count()).toBe(2);

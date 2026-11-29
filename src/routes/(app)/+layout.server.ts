@@ -1,15 +1,20 @@
 import { dashboardFetch } from '$lib/server/api';
 import {
   CHARACTER_COOKIE,
+  CHARACTER_COOKIE_V2,
   CHARACTER_TTL,
   cookieOptions,
+  isCharacterGuid,
   signCharacter,
   verifyCharacter,
+  verifyLegacyCharacter,
 } from '$lib/server/session';
 import type { CharacterSummary, MeResponse } from '$lib/types';
 import { redirect } from '@sveltejs/kit';
 import { getEnv, isSecureOrigin } from '../../env';
 import type { LayoutServerLoad } from './$types';
+
+type SelectableCharacter = CharacterSummary & { guid: string };
 
 export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
   if (!locals.session) {
@@ -19,19 +24,46 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
 
   const env = getEnv();
   const me = await dashboardFetch<MeResponse>('/dashboard/me', locals);
-  const characters: CharacterSummary[] = me.state === 'ok' ? me.data.characters : [];
+  // Characters whose GUID is null (or malformed) have no stable identity:
+  // they are excluded from the selector and can never become the selection.
+  const selectable: SelectableCharacter[] =
+    me.state === 'ok'
+      ? me.data.characters.filter(
+          (character): character is SelectableCharacter =>
+            character.guid !== null && isCharacterGuid(character.guid),
+        )
+      : [];
 
-  // The Discord JWT identifies the player; only this signed, server-checked
-  // selection decides whose data the dashboard shows. A forged or stale id is
-  // replaced by the primary character on the next navigation.
-  const selectedId = verifyCharacter(cookies.get(CHARACTER_COOKIE), env.SESSION_SECRET);
-  const selected = characters.find((character) => character.id === selectedId) ?? characters[0];
-  const selectedCharacter = selected ? { id: selected.id, name: selected.name } : null;
+  // Only this signed, server-checked GUID decides whose data the dashboard
+  // shows. A foreign, forged or stale GUID falls back to the first character.
+  const cookieGuid = verifyCharacter(cookies.get(CHARACTER_COOKIE_V2), env.SESSION_SECRET);
+  const knownGuids = new Set(selectable.map((character) => character.guid));
+  let selectedGuid =
+    cookieGuid !== null && knownGuids.has(cookieGuid.toLowerCase()) ? cookieGuid : null;
+  let migratedLegacy = false;
 
-  if (selectedCharacter && selectedCharacter.id !== selectedId) {
+  if (selectedGuid === null) {
+    // One-time migration: read the old signed numeric id and resolve it against
+    // the same /me list, then re-sign it as a GUID in the versioned cookie.
+    const legacyId = verifyLegacyCharacter(cookies.get(CHARACTER_COOKIE), env.SESSION_SECRET);
+    if (legacyId !== null) {
+      const legacyMatch = selectable.find((character) => character.id === legacyId);
+      if (legacyMatch) {
+        selectedGuid = legacyMatch.guid;
+        migratedLegacy = true;
+      }
+    }
+    if (selectedGuid === null) selectedGuid = selectable[0]?.guid ?? null;
+  }
+
+  const selected = selectable.find((character) => character.guid === selectedGuid) ?? null;
+  const selectedCharacter = selected ? { guid: selected.guid, name: selected.name } : null;
+
+  if (migratedLegacy) cookies.delete(CHARACTER_COOKIE, { path: '/' });
+  if (selectedCharacter && (selectedCharacter.guid !== cookieGuid || migratedLegacy)) {
     cookies.set(
-      CHARACTER_COOKIE,
-      signCharacter(selectedCharacter.id, env.SESSION_SECRET),
+      CHARACTER_COOKIE_V2,
+      signCharacter(selectedCharacter.guid, env.SESSION_SECRET),
       cookieOptions(isSecureOrigin(env.DASHBOARD_PUBLIC_URL), CHARACTER_TTL),
     );
   }
@@ -44,7 +76,7 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
       avatar: locals.session.avatar,
       member: locals.session.member,
     },
-    characters,
+    characters: selectable,
     selectedCharacter,
   };
 };

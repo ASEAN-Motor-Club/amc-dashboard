@@ -17,10 +17,10 @@ export interface RequestLocals {
  * selection, so the URL is left untouched when nothing is selected; bases that
  * already have a query string use `&` instead of a second `?`.
  */
-export function characterPath(base: string, selectedId: number | null): string {
-  if (selectedId === null) return base;
+export function characterPath(base: string, selectedGuid: string | null): string {
+  if (selectedGuid === null) return base;
   const separator = base.includes('?') ? '&' : '?';
-  return `${base}${separator}character_id=${selectedId}`;
+  return `${base}${separator}character_guid=${encodeURIComponent(selectedGuid)}`;
 }
 
 /**

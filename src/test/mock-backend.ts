@@ -23,6 +23,8 @@ export interface DashboardResponseOverride {
   status?: number;
   error?: string;
   body?: unknown;
+  /** Per-character bodies keyed by ?character_guid; used by the twin canary. */
+  byGuid?: Record<string, unknown>;
 }
 
 export interface RecordedRequest {
@@ -112,7 +114,9 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
         if (override?.status && override.status !== 200) {
           return json(override.status, override.body ?? { error: override.error ?? 'forbidden' });
         }
-        const payload = override?.body ?? DASHBOARD_PAYLOADS[endpoint];
+        const guid = url.searchParams.get('character_guid');
+        const byGuidBody = guid && override?.byGuid ? override.byGuid[guid] : undefined;
+        const payload = byGuidBody ?? override?.body ?? DASHBOARD_PAYLOADS[endpoint];
         if (!payload) return json(404, { error: 'not found' });
         return json(200, payload);
       }

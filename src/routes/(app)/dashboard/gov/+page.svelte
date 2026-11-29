@@ -14,7 +14,7 @@
   <h1 class="text-2xl font-semibold">Gov record</h1>
   {#if data.gov.state === 'ok'}
     {@const gov = data.gov.data}
-    <CharacterScope characterId={gov.character_id} characterName={gov.character_name} />
+    <CharacterScope characterGuid={gov.character_guid} characterName={gov.character_name} />
     <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
       <p class="text-xs tracking-wide text-slate-400 uppercase">Status</p>
       <p data-testid="gov-status" class="mt-2 text-lg font-medium">
