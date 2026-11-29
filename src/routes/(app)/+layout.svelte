@@ -33,7 +33,7 @@
     <a href="/dashboard" class="text-sm font-semibold tracking-wide text-slate-100">
       AMC Dashboard
     </a>
-    <div class="flex items-center gap-3">
+    <div class="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
       <img
         src={avatarUrl(data.session.sub, data.session.avatar)}
         alt=""
@@ -41,7 +41,9 @@
         height="32"
         class="h-8 w-8 shrink-0 rounded-full bg-slate-800"
       />
-      <span class="max-w-[40vw] truncate text-sm text-slate-300">{data.session.name}</span>
+      <span class="max-w-[28vw] truncate text-sm text-slate-300 sm:max-w-[40vw]"
+        >{data.session.name}</span
+      >
       <CharacterSelector
         characters={data.characters}
         selectedId={data.selectedCharacter?.id ?? null}

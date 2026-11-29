@@ -40,7 +40,7 @@
       data-testid="character-select"
       value={selectedId ?? ''}
       onchange={submitOnChange}
-      class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-slate-100"
+      class="max-w-[45vw] rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-slate-100"
     >
       {#each characters as character (character.id)}
         <option value={character.id} data-testid="character-option">{character.name}</option>
