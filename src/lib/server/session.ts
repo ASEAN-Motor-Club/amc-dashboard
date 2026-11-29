@@ -2,8 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const STATE_COOKIE = 'amc_dashboard_state';
 export const SESSION_COOKIE = 'amc_dashboard_session';
+/** Signed, HttpOnly selection of the character whose data the dashboard shows. */
+export const CHARACTER_COOKIE = 'amc_dashboard_character';
 export const STATE_TTL = 600;
 export const SESSION_TTL = 86400;
+export const CHARACTER_TTL = SESSION_TTL;
 
 export interface StatePayload {
   state: string;
@@ -83,6 +86,25 @@ export function signSession(
 
 export function verifySession(cookie: string | undefined, secret: string): SessionPayload | null {
   return verify<SessionPayload>(cookie, secret);
+}
+
+interface CharacterPayload {
+  id: number;
+}
+
+/** Sign a positive integer character id with the same HMAC scheme as sessions. */
+export function signCharacter(id: number, secret: string, ttl: number = CHARACTER_TTL): string {
+  return sign({ id, exp: nowSeconds() + ttl }, secret);
+}
+
+/**
+ * Verify a character-selection cookie. Only a signed positive integer is
+ * accepted; a forged, expired or malformed value resolves to no selection.
+ */
+export function verifyCharacter(cookie: string | undefined, secret: string): number | null {
+  const payload = verify<CharacterPayload>(cookie, secret);
+  if (!payload || !Number.isInteger(payload.id) || payload.id <= 0) return null;
+  return payload.id;
 }
 
 /**
