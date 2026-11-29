@@ -34,6 +34,7 @@
   <div>
     <a
       href="/auth/login?next=%2Fdashboard"
+      data-sveltekit-reload
       class="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 font-medium text-white transition hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
     >
       Sign in with Discord
