@@ -1,0 +1,50 @@
+import { getEnv } from '../../env';
+import type { SessionPayload } from './session';
+
+export type DashboardResult<T> =
+  | { state: 'ok'; data: T }
+  | { state: 'unauthorized' }
+  | { state: 'not_linked' }
+  | { state: 'not_member' }
+  | { state: 'error'; status: number };
+
+export interface RequestLocals {
+  session: SessionPayload | null;
+}
+
+/**
+ * Server-only backend client. The player is identified solely by the JWT in
+ * the signed session cookie; there is deliberately no player-id argument.
+ */
+export async function dashboardFetch<T>(
+  path: string,
+  locals: RequestLocals,
+  init: RequestInit = {},
+): Promise<DashboardResult<T>> {
+  const jwt = locals.session?.jwt;
+  if (!jwt) return { state: 'unauthorized' };
+  if (!path.startsWith('/')) return { state: 'error', status: 400 };
+
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', `Bearer ${jwt}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${getEnv().PUBLIC_API_BASE}${path}`, { ...init, headers });
+  } catch {
+    return { state: 'error', status: 502 };
+  }
+
+  if (response.status === 401) return { state: 'unauthorized' };
+  if (response.status === 403) {
+    const body = (await response.json().catch(() => ({}))) as { error?: string };
+    return { state: body.error === 'not_member' ? 'not_member' : 'not_linked' };
+  }
+  if (!response.ok) return { state: 'error', status: response.status };
+
+  try {
+    return { state: 'ok', data: (await response.json()) as T };
+  } catch {
+    return { state: 'error', status: 502 };
+  }
+}

@@ -1,0 +1,186 @@
+/**
+ * Browser-level auth flows against a real SSR server. SSR's backend calls go
+ * to an in-process mock; the only external browser redirect (Discord) is
+ * intercepted with page.route. No real backend or Discord account is used.
+ */
+
+import { spawn, type ChildProcess } from 'node:child_process';
+import { createServer, type AddressInfo } from 'node:net';
+import { resolve } from 'node:path';
+import { chromium, type Browser, type Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ME_PAYLOAD, OTHER_PLAYER_CANARY } from './fixtures/dashboard';
+import { routeDiscordAuthorization, startMockBackend, type MockBackend } from './mock-backend';
+import { TEST_SECRET, signedSession } from './session-fixture';
+
+let backend: MockBackend;
+let app: ChildProcess;
+let browser: Browser;
+let page: Page;
+let appUrl: string;
+let serverLog = '';
+
+async function freePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((done) => probe.listen(0, '127.0.0.1', done));
+  const port = (probe.address() as AddressInfo).port;
+  await new Promise<void>((done) => probe.close(() => done()));
+  return port;
+}
+
+async function waitForServer(url: string, timeoutMs = 30_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${url}/`, { redirect: 'manual' });
+      if (response.status < 500) return;
+    } catch {
+      // not listening yet
+    }
+    await new Promise((done) => setTimeout(done, 250));
+  }
+  throw new Error(`SSR dev server never became ready at ${url}\n${serverLog}`);
+}
+
+beforeAll(async () => {
+  backend = await startMockBackend();
+  const port = await freePort();
+  appUrl = `http://127.0.0.1:${port}`;
+
+  app = spawn(
+    process.execPath,
+    [
+      resolve(process.cwd(), 'node_modules/vite/bin/vite.js'),
+      'dev',
+      '--host',
+      '127.0.0.1',
+      '--port',
+      String(port),
+      '--strictPort',
+    ],
+    {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        NODE_ENV: 'development',
+        PUBLIC_API_BASE: `${backend.url}/api`,
+        DASHBOARD_PUBLIC_URL: appUrl,
+        SESSION_SECRET: TEST_SECRET,
+        DASHBOARD_GUILD_ID: '1341775494026231859',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
+  app.stdout?.on('data', (chunk: Buffer) => (serverLog += chunk.toString()));
+  app.stderr?.on('data', (chunk: Buffer) => (serverLog += chunk.toString()));
+
+  browser = await chromium.launch({ headless: true });
+  page = await browser.newPage();
+  await waitForServer(appUrl);
+}, 60_000);
+
+afterAll(async () => {
+  await browser?.close();
+  await backend?.close();
+  app?.kill('SIGTERM');
+});
+
+describe('dashboard auth (browser)', () => {
+  it('AUTH-W-05 completes the code -> callback -> dashboard login', async () => {
+    await routeDiscordAuthorization(page, appUrl);
+    await page.goto(`${appUrl}/auth/login?next=%2Fdashboard`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(`${appUrl}/dashboard`, { timeout: 15_000 });
+
+    await page.getByRole('heading', { name: 'Overview' }).waitFor({ state: 'visible' });
+    expect(await page.getByRole('heading', { name: 'Overview' }).isVisible()).toBe(true);
+    const displayName = page.getByText(ME_PAYLOAD.discord_name ?? 'Synthetic Member', {
+      exact: true,
+    });
+    await displayName.waitFor({ state: 'visible' });
+    expect(await displayName.isVisible()).toBe(true);
+    for (const character of ME_PAYLOAD.characters) {
+      const entry = page.getByText(character.name, { exact: true });
+      await entry.waitFor({ state: 'visible' });
+      expect(await entry.isVisible()).toBe(true);
+    }
+    expect(await page.getByText(OTHER_PLAYER_CANARY).count()).toBe(0);
+
+    // The callback really exchanged the code, and /me was fetched with a Bearer header.
+    expect(
+      backend.requests.some(
+        (request) => request.method === 'POST' && request.path === '/api/auth/discord/token',
+      ),
+    ).toBe(true);
+    expect(
+      backend.requests.find((request) => request.path === '/api/dashboard/me')?.authorization,
+    ).toMatch(/^Bearer /);
+    await page.unroute('**/auth/login**');
+  });
+
+  it('AUTH-W-06 bounces bad state and provider errors without reflecting Discord text', async () => {
+    await page.goto(`${appUrl}/auth/callback?code=synthetic&state=not-the-issued-state`, {
+      waitUntil: 'domcontentloaded',
+    });
+    let landed = new URL(page.url());
+    expect(landed.pathname).toBe('/');
+    expect(landed.searchParams.get('auth')).toBe('failed');
+    expect(await page.getByRole('alert').textContent()).toContain('Sign-in failed');
+
+    const canary = 'ACCESS_DENIED_CANARY_SHOULD_NOT_APPEAR';
+    await page.goto(
+      `${appUrl}/auth/callback?error=access_denied&error_description=${encodeURIComponent(canary)}`,
+      { waitUntil: 'domcontentloaded' },
+    );
+    landed = new URL(page.url());
+    expect(landed.pathname).toBe('/');
+    expect(landed.searchParams.get('auth')).toBe('failed');
+    const body = (await page.locator('body').textContent()) ?? '';
+    expect(body).not.toContain(canary);
+    expect(body).not.toContain('access_denied');
+  });
+
+  it('AUTH-W-07 redirects an unauthenticated deep link with a local next', async () => {
+    await page.context().clearCookies();
+    // Chromium does not expose browser-followed redirects to page.route, so
+    // assert the guard's own Location header at the SSR boundary instead.
+    const response = await fetch(`${appUrl}/dashboard/bank?days=7`, { redirect: 'manual' });
+    expect(response.status).toBe(302);
+    const location = new URL(response.headers.get('location') ?? '', appUrl);
+    expect(location.pathname).toBe('/auth/login');
+    expect(location.searchParams.get('next')).toBe('/dashboard/bank?days=7');
+  });
+
+  it('STRUCT-01 has no horizontal overflow at 390px', async () => {
+    await page.context().clearCookies();
+    const session = signedSession();
+    await page.context().addCookies([
+      {
+        name: session.name,
+        value: session.value,
+        url: appUrl,
+        httpOnly: true,
+        sameSite: 'Lax',
+      },
+    ]);
+
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+
+    try {
+      await page.goto(`${appUrl}/dashboard`, { waitUntil: 'domcontentloaded' });
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.body.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(metrics.clientWidth).toBe(390);
+      expect(metrics.scrollWidth).toBe(metrics.clientWidth);
+    } finally {
+      await cdp.send('Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+    }
+  });
+});

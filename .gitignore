@@ -1,0 +1,14 @@
+node_modules
+.svelte-kit
+build
+.output
+coverage
+.prettier-cache
+*.log
+.DS_Store
+
+.env
+.env.*
+!.env.example
+
+with-node.sh
