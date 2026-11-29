@@ -10,7 +10,15 @@ import { createServer, type AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BANK_PAYLOAD, OTHER_PLAYER_CANARY } from './fixtures/dashboard';
+import {
+  BANK_PAYLOAD,
+  COMMANDS_PAYLOAD,
+  DELIVERIES_PAYLOAD,
+  GOV_PAYLOAD,
+  JOBS_PAYLOAD,
+  OTHER_PLAYER_CANARY,
+  SUMMARY_PAYLOAD,
+} from './fixtures/dashboard';
 import {
   startMockBackend,
   type DashboardResponseOverride,
@@ -157,5 +165,82 @@ describe('bank page (browser)', () => {
     expect(await error.textContent()).toContain('HTTP 500');
 
     delete responses.bank;
+  });
+});
+
+describe('remaining dashboard pages (browser)', () => {
+  it('DEL-W-01 renders one delivery row per payload row and preserves the range', async () => {
+    await page.goto(`${appUrl}/dashboard/deliveries?days=7`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: 'Deliveries' }).waitFor({ state: 'visible' });
+    expect(await page.getByTestId('delivery-row').count()).toBe(
+      DELIVERIES_PAYLOAD.deliveries.length,
+    );
+    expect(await page.getByTestId('delivery-total-count').textContent()).toContain(
+      String(DELIVERIES_PAYLOAD.totals.count),
+    );
+    const seven = page.getByTestId('range-link').filter({ hasText: '7 days' });
+    expect(await seven.getAttribute('aria-current')).toBe('page');
+    await noCanary();
+    assertScopedCall('deliveries');
+  });
+
+  it('JOB-W-01 and JOB-W-03 render progress and a no-history state', async () => {
+    await page.goto(`${appUrl}/dashboard/jobs`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: 'Jobs', exact: true }).waitFor({ state: 'visible' });
+    expect(await page.getByTestId('active-job').count()).toBe(JOBS_PAYLOAD.active.length);
+    expect(await page.getByTestId('history-row').count()).toBe(JOBS_PAYLOAD.history.length);
+    const bar = page.getByTestId('job-progress').first();
+    expect(await bar.getAttribute('style')).toContain('40%');
+    await noCanary();
+    assertScopedCall('jobs');
+
+    responses.jobs = { status: 200, body: { active: [], history: [] } };
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByTestId('history-empty').waitFor({ state: 'visible' });
+    delete responses.jobs;
+  });
+
+  it('GOV-W-01 and GOV-W-02 render the chart and the inactive explanation', async () => {
+    await page.goto(`${appUrl}/dashboard/gov`, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('gov-bar').first().waitFor({ state: 'visible' });
+    expect(await page.getByTestId('gov-bar').count()).toBe(GOV_PAYLOAD.monthly.length);
+    expect(await page.getByTestId('gov-month-row').count()).toBe(GOV_PAYLOAD.monthly.length);
+    assertScopedCall('gov');
+
+    responses.gov = { status: 200, body: { ...GOV_PAYLOAD, is_employee: false, until: null } };
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByTestId('gov-inactive').waitFor({ state: 'visible' });
+    expect(await page.getByTestId('fetch-error').count()).toBe(0);
+    delete responses.gov;
+  });
+
+  it('OVW-W-01 every summary card links to its feature page', async () => {
+    await page.goto(`${appUrl}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('summary-cards').waitFor({ state: 'visible' });
+    const cards = page.getByTestId('summary-card');
+    expect(await cards.count()).toBe(4);
+    for (const href of [
+      '/dashboard/bank',
+      '/dashboard/deliveries',
+      '/dashboard/jobs',
+      '/dashboard/gov',
+    ]) {
+      expect(await page.locator(`a[href="${href}"]`).count()).toBeGreaterThan(0);
+    }
+    expect(await page.getByTestId('summary-deliveries').textContent()).toContain(
+      String(SUMMARY_PAYLOAD.deliveries_30d),
+    );
+    assertScopedCall('summary');
+  });
+
+  it('CMD-W-01 row count equals the payload and web badges mark panel commands', async () => {
+    await page.goto(`${appUrl}/dashboard/commands`, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('command-row').first().waitFor({ state: 'visible' });
+    expect(await page.getByTestId('command-row').count()).toBe(3);
+    expect(await page.getByTestId('web-badge').count()).toBe(2);
+    await page.getByTestId('deprecated-filter').check();
+    expect(await page.getByTestId('command-row').count()).toBe(COMMANDS_PAYLOAD.commands.length);
+    await noCanary();
+    assertScopedCall('commands');
   });
 });

@@ -1,0 +1,29 @@
+import { page } from '@vitest/browser/context';
+import { expect, it } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { COMMANDS_PAYLOAD } from '../../../test/fixtures/dashboard';
+import { visibleCommands } from '../../commands';
+import CommandTable from './CommandTable.svelte';
+
+it('CMD-W-01 renders one row per visible command and web badges only for panel commands', async () => {
+  const visible = visibleCommands(COMMANDS_PAYLOAD.commands, 'All', false);
+  await render(CommandTable, { commands: visible });
+  expect(page.getByTestId('command-row').elements()).toHaveLength(visible.length);
+  expect(page.getByTestId('web-badge').elements()).toHaveLength(2);
+  const rendered = page
+    .getByTestId('command-row')
+    .elements()
+    .map((row) => row.textContent ?? '')
+    .join(' ');
+  // /tp is read-only but has no web panel, so it renders without a Web badge;
+  // deprecated /oldpay is hidden unless the filter is enabled.
+  expect(rendered).not.toContain('oldpay');
+  expect(rendered).toContain('/tp');
+  const rows = page.getByTestId('command-row').elements();
+  expect(
+    rows.some(
+      (row) =>
+        (row.textContent ?? '').includes('/tp') && !row.querySelector('[data-testid="web-badge"]'),
+    ),
+  ).toBe(true);
+});
