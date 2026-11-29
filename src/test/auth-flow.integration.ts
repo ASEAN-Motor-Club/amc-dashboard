@@ -86,6 +86,20 @@ afterAll(async () => {
 });
 
 describe('dashboard auth (browser)', () => {
+  it('AUTH-W-08 the landing Sign in link must do a document load, not a client-side 404', async () => {
+    await routeDiscordAuthorization(page, appUrl);
+    await page.goto(`${appUrl}/`, { waitUntil: 'networkidle' });
+    const link = page.getByRole('link', { name: 'Sign in with Discord' });
+    await link.waitFor({ state: 'visible' });
+    await link.click();
+    // /auth/login is a +server.ts endpoint (a redirect), not a page. A
+    // SvelteKit client-side navigation renders 404; only a real document
+    // request follows the redirect through the callback into the dashboard.
+    await page.waitForURL(`${appUrl}/dashboard`, { timeout: 15_000 });
+    expect(await page.getByRole('heading', { name: 'Overview' }).isVisible()).toBe(true);
+    await page.unroute('**/auth/login**');
+  });
+
   it('AUTH-W-05 completes the code -> callback -> dashboard login', async () => {
     await routeDiscordAuthorization(page, appUrl);
     await page.goto(`${appUrl}/auth/login?next=%2Fdashboard`, { waitUntil: 'domcontentloaded' });

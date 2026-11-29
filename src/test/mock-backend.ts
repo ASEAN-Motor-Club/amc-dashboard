@@ -146,6 +146,11 @@ export async function routeDiscordAuthorization(page: Page, appUrl: string): Pro
   await page.route('**/auth/login**', async (route) => {
     const upstream = await route.fetch({ maxRedirects: 0 });
     const location = upstream.headers()['location'] ?? '';
+    if (!location) {
+      // A client-side router fetch of a +server.ts-only route gets no redirect.
+      await route.fulfill({ status: 404, body: 'client-side navigation to /auth/login' });
+      return;
+    }
     const state = new URL(location).searchParams.get('state') ?? '';
     const callback = new URL('/auth/callback', appUrl);
     callback.searchParams.set('code', 'synthetic-authorization-code');
