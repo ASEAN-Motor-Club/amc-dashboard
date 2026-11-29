@@ -79,6 +79,21 @@ export const BANK_PAYLOAD: BankResponse = {
   interest_rate: 0.022,
 };
 
+/** The player's second character: distinct values and a private-ledger canary. */
+export const BANK_PAYLOAD_ALT: BankResponse = {
+  ...BANK_PAYLOAD,
+  character_id: 1002,
+  character_name: 'SecondAlt',
+  balance: 777_777,
+  loan_balance: 12_345,
+  credit_score: 810,
+  credit_label: 'Excellent',
+  ledger: [
+    { date: '2026-11-28', description: OTHER_CHARACTER_CANARY, amount: 900 },
+    { date: '2026-11-27', description: 'SecondAlt transfer', amount: -100 },
+  ],
+};
+
 export const BANK_NPL_PAYLOAD: BankResponse = {
   ...BANK_PAYLOAD,
   npl: { period_days: 30, is_npl: true, repaid: 1_000, required: 5_000 },
@@ -275,6 +290,76 @@ export const SUMMARY_PAYLOAD: SummaryResponse = {
   is_gov_employee: GOV_PAYLOAD.is_employee,
   loan_balance: BANK_PAYLOAD.loan_balance,
 };
+
+/** Second-character payloads for the character-switch browser assertions. */
+export const DELIVERIES_PAYLOAD_ALT: DeliveriesResponse = {
+  ...DELIVERIES_PAYLOAD,
+  character_id: 1002,
+  character_name: 'SecondAlt',
+  totals: { count: 1, payment: 42_000, subsidy: 500, quantity: 7 },
+  deliveries: [
+    {
+      timestamp: '2026-11-29T09:00:00Z',
+      character: 'SecondAlt',
+      cargo: 'Fresh Produce',
+      quantity: 7,
+      payment: 42_000,
+      subsidy: 500,
+      rp_mode: false,
+      sender: 'Phuket Depot',
+      destination: 'Bangkok Depot',
+      job_id: null,
+      job_name: null,
+    },
+  ],
+};
+
+export const JOBS_PAYLOAD_ALT: JobsResponse = {
+  ...JOBS_PAYLOAD,
+  character_id: 1002,
+  character_name: 'SecondAlt',
+  history: [
+    {
+      id: 23,
+      name: OTHER_CHARACTER_CANARY,
+      latest_timestamp: '2026-11-29T09:00:00Z',
+      fulfilled: 7,
+      payment: 42_000,
+      subsidy: 500,
+      completion_bonus: 1_000,
+      bonus_multiplier: 1.25,
+    },
+  ],
+};
+
+export const GOV_PAYLOAD_ALT: GovResponse = {
+  ...GOV_PAYLOAD,
+  character_id: 1002,
+  character_name: 'SecondAlt',
+  is_employee: false,
+  until: null,
+  contributions: 0,
+  level: 1,
+  monthly: GOV_MONTHS.map((month) => ({ month, contribution: 0 })),
+  recent: [],
+};
+
+export const SUMMARY_PAYLOAD_ALT: SummaryResponse = {
+  ...SUMMARY_PAYLOAD,
+  character_id: 1002,
+  character_name: 'SecondAlt',
+  deliveries_30d: 1,
+  loan_balance: 12_345,
+  is_gov_employee: false,
+};
+
+export const ALT_DASHBOARD_PAYLOADS = {
+  bank: BANK_PAYLOAD_ALT,
+  deliveries: DELIVERIES_PAYLOAD_ALT,
+  jobs: JOBS_PAYLOAD_ALT,
+  gov: GOV_PAYLOAD_ALT,
+  summary: SUMMARY_PAYLOAD_ALT,
+} as const;
 
 export const COMMANDS_PAYLOAD: CommandsResponse = {
   commands: [
