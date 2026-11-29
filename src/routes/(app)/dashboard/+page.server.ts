@@ -1,4 +1,4 @@
-import { dashboardFetch } from '$lib/server/api';
+import { characterPath, dashboardFetch } from '$lib/server/api';
 import {
   CHARACTER_COOKIE,
   CHARACTER_TTL,
@@ -12,10 +12,16 @@ import { getEnv, isSecureOrigin } from '../../../env';
 import type { Actions, PageServerLoad } from './$types';
 
 // Identity and counts both come from JWT-scoped backend calls; nothing from the URL.
-export const load: PageServerLoad = async ({ locals }) => ({
-  me: await dashboardFetch<MeResponse>('/dashboard/me', locals),
-  summary: await dashboardFetch<SummaryResponse>('/dashboard/summary', locals),
-});
+export const load: PageServerLoad = async ({ locals, parent }) => {
+  const { selectedCharacter } = await parent();
+  return {
+    me: await dashboardFetch<MeResponse>('/dashboard/me', locals),
+    summary: await dashboardFetch<SummaryResponse>(
+      characterPath('/dashboard/summary', selectedCharacter?.id ?? null),
+      locals,
+    ),
+  };
+};
 
 /** Selection lives in a signed cookie; the URL is never allowed to set identity. */
 export const actions = {
