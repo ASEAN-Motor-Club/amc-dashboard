@@ -2,6 +2,12 @@
   import type { DashboardCommand } from '$lib/types';
 
   let { commands }: { commands: DashboardCommand[] } = $props();
+
+  /** Production webPanel values already carry the /dashboard prefix. */
+  function webPanelHref(webPanel: string): string {
+    if (webPanel.startsWith('/dashboard/')) return webPanel;
+    return `/dashboard/${webPanel.replace(/^\//, '')}`;
+  }
 </script>
 
 {#if commands.length === 0}
@@ -19,7 +25,7 @@
               {#if command.webPanel}
                 <a
                   data-testid="web-badge"
-                  href="/dashboard/{command.webPanel.replace(/^\//, '')}"
+                  href={webPanelHref(command.webPanel)}
                   class="rounded bg-slate-700 px-2 py-1 text-xs">Web</a
                 >
               {/if}
