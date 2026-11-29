@@ -1,0 +1,58 @@
+<script lang="ts">
+  import { avatarUrl } from '$lib/avatar';
+  import NavLinks from '$lib/components/NavLinks.svelte';
+  import type { NavItem } from '$lib/types';
+  import type { Snippet } from 'svelte';
+  import type { LayoutData } from './$types';
+
+  let { data, children }: { data: LayoutData; children: Snippet } = $props();
+
+  const items: NavItem[] = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Bank' },
+    { label: 'Deliveries' },
+    { label: 'Jobs' },
+    { label: 'Gov record' },
+    { label: 'Commands' },
+  ];
+</script>
+
+<svelte:head>
+  <title>AMC Player Dashboard</title>
+</svelte:head>
+
+<div class="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+  <header
+    class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-3 sm:px-6"
+  >
+    <a href="/dashboard" class="text-sm font-semibold tracking-wide text-slate-100">
+      AMC Dashboard
+    </a>
+    <div class="flex items-center gap-3">
+      <img
+        src={avatarUrl(data.session.sub, data.session.avatar)}
+        alt=""
+        width="32"
+        height="32"
+        class="h-8 w-8 shrink-0 rounded-full bg-slate-800"
+      />
+      <span class="max-w-[40vw] truncate text-sm text-slate-300">{data.session.name}</span>
+      <form method="post" action="/auth/logout">
+        <button
+          type="submit"
+          class="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+        >
+          Sign out
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <div class="overflow-x-auto px-4 py-3 sm:px-6">
+    <NavLinks {items} />
+  </div>
+
+  <main class="flex-1 px-4 py-6 sm:px-6">
+    {@render children()}
+  </main>
+</div>
