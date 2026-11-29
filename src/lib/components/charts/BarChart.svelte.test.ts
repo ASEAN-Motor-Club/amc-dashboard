@@ -4,8 +4,8 @@ import { render } from 'vitest-browser-svelte';
 import BarChart from './BarChart.svelte';
 
 const points = [
-  { date: '2026-11-27', value: -2_500 },
-  { date: '2026-11-28', value: 9_500 },
+  { date: '2026-11-27', value: '-2500' },
+  { date: '2026-11-28', value: '9500' },
 ];
 
 it('CH-D-02 bar chart is labelled and renders one rect per point', async () => {

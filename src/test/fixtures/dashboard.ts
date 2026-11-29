@@ -508,7 +508,7 @@ export function seriesPayload(metric: string, days: number): SeriesResponse {
     if (metric === 'deliveries') value = ((index * 37) % 200) + 50;
     if (metric === 'gov') value = index % 5 === 0 ? 5_000 : 250;
     if (metric === 'jobs') value = 50 + (index % 4) * 25;
-    return { date, value };
+    return { date, value: String(value) };
   });
   return { metric, days, points };
 }

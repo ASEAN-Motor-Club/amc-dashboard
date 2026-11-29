@@ -25,6 +25,7 @@
     `/dashboard/bank?page=${targetPage}&limit=${limit}&direction=${targetDirection}`;
 
   const start = $derived(total === 0 ? 0 : (page - 1) * limit + 1);
+  const end = $derived(total === 0 ? 0 : Math.min(page * limit, total));
 </script>
 
 <section aria-label="Bank ledger" class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
@@ -72,8 +73,8 @@
             <td class="py-2 pr-4 text-slate-400 tabular-nums">{item.id}</td>
             <td class="py-2 pr-4 text-slate-300 tabular-nums">{item.journal_id}</td>
             <td class="py-2 pr-4">{item.description}</td>
-            <td class="py-2 pr-4 text-right tabular-nums">{formatAmount(item.debit)}</td>
-            <td class="py-2 pr-4 text-right tabular-nums">{formatAmount(item.credit)}</td>
+            <td class="py-2 pr-4 text-right tabular-nums">{formatAmount(Number(item.debit))}</td>
+            <td class="py-2 pr-4 text-right tabular-nums">{formatAmount(Number(item.credit))}</td>
             <td
               class="py-2 pr-4 text-right font-medium tabular-nums {item.amount < 0
                 ? 'text-rose-300'
@@ -94,7 +95,7 @@
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
     <span data-testid="ledger-position" class="text-slate-400 tabular-nums">
-      {start}–{total} of {total}
+      {start}–{end} of {total}
     </span>
     <div class="flex gap-3">
       {#if page > 1}

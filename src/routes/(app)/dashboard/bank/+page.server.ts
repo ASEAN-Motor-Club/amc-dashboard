@@ -2,11 +2,7 @@ import { parseSeriesDays } from '$lib/charts';
 import { randomUUID } from 'node:crypto';
 import { characterPath, dashboardFetch } from '$lib/server/api';
 import { parseLedgerDirection, parseLedgerLimit, parseLedgerPage } from '$lib/ledger';
-import {
-  classifyWithdrawalFailure,
-  needsConfirmation,
-  parseWithdrawalAmount,
-} from '$lib/withdrawal';
+import { classifyWithdrawalFailure, parseWithdrawalAmount } from '$lib/withdrawal';
 import type { BankResponse, LedgerResponse, SeriesResponse, WithdrawalResponse } from '$lib/types';
 import { CHARACTER_COOKIE_V2, isCharacterGuid, verifyCharacter } from '$lib/server/session';
 import { fail, redirect } from '@sveltejs/kit';
@@ -54,9 +50,8 @@ export const actions = {
     const rawCode = form.get('confirmation_code');
     const confirmationCode =
       typeof rawCode === 'string' && rawCode.trim() ? rawCode.trim() : undefined;
-    if (needsConfirmation(amount) && !confirmationCode) {
-      return fail(400, { error: 'confirmation_required', amount: submittedAmount });
-    }
+    // Do not block locally: the backend owns the threshold and returns the
+    // generated code in its 400 response, which the form then displays.
 
     // Actions have no parent(): resolve the signed selection against the
     // memoised /me list, exactly as the layout does. A forged GUID is ignored.
@@ -90,7 +85,13 @@ export const actions = {
     if (response.state !== 'ok') {
       const error = classifyWithdrawalFailure(response);
       const status = response.state === 'error' && response.status >= 500 ? 503 : 400;
-      return fail(status, { error, amount: submittedAmount });
+      return fail(status, {
+        error,
+        amount: submittedAmount,
+        ...(response.state === 'error' && response.confirmation_code
+          ? { confirmation_code: response.confirmation_code }
+          : {}),
+      });
     }
     return { success: true as const, withdrawal: response.data };
   },

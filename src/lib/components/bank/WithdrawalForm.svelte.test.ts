@@ -11,7 +11,7 @@ it('CH-F-01 posts to the named action and only asks for a code on large amounts'
   expect(form.getAttribute('method')).toBe('post');
   expect(page.getByTestId('withdraw-confirmation').elements()).toHaveLength(0);
 
-  await page.getByTestId('withdraw-amount').fill('15000');
+  await page.getByTestId('withdraw-amount').fill('1500000');
   await expect.element(page.getByTestId('withdraw-confirmation')).toBeVisible();
 
   await page.getByTestId('withdraw-amount').fill('25');
@@ -26,10 +26,14 @@ it('CH-F-02 renders distinct error messages without leaking backend codes', asyn
   await expect.element(page.getByTestId('withdraw-error')).toHaveTextContent('balance');
 
   await rerender({ balance: 125_000, form: { error: 'offline' } });
-  await expect.element(page.getByTestId('withdraw-error')).toHaveTextContent('try again');
+  await expect.element(page.getByTestId('withdraw-error')).toHaveTextContent('online');
 
-  await rerender({ balance: 125_000, form: { error: 'confirmation_required' } });
+  await rerender({
+    balance: 125_000,
+    form: { error: 'confirmation_required', confirmation_code: 'ABC123' },
+  });
   await expect.element(page.getByTestId('withdraw-error')).toHaveTextContent('confirmation code');
+  await expect.element(page.getByTestId('withdraw-confirmation-code')).toHaveTextContent('ABC123');
 });
 
 it('CH-F-02 a successful withdrawal reports the new balance and journal id', async () => {

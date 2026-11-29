@@ -4,9 +4,9 @@ import { render } from 'vitest-browser-svelte';
 import LineChart from './LineChart.svelte';
 
 const points = [
-  { date: '2026-11-26', value: 100 },
-  { date: '2026-11-27', value: 300 },
-  { date: '2026-11-28', value: 200 },
+  { date: '2026-11-26', value: '100' },
+  { date: '2026-11-27', value: '300' },
+  { date: '2026-11-28', value: '200' },
 ];
 
 it('CH-D-01 line chart has an accessible title/desc and one vertex per point', async () => {

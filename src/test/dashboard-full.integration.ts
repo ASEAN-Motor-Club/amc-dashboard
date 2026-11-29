@@ -253,22 +253,32 @@ describe('withdrawals (CH-F-02)', () => {
     expect(body.confirmation_code).toBeUndefined();
   });
 
-  it('CH-F-01 a large amount requires a code before any backend call is made', async () => {
+  it('CH-F-01 a large amount gets its code from the backend before it can complete', async () => {
+    withdraw.status = 400;
+    withdraw.code = 'confirmation_required';
+    withdraw.body = {
+      error: 'confirmation_required',
+      confirmation_code: 'ABC123',
+    };
     await openBank();
-    await page.getByTestId('withdraw-amount').fill('15000');
+    await page.getByTestId('withdraw-amount').fill('1500000');
     await page.getByTestId('withdraw-submit').click();
     await expect
       .poll(async () => page.getByTestId('withdraw-error').textContent())
       .toContain('confirmation code');
-    expect(callsTo('/api/dashboard/bank/withdraw')).toHaveLength(0);
+    expect(await page.getByTestId('withdraw-confirmation-code').textContent()).toContain('ABC123');
+    expect(callsTo('/api/dashboard/bank/withdraw')).toHaveLength(1);
 
-    await page.getByTestId('withdraw-confirmation').fill('123456');
+    delete withdraw.status;
+    delete withdraw.code;
+    delete withdraw.body;
+    await page.getByTestId('withdraw-confirmation').fill('ABC123');
     await page.getByTestId('withdraw-submit').click();
     await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
-    const body = callsTo('/api/dashboard/bank/withdraw')[0]?.body as {
+    const body = callsTo('/api/dashboard/bank/withdraw')[1]?.body as {
       confirmation_code?: string;
     };
-    expect(body.confirmation_code).toBe('123456');
+    expect(body.confirmation_code).toBe('ABC123');
   });
 
   it('CH-F-02 insufficient funds and outages render distinct error states', async () => {
@@ -288,7 +298,7 @@ describe('withdrawals (CH-F-02)', () => {
     await page.getByTestId('withdraw-submit').click();
     await expect
       .poll(async () => page.getByTestId('withdraw-error').textContent())
-      .toContain('try again');
+      .toContain('could not be completed');
     delete withdraw.status;
   });
 });

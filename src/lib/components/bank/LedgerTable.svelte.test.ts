@@ -11,8 +11,8 @@ const items: LedgerItem[] = [
     date: '2026-11-28',
     created_at: '2026-11-28T12:34:00Z',
     description: 'Delivery payout',
-    debit: 0,
-    credit: 10_000,
+    debit: '0',
+    credit: '10000',
     amount: 10_000,
     account_name: 'Bank',
   },
@@ -22,8 +22,8 @@ const items: LedgerItem[] = [
     date: '2026-11-27',
     created_at: '2026-11-27T09:00:00Z',
     description: 'Loan repayment',
-    debit: 2_500,
-    credit: 0,
+    debit: '2500',
+    credit: '0',
     amount: -2_500,
     account_name: 'Loan',
   },
@@ -72,7 +72,7 @@ it('CH-B-02 Prev is disabled on page 1 and Next links to the next page when more
   const next = page.getByTestId('ledger-next').elements()[0] as Element;
   expect(prev.getAttribute('href')).toBe('/dashboard/bank?page=1&limit=50&direction=all');
   expect(next.getAttribute('href')).toBe('/dashboard/bank?page=3&limit=50&direction=all');
-  await expect.element(page.getByTestId('ledger-position')).toHaveTextContent('51–120 of 120');
+  await expect.element(page.getByTestId('ledger-position')).toHaveTextContent('51–100 of 120');
 });
 
 it('CH-B-02 direction filters are exposed as links with the current one marked', async () => {

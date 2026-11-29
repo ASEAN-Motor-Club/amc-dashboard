@@ -16,8 +16,8 @@ const item = (over: Partial<LedgerItem> = {}): LedgerItem => ({
   date: '2026-11-28',
   created_at: '2026-11-28T10:00:00Z',
   description: 'Delivery payout',
-  debit: 0,
-  credit: 10_000,
+  debit: '0',
+  credit: '10000',
   amount: 10_000,
   account_name: 'Bank',
   ...over,
@@ -63,13 +63,13 @@ describe('ledger query parsing (CH-B-01)', () => {
 describe('cashflow chart data (CH-D-02)', () => {
   it('CH-D-02 aggregates ledger items into daily net cashflow', () => {
     const points = cashflowPoints([
-      item({ id: 1, date: '2026-11-27', credit: 0, debit: 2_500, amount: -2_500 }),
-      item({ id: 2, date: '2026-11-28', credit: 10_000, debit: 0, amount: 10_000 }),
-      item({ id: 3, date: '2026-11-28', credit: 500, debit: 1_000, amount: -500 }),
+      item({ id: 1, date: '2026-11-27', credit: '0', debit: '2500', amount: -2_500 }),
+      item({ id: 2, date: '2026-11-28', credit: '10000', debit: '0', amount: 10_000 }),
+      item({ id: 3, date: '2026-11-28', credit: '500', debit: '1000', amount: -500 }),
     ]);
     expect(points).toEqual([
-      { date: '2026-11-27', value: -2_500 },
-      { date: '2026-11-28', value: 9_500 },
+      { date: '2026-11-27', value: '-2500' },
+      { date: '2026-11-28', value: '9500' },
     ]);
   });
 
