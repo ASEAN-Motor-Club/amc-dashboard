@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHARACTER_COOKIE,
+  CHARACTER_COOKIE_V2,
   CHARACTER_TTL,
   SESSION_COOKIE,
   SESSION_TTL,
   STATE_COOKIE,
   STATE_TTL,
   cookieOptions,
+  isCharacterGuid,
   serializeCookie,
   signCharacter,
+  signLegacyCharacter,
   signSession,
   signState,
   validateNext,
   verifyCharacter,
+  verifyLegacyCharacter,
   verifySession,
   verifyState,
 } from './session';
@@ -104,6 +108,7 @@ describe('signed state and session cookies', () => {
     expect(SESSION_TTL).toBe(86400);
     expect(CHARACTER_TTL).toBe(SESSION_TTL);
     expect(CHARACTER_COOKIE).toBe('amc_dashboard_character');
+    expect(CHARACTER_COOKIE_V2).toBe('amc_dashboard_character_v2');
 
     const state = serializeCookie(STATE_COOKIE, 'value', cookieOptions(true, STATE_TTL));
     expect(state).toContain(`${STATE_COOKIE}=value`);
@@ -127,21 +132,46 @@ describe('signed state and session cookies', () => {
     });
   });
 
-  it('CH-U-01 signed character ids round-trip and reject forgery, expiry and invalid ids', () => {
-    const cookie = signCharacter(1002, SECRET);
-    expect(verifyCharacter(cookie, SECRET)).toBe(1002);
+  it('CH-U-01 a signed 32-hex GUID round-trips and rejects forgery, expiry and malformed values', () => {
+    const guid = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    const cookie = signCharacter(guid, SECRET);
+    expect(verifyCharacter(cookie, SECRET)).toBe(guid);
     expect(verifyCharacter(cookie, OTHER_SECRET)).toBeNull();
 
     const tampered = `${cookie.slice(0, -1)}${cookie.endsWith('a') ? 'b' : 'a'}`;
     expect(verifyCharacter(tampered, SECRET)).toBeNull();
-    expect(verifyCharacter(signCharacter(1002, SECRET, -1), SECRET)).toBeNull();
+    expect(verifyCharacter(signCharacter(guid, SECRET, -1), SECRET)).toBeNull();
 
     expect(verifyCharacter('0', SECRET)).toBeNull();
     expect(verifyCharacter('abc', SECRET)).toBeNull();
     expect(verifyCharacter(undefined, SECRET)).toBeNull();
-    // Even correctly signed values must be positive integers.
-    expect(verifyCharacter(signCharacter(0, SECRET), SECRET)).toBeNull();
-    expect(verifyCharacter(signCharacter(-1, SECRET), SECRET)).toBeNull();
-    expect(verifyCharacter(signCharacter(1.5, SECRET), SECRET)).toBeNull();
+    // Correctly signed but not a 32-hex GUID must be rejected.
+    expect(verifyCharacter(signCharacter('1002', SECRET), SECRET)).toBeNull();
+    expect(verifyCharacter(signCharacter('z'.repeat(32), SECRET), SECRET)).toBeNull();
+    expect(verifyCharacter(signCharacter(guid.toUpperCase(), SECRET), SECRET)).toBe(
+      guid.toUpperCase(),
+    );
+  });
+
+  it('CH-ID-02 isCharacterGuid accepts exactly 32 hex characters', () => {
+    expect(isCharacterGuid('a1b2c3d4e5f60718293a4b5c6d7e8f90')).toBe(true);
+    expect(isCharacterGuid('A1B2C3D4E5F60718293A4B5C6D7E8F90')).toBe(true);
+    for (const bad of ['', '1002', 'a'.repeat(31), 'a'.repeat(33), 'g'.repeat(32), null, 1002]) {
+      expect(isCharacterGuid(bad)).toBe(false);
+    }
+  });
+
+  it('CH-ID-02 the legacy numeric-id cookie is readable only for one-time migration', () => {
+    const legacy = signLegacyCharacter(1002, SECRET);
+    expect(verifyLegacyCharacter(legacy, SECRET)).toBe(1002);
+    expect(verifyLegacyCharacter(legacy, OTHER_SECRET)).toBeNull();
+    expect(verifyLegacyCharacter(signLegacyCharacter(0, SECRET), SECRET)).toBeNull();
+    expect(verifyLegacyCharacter(signLegacyCharacter(1.5, SECRET), SECRET)).toBeNull();
+    // The V2 verifier must never accept a legacy payload, even correctly signed.
+    expect(verifyCharacter(legacy, SECRET)).toBeNull();
+    // Nor may the legacy verifier consume a V2 GUID cookie.
+    expect(
+      verifyLegacyCharacter(signCharacter('a1b2c3d4e5f60718293a4b5c6d7e8f90', SECRET), SECRET),
+    ).toBeNull();
   });
 });

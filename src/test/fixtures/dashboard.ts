@@ -20,14 +20,45 @@ export const OTHER_PLAYER_CANARY = 'OTHER_PLAYERS_PRIVATE_CHARACTER';
 /** Canary for data belonging to the player's second character. */
 export const OTHER_CHARACTER_CANARY = 'SECOND_ALT_PRIVATE_LEDGER_ENTRY';
 
+/** 32-hex GUIDs from /api/dashboard/me, keyed by character (never by numeric id). */
+export const GUID_DRIVER = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+export const GUID_ALT = '0f1e2d3c4b5a69788796a5b4c3d2e1f0';
+export const GUID_OTHER = 'deadbeefdeadbeefdeadbeefdeadbeef';
+export const GUID_TWIN_A = '11112222333344445555666677778888';
+export const GUID_TWIN_B = '9999aaaabbbbccccddddeeeeffff0000';
+for (const guid of [GUID_DRIVER, GUID_ALT, GUID_OTHER, GUID_TWIN_A, GUID_TWIN_B]) {
+  if (!/^[0-9a-f]{32}$/.test(guid)) throw new Error(`bad fixture GUID ${guid}`);
+}
+
 export const ME_PAYLOAD: MeResponse = {
   player_id: 424242,
   discord_name: 'Synthetic Member',
   verified: true,
   member: true,
   characters: [
-    { id: 1001, name: 'TestDriver', last_online: '2026-11-29T01:02:03Z' },
-    { id: 1002, name: 'SecondAlt', last_online: null },
+    { id: 1001, guid: GUID_DRIVER, name: 'TestDriver', last_online: '2026-11-29T01:02:03Z' },
+    { id: 1002, guid: GUID_ALT, name: 'SecondAlt', last_online: null },
+  ],
+};
+
+/** A legacy character with no GUID must be excluded from selection. */
+export const ME_PAYLOAD_WITH_NULL_GUID: MeResponse = {
+  ...ME_PAYLOAD,
+  characters: [
+    { id: 1003, guid: null, name: 'NoGuidGhost', last_online: null },
+    ...ME_PAYLOAD.characters,
+  ],
+};
+
+/** Two distinct characters sharing one display name: only the GUID disambiguates. */
+export const TWIN_NAME = 'TwinDriver';
+export const TWIN_CANARY_A = 'TWIN_A_PRIVATE_MARKER';
+export const TWIN_CANARY_B = 'TWIN_B_PRIVATE_MARKER';
+export const ME_PAYLOAD_TWINS: MeResponse = {
+  ...ME_PAYLOAD,
+  characters: [
+    { id: 2001, guid: GUID_TWIN_A, name: TWIN_NAME, last_online: null },
+    { id: 2002, guid: GUID_TWIN_B, name: TWIN_NAME, last_online: null },
   ],
 };
 
@@ -37,7 +68,7 @@ export const OTHER_PLAYER_ME: MeResponse = {
   discord_name: 'Another Player',
   verified: true,
   member: true,
-  characters: [{ id: 9001, name: OTHER_PLAYER_CANARY, last_online: null }],
+  characters: [{ id: 9001, guid: GUID_OTHER, name: OTHER_PLAYER_CANARY, last_online: null }],
 };
 
 export const DISCORD_CONFIG = {
@@ -62,7 +93,7 @@ export function makeBackendJwt(
 }
 
 export const BANK_PAYLOAD: BankResponse = {
-  character_id: 1001,
+  character_guid: GUID_DRIVER,
   character_name: 'TestDriver',
   balance: 125_000,
   loan_balance: 40_000,
@@ -82,7 +113,7 @@ export const BANK_PAYLOAD: BankResponse = {
 /** The player's second character: distinct values and a private-ledger canary. */
 export const BANK_PAYLOAD_ALT: BankResponse = {
   ...BANK_PAYLOAD,
-  character_id: 1002,
+  character_guid: GUID_ALT,
   character_name: 'SecondAlt',
   balance: 777_777,
   loan_balance: 12_345,
@@ -106,7 +137,7 @@ export const OTHER_PLAYER_BANK: BankResponse = {
 };
 
 export const DELIVERIES_PAYLOAD: DeliveriesResponse = {
-  character_id: 1001,
+  character_guid: GUID_DRIVER,
   character_name: 'TestDriver',
   days: 30,
   limit: 50,
@@ -143,7 +174,7 @@ export const DELIVERIES_PAYLOAD: DeliveriesResponse = {
 
 /** Another player's delivery row; its cargo label is the canary. */
 export const OTHER_PLAYER_DELIVERIES: DeliveriesResponse = {
-  character_id: 9001,
+  character_guid: GUID_OTHER,
   character_name: OTHER_PLAYER_CANARY,
   days: 30,
   limit: 50,
@@ -166,7 +197,7 @@ export const OTHER_PLAYER_DELIVERIES: DeliveriesResponse = {
 };
 
 export const JOBS_PAYLOAD: JobsResponse = {
-  character_id: 1001,
+  character_guid: GUID_DRIVER,
   character_name: 'TestDriver',
   active: [
     {
@@ -224,7 +255,7 @@ export const JOBS_PAYLOAD: JobsResponse = {
 
 /** Another player's job contribution; its job name is the canary. */
 export const OTHER_PLAYER_JOBS: JobsResponse = {
-  character_id: 9001,
+  character_guid: GUID_OTHER,
   character_name: OTHER_PLAYER_CANARY,
   active: JOBS_PAYLOAD.active,
   history: [
@@ -257,7 +288,7 @@ const GOV_MONTHS = [
 ];
 
 export const GOV_PAYLOAD: GovResponse = {
-  character_id: 1001,
+  character_guid: GUID_DRIVER,
   character_name: 'TestDriver',
   is_employee: true,
   until: '2026-11-30T00:00:00Z',
@@ -282,7 +313,7 @@ export const GOV_INACTIVE_PAYLOAD: GovResponse = {
 };
 
 export const SUMMARY_PAYLOAD: SummaryResponse = {
-  character_id: 1001,
+  character_guid: GUID_DRIVER,
   character_name: 'TestDriver',
   characters: ME_PAYLOAD.characters.length,
   deliveries_30d: DELIVERIES_PAYLOAD.totals.count,
@@ -294,7 +325,7 @@ export const SUMMARY_PAYLOAD: SummaryResponse = {
 /** Second-character payloads for the character-switch browser assertions. */
 export const DELIVERIES_PAYLOAD_ALT: DeliveriesResponse = {
   ...DELIVERIES_PAYLOAD,
-  character_id: 1002,
+  character_guid: GUID_ALT,
   character_name: 'SecondAlt',
   totals: { count: 1, payment: 42_000, subsidy: 500, quantity: 7 },
   deliveries: [
@@ -316,7 +347,7 @@ export const DELIVERIES_PAYLOAD_ALT: DeliveriesResponse = {
 
 export const JOBS_PAYLOAD_ALT: JobsResponse = {
   ...JOBS_PAYLOAD,
-  character_id: 1002,
+  character_guid: GUID_ALT,
   character_name: 'SecondAlt',
   history: [
     {
@@ -334,7 +365,7 @@ export const JOBS_PAYLOAD_ALT: JobsResponse = {
 
 export const GOV_PAYLOAD_ALT: GovResponse = {
   ...GOV_PAYLOAD,
-  character_id: 1002,
+  character_guid: GUID_ALT,
   character_name: 'SecondAlt',
   is_employee: false,
   until: null,
@@ -346,7 +377,7 @@ export const GOV_PAYLOAD_ALT: GovResponse = {
 
 export const SUMMARY_PAYLOAD_ALT: SummaryResponse = {
   ...SUMMARY_PAYLOAD,
-  character_id: 1002,
+  character_guid: GUID_ALT,
   character_name: 'SecondAlt',
   deliveries_30d: 1,
   loan_balance: 12_345,
@@ -359,6 +390,106 @@ export const ALT_DASHBOARD_PAYLOADS = {
   jobs: JOBS_PAYLOAD_ALT,
   gov: GOV_PAYLOAD_ALT,
   summary: SUMMARY_PAYLOAD_ALT,
+} as const;
+
+/**
+ * Distinct data for the two same-named characters. Each endpoint's marker is
+ * rendered somewhere on its page, so a wrong-GUID scope is visible.
+ */
+export const TWIN_PAYLOADS_A = {
+  bank: {
+    ...BANK_PAYLOAD,
+    character_guid: GUID_TWIN_A,
+    character_name: TWIN_NAME,
+    balance: 101_101,
+    ledger: [{ date: '2026-11-28', description: TWIN_CANARY_A, amount: 101 }],
+  },
+  deliveries: {
+    ...DELIVERIES_PAYLOAD,
+    character_guid: GUID_TWIN_A,
+    character_name: TWIN_NAME,
+    totals: { count: 11, payment: 11_011, subsidy: 110, quantity: 11 },
+    deliveries: [
+      {
+        ...DELIVERIES_PAYLOAD.deliveries[0]!,
+        character: TWIN_NAME,
+        cargo: TWIN_CANARY_A,
+      },
+    ],
+  },
+  jobs: {
+    ...JOBS_PAYLOAD,
+    character_guid: GUID_TWIN_A,
+    character_name: TWIN_NAME,
+    history: [
+      {
+        ...JOBS_PAYLOAD.history[0]!,
+        name: TWIN_CANARY_A,
+      },
+    ],
+  },
+  gov: {
+    ...GOV_PAYLOAD,
+    character_guid: GUID_TWIN_A,
+    character_name: TWIN_NAME,
+    contributions: 111_111,
+    level: 1,
+  },
+  summary: {
+    ...SUMMARY_PAYLOAD,
+    character_guid: GUID_TWIN_A,
+    character_name: TWIN_NAME,
+    deliveries_30d: 13,
+    loan_balance: 111,
+  },
+} as const;
+
+export const TWIN_PAYLOADS_B = {
+  bank: {
+    ...BANK_PAYLOAD,
+    character_guid: GUID_TWIN_B,
+    character_name: TWIN_NAME,
+    balance: 202_202,
+    ledger: [{ date: '2026-11-28', description: TWIN_CANARY_B, amount: 202 }],
+  },
+  deliveries: {
+    ...DELIVERIES_PAYLOAD,
+    character_guid: GUID_TWIN_B,
+    character_name: TWIN_NAME,
+    totals: { count: 22, payment: 22_022, subsidy: 220, quantity: 22 },
+    deliveries: [
+      {
+        ...DELIVERIES_PAYLOAD.deliveries[0]!,
+        character: TWIN_NAME,
+        cargo: TWIN_CANARY_B,
+      },
+    ],
+  },
+  jobs: {
+    ...JOBS_PAYLOAD,
+    character_guid: GUID_TWIN_B,
+    character_name: TWIN_NAME,
+    history: [
+      {
+        ...JOBS_PAYLOAD.history[0]!,
+        name: TWIN_CANARY_B,
+      },
+    ],
+  },
+  gov: {
+    ...GOV_PAYLOAD,
+    character_guid: GUID_TWIN_B,
+    character_name: TWIN_NAME,
+    contributions: 222_222,
+    level: 2,
+  },
+  summary: {
+    ...SUMMARY_PAYLOAD,
+    character_guid: GUID_TWIN_B,
+    character_name: TWIN_NAME,
+    deliveries_30d: 37,
+    loan_balance: 222,
+  },
 } as const;
 
 export const COMMANDS_PAYLOAD: CommandsResponse = {

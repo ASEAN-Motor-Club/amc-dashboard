@@ -1,8 +1,10 @@
 import { characterPath, dashboardFetch } from '$lib/server/api';
 import {
   CHARACTER_COOKIE,
+  CHARACTER_COOKIE_V2,
   CHARACTER_TTL,
   cookieOptions,
+  isCharacterGuid,
   signCharacter,
   validateNext,
 } from '$lib/server/session';
@@ -17,7 +19,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
   return {
     me: await dashboardFetch<MeResponse>('/dashboard/me', locals),
     summary: await dashboardFetch<SummaryResponse>(
-      characterPath('/dashboard/summary', selectedCharacter?.id ?? null),
+      characterPath('/dashboard/summary', selectedCharacter?.guid ?? null),
       locals,
     ),
   };
@@ -29,25 +31,31 @@ export const actions = {
     if (!locals.session) redirect(302, '/auth/login');
 
     const form = await request.formData();
-    const raw = form.get('character_id');
-    const id = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : null;
+    const raw = form.get('character_guid');
+    const guid = isCharacterGuid(raw) ? raw.toLowerCase() : null;
     const next = validateNext(form.get('next')) ?? '/dashboard';
 
-    if (id === null || !Number.isInteger(id) || id <= 0) {
-      return fail(400, { error: 'invalid_character' });
-    }
+    if (guid === null) return fail(400, { error: 'invalid_character' });
 
-    // Re-check the id against the live /me list for this JWT: a signed cookie
-    // from another player is never accepted just because it parses.
+    // Re-check the GUID against the live /me list for this JWT: a signed cookie
+    // from another player is never accepted just because it parses, and a
+    // legacy numeric id is not accepted as an alias.
     const me = await dashboardFetch<MeResponse>('/dashboard/me', locals);
-    if (me.state !== 'ok' || !me.data.characters.some((character) => character.id === id)) {
+    if (
+      me.state !== 'ok' ||
+      !me.data.characters.some(
+        (character) => character.guid !== null && character.guid.toLowerCase() === guid,
+      )
+    ) {
       return fail(400, { error: 'invalid_character' });
     }
 
     const env = getEnv();
+    // Setting the versioned cookie retires the legacy numeric-id cookie.
+    cookies.delete(CHARACTER_COOKIE, { path: '/' });
     cookies.set(
-      CHARACTER_COOKIE,
-      signCharacter(id, env.SESSION_SECRET),
+      CHARACTER_COOKIE_V2,
+      signCharacter(guid, env.SESSION_SECRET),
       cookieOptions(isSecureOrigin(env.DASHBOARD_PUBLIC_URL), CHARACTER_TTL),
     );
     redirect(303, next);

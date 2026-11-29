@@ -2,8 +2,10 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const STATE_COOKIE = 'amc_dashboard_state';
 export const SESSION_COOKIE = 'amc_dashboard_session';
-/** Signed, HttpOnly selection of the character whose data the dashboard shows. */
+/** Legacy numeric-id selection cookie. Readable only for one-time migration. */
 export const CHARACTER_COOKIE = 'amc_dashboard_character';
+/** Signed, HttpOnly 32-hex GUID selection of the character the dashboard shows. */
+export const CHARACTER_COOKIE_V2 = 'amc_dashboard_character_v2';
 export const STATE_TTL = 600;
 export const SESSION_TTL = 86400;
 export const CHARACTER_TTL = SESSION_TTL;
@@ -88,21 +90,50 @@ export function verifySession(cookie: string | undefined, secret: string): Sessi
   return verify<SessionPayload>(cookie, secret);
 }
 
+/** Motor Town character GUIDs are 32 hex characters, normally lowercase. */
+const CHARACTER_GUID_PATTERN = /^[0-9a-f]{32}$/i;
+
+/** True only for a well-formed 32-hex character GUID. */
+export function isCharacterGuid(value: unknown): value is string {
+  return typeof value === 'string' && CHARACTER_GUID_PATTERN.test(value);
+}
+
 interface CharacterPayload {
+  guid: string;
+}
+
+interface LegacyCharacterPayload {
   id: number;
 }
 
-/** Sign a positive integer character id with the same HMAC scheme as sessions. */
-export function signCharacter(id: number, secret: string, ttl: number = CHARACTER_TTL): string {
-  return sign({ id, exp: nowSeconds() + ttl }, secret);
+/** Sign a 32-hex character GUID with the same HMAC scheme as sessions. */
+export function signCharacter(guid: string, secret: string, ttl: number = CHARACTER_TTL): string {
+  return sign({ guid, exp: nowSeconds() + ttl }, secret);
 }
 
 /**
- * Verify a character-selection cookie. Only a signed positive integer is
+ * Verify a V2 character-selection cookie. Only a signed 32-hex GUID is
  * accepted; a forged, expired or malformed value resolves to no selection.
+ * Legacy numeric-id payloads are deliberately rejected here.
  */
-export function verifyCharacter(cookie: string | undefined, secret: string): number | null {
+export function verifyCharacter(cookie: string | undefined, secret: string): string | null {
   const payload = verify<CharacterPayload>(cookie, secret);
+  if (!payload || !isCharacterGuid(payload.guid)) return null;
+  return payload.guid;
+}
+
+/** Sign the pre-GUID numeric-id selection. Migration-only: do not set this anew. */
+export function signLegacyCharacter(
+  id: number,
+  secret: string,
+  ttl: number = CHARACTER_TTL,
+): string {
+  return sign({ id, exp: nowSeconds() + ttl }, secret);
+}
+
+/** Read a legacy numeric-id cookie during one-time migration only. */
+export function verifyLegacyCharacter(cookie: string | undefined, secret: string): number | null {
+  const payload = verify<LegacyCharacterPayload>(cookie, secret);
   if (!payload || !Number.isInteger(payload.id) || payload.id <= 0) return null;
   return payload.id;
 }
