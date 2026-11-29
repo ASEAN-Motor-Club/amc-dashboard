@@ -142,9 +142,12 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
           return json(400, { error: 'missing_idempotency_key' });
         }
         if (options.withdraw?.status && options.withdraw.status !== 200) {
-          return json(options.withdraw.status, {
-            error: options.withdraw.code ?? 'withdrawal_failed',
-          });
+          return json(
+            options.withdraw.status,
+            options.withdraw.body ?? {
+              error: options.withdraw.code ?? 'withdrawal_failed',
+            },
+          );
         }
         const amount = (parsedBody as { amount?: number } | undefined)?.amount ?? 0;
         return json(
@@ -178,13 +181,13 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
           date: entry.date,
           created_at: `${entry.date}T00:00:00Z`,
           description: entry.description,
-          debit: entry.amount < 0 ? -entry.amount : 0,
-          credit: entry.amount > 0 ? entry.amount : 0,
+          debit: String(entry.amount < 0 ? -entry.amount : 0),
+          credit: String(entry.amount > 0 ? entry.amount : 0),
           amount: entry.amount,
           account_name: entry.amount < 0 ? 'Loan' : 'Bank',
         }));
-        if (direction === 'debit') items = items.filter((entry) => entry.debit > 0);
-        if (direction === 'credit') items = items.filter((entry) => entry.credit > 0);
+        if (direction === 'debit') items = items.filter((entry) => Number(entry.debit) > 0);
+        if (direction === 'credit') items = items.filter((entry) => Number(entry.credit) > 0);
         const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
         const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 50));
         const total = items.length;

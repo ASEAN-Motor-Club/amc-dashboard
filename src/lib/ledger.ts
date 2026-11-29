@@ -46,12 +46,12 @@ export function ledgerHref(query: LedgerQuery): string {
 }
 
 /** Daily net movement for the cashflow bars, derived from ledger debit/credit. */
-export function cashflowPoints(items: LedgerItem[]): { date: string; value: number }[] {
+export function cashflowPoints(items: LedgerItem[]): { date: string; value: string }[] {
   const byDate = new Map<string, number>();
   for (const item of items) {
-    byDate.set(item.date, (byDate.get(item.date) ?? 0) + item.credit - item.debit);
+    byDate.set(item.date, (byDate.get(item.date) ?? 0) + Number(item.credit) - Number(item.debit));
   }
   return [...byDate.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, value]) => ({ date, value }));
+    .map(([date, value]) => ({ date, value: String(value) }));
 }

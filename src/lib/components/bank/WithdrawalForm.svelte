@@ -10,6 +10,7 @@
   interface WithdrawalFormState {
     error?: string;
     amount?: string;
+    confirmation_code?: string;
     success?: boolean;
     withdrawal?: {
       amount: number;
@@ -60,12 +61,20 @@
         <label for="withdraw-confirmation" class="block text-sm text-slate-300">
           Confirmation code
         </label>
+        {#if form?.confirmation_code}
+          <p
+            data-testid="withdraw-confirmation-code"
+            class="mt-1 text-sm text-amber-200 tabular-nums"
+          >
+            Your confirmation code: <span class="font-semibold">{form.confirmation_code}</span>
+          </p>
+        {/if}
         <input
           id="withdraw-confirmation"
           data-testid="withdraw-confirmation"
           name="confirmation_code"
           type="text"
-          inputmode="numeric"
+          inputmode="text"
           autocomplete="one-time-code"
           class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
         />

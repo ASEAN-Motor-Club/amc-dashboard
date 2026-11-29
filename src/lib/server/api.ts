@@ -6,7 +6,7 @@ export type DashboardResult<T> =
   | { state: 'unauthorized' }
   | { state: 'not_linked' }
   | { state: 'not_member' }
-  | { state: 'error'; status: number; code?: string };
+  | { state: 'error'; status: number; code?: string; confirmation_code?: string };
 
 export interface RequestLocals {
   session: SessionPayload | null;
@@ -56,10 +56,16 @@ export async function dashboardFetch<T>(
       error?: string;
       code?: string;
       detail?: string;
+      confirmation_code?: string;
     };
     const code =
       body.error ?? body.code ?? (typeof body.detail === 'string' ? body.detail : undefined);
-    return { state: 'error', status: response.status, code };
+    return {
+      state: 'error',
+      status: response.status,
+      code,
+      confirmation_code: body.confirmation_code,
+    };
   }
 
   try {

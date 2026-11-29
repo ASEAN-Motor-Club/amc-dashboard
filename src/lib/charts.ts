@@ -16,8 +16,9 @@ export function seriesExtent(points: SeriesPoint[]): { min: number; max: number 
   let min = Infinity;
   let max = -Infinity;
   for (const point of points) {
-    if (point.value < min) min = point.value;
-    if (point.value > max) max = point.value;
+    const value = Number(point.value);
+    if (value < min) min = value;
+    if (value > max) max = value;
   }
   return { min, max };
 }
@@ -41,7 +42,9 @@ export function lineCoordinates(
   const usableHeight = height - 2 * pad;
   return points.map((point, index) => ({
     x: round(points.length === 1 ? width / 2 : pad + (index / (points.length - 1)) * usableWidth),
-    y: round(max === min ? height / 2 : pad + ((max - point.value) / (max - min)) * usableHeight),
+    y: round(
+      max === min ? height / 2 : pad + ((max - Number(point.value)) / (max - min)) * usableHeight,
+    ),
   }));
 }
 
@@ -55,19 +58,19 @@ export interface BarRect extends Point {
 /** Bars grow from a zero baseline, which keeps negative cashflow honest. */
 export function barRects(points: SeriesPoint[], width = 320, height = 120, gap = 2): BarRect[] {
   if (points.length === 0) return [];
-  const values = points.map((point) => point.value);
+  const values = points.map((point) => Number(point.value));
   const min = Math.min(0, ...values);
   const max = Math.max(0, ...values);
   const barWidth = Math.max(1, (width - gap * (points.length - 1)) / points.length);
   const baseline = max === min ? height / 2 : ((max - 0) / (max - min)) * height;
   return points.map((point, index) => {
-    const valueY = max === min ? height / 2 : ((max - point.value) / (max - min)) * height;
+    const valueY = max === min ? height / 2 : ((max - Number(point.value)) / (max - min)) * height;
     return {
       x: round(index * (barWidth + gap)),
       y: round(Math.min(valueY, baseline)),
       width: round(barWidth),
       height: round(Math.abs(valueY - baseline)),
-      value: point.value,
+      value: Number(point.value),
       date: point.date,
     };
   });

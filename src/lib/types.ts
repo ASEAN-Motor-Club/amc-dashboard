@@ -60,8 +60,8 @@ export interface LedgerItem {
   date: string;
   created_at: string;
   description: string;
-  debit: number;
-  credit: number;
+  debit: string;
+  credit: string;
   /** Signed amount, negative for debits. */
   amount: number;
   account_name: string;
@@ -89,7 +89,7 @@ export interface WithdrawalResponse {
 /** Contract of GET /api/dashboard/series. */
 export interface SeriesPoint {
   date: string;
-  value: number;
+  value: string;
 }
 
 export interface SeriesResponse {

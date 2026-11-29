@@ -1,11 +1,17 @@
 /** Withdrawal form rules shared by the server action and the browser form. */
-export const WITHDRAWAL_CONFIRMATION_THRESHOLD = 10_000;
+
+// Mirrors CONFIRMATION_THRESHOLD in amc/api/dashboard_bank_routes.py.
+export const WITHDRAWAL_CONFIRMATION_THRESHOLD = 1_000_000;
 
 export type WithdrawalErrorCode =
   | 'offline'
   | 'insufficient'
   | 'confirmation_required'
   | 'invalid_amount'
+  | 'rate_limited'
+  | 'transfer_failed'
+  | 'pending_payout'
+  | 'withdrawal_in_progress'
   | 'unauthorized'
   | 'not_member'
   | 'not_linked'
@@ -13,10 +19,12 @@ export type WithdrawalErrorCode =
 
 export function parseWithdrawalAmount(raw: unknown): number | null {
   if (typeof raw !== 'string') return null;
-  const value = raw.trim();
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
+  // Bank balances and /withdraw amounts are whole units; a fractional value
+  // would be rejected by the backend's integer-only parser (422).
+  const value = raw.trim().replace(/,/g, '');
+  if (!/^\d+$/.test(value)) return null;
   const amount = Number(value);
-  return Number.isFinite(amount) && amount > 0 ? amount : null;
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
 }
 
 export function needsConfirmation(amount: number | null): boolean {
@@ -27,13 +35,25 @@ export type WithdrawalFailure =
   | { state: 'error'; status: number; code?: string }
   | { state: 'unauthorized' | 'not_linked' | 'not_member' };
 
+/** Classify by backend error code; a bare 409 is never assumed to be money. */
 export function classifyWithdrawalFailure(result: WithdrawalFailure): WithdrawalErrorCode {
   if (result.state !== 'error') return result.state;
-  if (result.status >= 500) return 'offline';
   const code = result.code?.toLowerCase() ?? '';
-  if (code.includes('insufficient') || result.status === 409) return 'insufficient';
-  if (code.includes('confirmation')) return 'confirmation_required';
-  if (code.includes('invalid') || (result.status === 400 && code === '')) return 'invalid_amount';
+  if (code === 'offline') return 'offline';
+  if (code === 'insufficient_funds') return 'insufficient';
+  if (code === 'confirmation_required') return 'confirmation_required';
+  if (code === 'rate_limited') return 'rate_limited';
+  if (code === 'transfer_failed') return 'transfer_failed';
+  if (code === 'pending_payout') return 'pending_payout';
+  if (code === 'withdrawal_in_progress') return 'withdrawal_in_progress';
+  if (
+    code === 'invalid_amount' ||
+    code === 'invalid_idempotency_key' ||
+    code === 'idempotency_key_required' ||
+    (result.status === 400 && code === '')
+  ) {
+    return 'invalid_amount';
+  }
   return 'unknown';
 }
 
@@ -41,13 +61,21 @@ export function classifyWithdrawalFailure(result: WithdrawalFailure): Withdrawal
 export function withdrawalMessage(code: WithdrawalErrorCode): string {
   switch (code) {
     case 'offline':
-      return 'The bank is unreachable right now. Please try again shortly; no money was moved.';
+      return 'That character must be online in Motor Town to withdraw. No money was moved.';
     case 'insufficient':
       return 'Your balance is too low for that withdrawal.';
     case 'confirmation_required':
-      return 'This withdrawal needs a confirmation code. Enter the code sent to you and try again.';
+      return 'This withdrawal needs the confirmation code shown below. Enter it and submit again.';
     case 'invalid_amount':
-      return 'Enter a positive amount with at most two decimal places.';
+      return 'Enter a positive whole-number amount.';
+    case 'rate_limited':
+      return 'The daily withdrawal limit has been reached. Try again tomorrow.';
+    case 'transfer_failed':
+      return 'The bank debit completed and your wallet credit is queued for your next login. Do not submit again.';
+    case 'pending_payout':
+      return 'A previous withdrawal is still being delivered to your wallet. Wait before withdrawing again.';
+    case 'withdrawal_in_progress':
+      return 'That withdrawal is already being processed. Wait for the result before retrying.';
     case 'unauthorized':
       return 'Your session has expired. Sign in again before withdrawing.';
     case 'not_member':
