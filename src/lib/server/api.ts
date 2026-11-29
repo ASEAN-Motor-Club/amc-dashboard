@@ -13,6 +13,17 @@ export interface RequestLocals {
 }
 
 /**
+ * Append the selected character to a backend path. Deep links never carry the
+ * selection, so the URL is left untouched when nothing is selected; bases that
+ * already have a query string use `&` instead of a second `?`.
+ */
+export function characterPath(base: string, selectedId: number | null): string {
+  if (selectedId === null) return base;
+  const separator = base.includes('?') ? '&' : '?';
+  return `${base}${separator}character_id=${selectedId}`;
+}
+
+/**
  * Server-only backend client. The player is identified solely by the JWT in
  * the signed session cookie; there is deliberately no player-id argument.
  */

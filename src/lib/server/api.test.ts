@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dashboardFetch, type RequestLocals } from './api';
+import { dashboardFetch, characterPath, type RequestLocals } from './api';
 
 const SESSION: RequestLocals = {
   session: {
@@ -68,5 +68,21 @@ describe('dashboardFetch', () => {
       state: 'unauthorized',
     });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('characterPath', () => {
+  it('leaves the path unchanged with no selection and appends a valid one', () => {
+    expect(characterPath('/dashboard/bank', null)).toBe('/dashboard/bank');
+    expect(characterPath('/dashboard/bank', 1002)).toBe('/dashboard/bank?character_id=1002');
+  });
+
+  it('preserves an existing query string', () => {
+    expect(characterPath('/dashboard/deliveries?days=7', 1002)).toBe(
+      '/dashboard/deliveries?days=7&character_id=1002',
+    );
+    expect(characterPath('/dashboard/deliveries?days=7&limit=50', 1002)).toBe(
+      '/dashboard/deliveries?days=7&limit=50&character_id=1002',
+    );
   });
 });

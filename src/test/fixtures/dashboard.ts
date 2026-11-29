@@ -17,6 +17,8 @@ import type {
 
 export const SYNTHETIC_DISCORD_ID = '396519630755110912';
 export const OTHER_PLAYER_CANARY = 'OTHER_PLAYERS_PRIVATE_CHARACTER';
+/** Canary for data belonging to the player's second character. */
+export const OTHER_CHARACTER_CANARY = 'SECOND_ALT_PRIVATE_LEDGER_ENTRY';
 
 export const ME_PAYLOAD: MeResponse = {
   player_id: 424242,
@@ -60,6 +62,8 @@ export function makeBackendJwt(
 }
 
 export const BANK_PAYLOAD: BankResponse = {
+  character_id: 1001,
+  character_name: 'TestDriver',
   balance: 125_000,
   loan_balance: 40_000,
   max_loan: 300_000,
@@ -87,6 +91,8 @@ export const OTHER_PLAYER_BANK: BankResponse = {
 };
 
 export const DELIVERIES_PAYLOAD: DeliveriesResponse = {
+  character_id: 1001,
+  character_name: 'TestDriver',
   days: 30,
   limit: 50,
   totals: { count: 2, payment: 11_550, subsidy: 1_200, quantity: 40 },
@@ -122,6 +128,8 @@ export const DELIVERIES_PAYLOAD: DeliveriesResponse = {
 
 /** Another player's delivery row; its cargo label is the canary. */
 export const OTHER_PLAYER_DELIVERIES: DeliveriesResponse = {
+  character_id: 9001,
+  character_name: OTHER_PLAYER_CANARY,
   days: 30,
   limit: 50,
   totals: { count: 1, payment: 1, subsidy: 0, quantity: 1 },
@@ -143,6 +151,8 @@ export const OTHER_PLAYER_DELIVERIES: DeliveriesResponse = {
 };
 
 export const JOBS_PAYLOAD: JobsResponse = {
+  character_id: 1001,
+  character_name: 'TestDriver',
   active: [
     {
       id: 21,
@@ -199,6 +209,8 @@ export const JOBS_PAYLOAD: JobsResponse = {
 
 /** Another player's job contribution; its job name is the canary. */
 export const OTHER_PLAYER_JOBS: JobsResponse = {
+  character_id: 9001,
+  character_name: OTHER_PLAYER_CANARY,
   active: JOBS_PAYLOAD.active,
   history: [
     {
@@ -230,6 +242,8 @@ const GOV_MONTHS = [
 ];
 
 export const GOV_PAYLOAD: GovResponse = {
+  character_id: 1001,
+  character_name: 'TestDriver',
   is_employee: true,
   until: '2026-11-30T00:00:00Z',
   contributions: 1_200_000,
@@ -253,6 +267,8 @@ export const GOV_INACTIVE_PAYLOAD: GovResponse = {
 };
 
 export const SUMMARY_PAYLOAD: SummaryResponse = {
+  character_id: 1001,
+  character_name: 'TestDriver',
   characters: ME_PAYLOAD.characters.length,
   deliveries_30d: DELIVERIES_PAYLOAD.totals.count,
   active_jobs: JOBS_PAYLOAD.active.length,
