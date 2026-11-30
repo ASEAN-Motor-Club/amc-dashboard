@@ -272,8 +272,22 @@ describe('character-scoped loads (browser)', () => {
         if (guid === GUID_TWIN_B) {
           // Switch through the real selector; with two identical names the
           // only distinguishing information is the short GUID in the option.
-          await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
-          const labels = await page.getByTestId('character-option').allTextContents();
+          let labels: string[] = [];
+          for (let attempt = 0; ; attempt += 1) {
+            try {
+              await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
+              const options = page.getByTestId('character-option');
+              await options.first().waitFor({ state: 'attached' });
+              labels = await options.allTextContents();
+              break;
+            } catch (error) {
+              // The dev server can still finish a client navigation after
+              // networkidle, destroying the execution context mid-read.
+              if (attempt >= 2 || !String(error).includes('Execution context was destroyed')) {
+                throw error;
+              }
+            }
+          }
           expect(labels[0]).toContain(TWIN_NAME);
           expect(labels[0]).toContain(GUID_TWIN_A.slice(0, 8));
           expect(labels[1]).toContain(TWIN_NAME);
