@@ -1,6 +1,8 @@
 <script lang="ts">
   import { formatAmount, formatDate, progressPercent } from '$lib/format';
   import type { ActiveJobOut, HistoryJobOut } from '$lib/types';
+  import Table from '$lib/components/ui/Table.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
   let { active, history }: { active: ActiveJobOut[]; history: HistoryJobOut[] } = $props();
 </script>
@@ -8,13 +10,10 @@
 <section aria-label="Active jobs" class="space-y-4">
   <h2 class="text-lg font-semibold">Active jobs (server-wide)</h2>
   {#if active.length === 0}
-    <p data-testid="jobs-empty" class="text-sm text-slate-400">No active jobs.</p>
+    <EmptyState testid="jobs-empty" message="No active jobs." />
   {:else}
     {#each active as job (job.id)}
-      <article
-        data-testid="active-job"
-        class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
-      >
+      <article data-testid="active-job" class="card">
         <div class="flex items-baseline justify-between gap-3">
           <h3 class="font-medium">{job.name ?? `Job ${job.id}`}</h3>
           <span class="text-xs text-slate-400">×{job.bonus_multiplier} bonus</span>
@@ -41,21 +40,27 @@
 <section aria-label="Your job history" class="mt-8 space-y-4">
   <h2 class="text-lg font-semibold">Your history</h2>
   {#if history.length === 0}
-    <p data-testid="history-empty" class="text-sm text-slate-400">No contributions yet.</p>
+    <EmptyState testid="history-empty" message="No contributions yet." />
   {:else}
-    <div class="overflow-x-auto rounded-xl border border-slate-800">
-      <table class="w-full text-left text-sm">
-        <tbody>
-          {#each history as row (row.id)}
-            <tr data-testid="history-row" class="border-t border-slate-800">
-              <td class="p-3">{row.name ?? `Job ${row.id}`}</td>
-              <td class="p-3">{formatDate(row.latest_timestamp)}</td>
-              <td class="p-3 tabular-nums">{formatAmount(row.fulfilled)}</td>
-              <td class="p-3 tabular-nums">{formatAmount(row.payment)}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
+    <Table caption="Your job contribution history">
+      <thead>
+        <tr>
+          <th scope="col">Job</th>
+          <th scope="col">Latest</th>
+          <th scope="col">Fulfilled</th>
+          <th scope="col">Payment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each history as row (row.id)}
+          <tr data-testid="history-row">
+            <td>{row.name ?? `Job ${row.id}`}</td>
+            <td>{formatDate(row.latest_timestamp)}</td>
+            <td class="tabular-nums">{formatAmount(row.fulfilled)}</td>
+            <td class="tabular-nums">{formatAmount(row.payment)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </Table>
   {/if}
 </section>

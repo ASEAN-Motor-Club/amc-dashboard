@@ -20,9 +20,28 @@ it('CH-D-01 line chart has an accessible title/desc and one vertex per point', a
   expect(svg.querySelector('title')?.textContent).toBe('Bank balance');
   expect(svg.querySelector('desc')?.textContent).toContain('Daily closing balance');
   expect(svg.getAttribute('role')).toBe('img');
+  expect(svg.getAttribute('aria-label')).toBe('Bank balance');
   const path = page.getByTestId('line-path').elements()[0] as Element;
   const vertices = (path.getAttribute('points') ?? '').trim().split(/\s+/);
   expect(vertices).toHaveLength(points.length);
+});
+
+it('A11Y-CHART-01 line chart carries a visually-hidden data table fallback', async () => {
+  await render(LineChart, {
+    points,
+    title: 'Bank balance',
+    description: 'Daily closing balance over 30 days',
+  });
+
+  const fallback = page.getByTestId('line-chart-data').elements()[0] as Element;
+  expect(fallback.getAttribute('class')).toContain('sr-only');
+  expect(fallback.querySelector('caption')?.textContent).toBe('Bank balance');
+  const headers = [...fallback.querySelectorAll('th')].map((th) => th.textContent?.trim());
+  expect(headers).toEqual(['Date', 'Value']);
+  expect(
+    [...fallback.querySelectorAll('th')].every((th) => th.getAttribute('scope') === 'col'),
+  ).toBe(true);
+  expect(fallback.querySelectorAll('tbody tr')).toHaveLength(points.length);
 });
 
 it('CH-D-01 an empty line chart explains itself instead of drawing NaN', async () => {

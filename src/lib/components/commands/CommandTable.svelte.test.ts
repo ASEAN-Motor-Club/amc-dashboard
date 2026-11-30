@@ -39,3 +39,22 @@ it('CH-CMD-01 web badges link to the production webPanel path exactly once', asy
   // not prefix a second copy (/dashboard/dashboard/bank).
   expect(hrefs).toEqual(['/bank', '/jobs']);
 });
+
+it('A11Y-TBL-02 the command catalogue has real column headers with scopes', async () => {
+  await render(CommandTable, {
+    commands: visibleCommands(COMMANDS_PAYLOAD.commands, 'All', false),
+  });
+
+  const table = page.getByRole('table', { name: 'Dashboard command catalogue' }).elements()[0];
+  expect((table as Element).querySelector('caption')?.textContent?.trim()).toBe(
+    'Dashboard command catalogue',
+  );
+  const headers = page.getByRole('columnheader').elements();
+  expect(headers.map((header) => header.textContent?.trim())).toEqual([
+    'Command',
+    'Category',
+    'Description',
+    'Web panel',
+  ]);
+  expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true);
+});

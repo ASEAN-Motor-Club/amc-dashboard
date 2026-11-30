@@ -92,3 +92,18 @@ it('CH-B-02 an empty page renders a message but keeps the controls', async () =>
   await render(LedgerTable, { ...base, items: [], total: 0 });
   await expect.element(page.getByTestId('ledger-empty')).toHaveTextContent('No ledger entries');
 });
+
+it('A11Y-TBL-04 ledger table has a name, column scopes and a keyboard-scrollable region', async () => {
+  await render(LedgerTable, base);
+
+  const table = page.getByTestId('ledger-table').elements()[0] as Element;
+  expect(table.querySelector('caption')?.textContent).toContain('Bank ledger entries, page 1');
+  const headers = page.getByRole('columnheader').elements();
+  expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true);
+  expect(headers).toHaveLength(9);
+
+  const region = page
+    .getByRole('region', { name: /Bank ledger entries, page 1/ })
+    .elements()[0] as Element;
+  expect(region.getAttribute('tabindex')).toBe('0');
+});

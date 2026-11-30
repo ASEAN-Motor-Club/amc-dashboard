@@ -288,3 +288,72 @@ describe('remaining dashboard pages (browser)', () => {
     assertScopedCall('commands');
   });
 });
+
+describe('app shell accessibility and route states', () => {
+  it('A11Y-NAV-01 marks only the active section with aria-current=page', async () => {
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
+    const nav = page.getByTestId('dashboard-nav');
+    await nav.waitFor({ state: 'visible' });
+
+    expect(await nav.getByRole('link', { name: 'Bank' }).getAttribute('aria-current')).toBe('page');
+    expect(
+      await nav.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current'),
+    ).toBeNull();
+    expect(await nav.getByRole('link', { name: 'Deliveries' }).getAttribute('aria-current')).toBe(
+      null,
+    );
+  });
+
+  it('A11Y-SKIP-01 the skip link is the first tab stop and moves focus to main', async () => {
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
+    await page.keyboard.press('Tab');
+
+    const first = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement | null;
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      return {
+        text: element.textContent?.trim() ?? '',
+        href: element.getAttribute('href'),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+      };
+    });
+    expect(first?.text).toBe('Skip to content');
+    expect(first?.href).toBe('#main-content');
+    expect(first?.outlineStyle).not.toBe('none');
+    expect(first?.outlineWidth).not.toBe('0px');
+
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('main-content');
+  });
+
+  it('ERR-01 an unknown route returns a real 404 instead of a 200 placeholder', async () => {
+    const response = await page.goto(`${appUrl}/this-route-does-not-exist`, {
+      waitUntil: 'domcontentloaded',
+    });
+    expect(response?.status()).toBe(404);
+    expect(await page.getByRole('heading', { level: 1 }).textContent()).toContain('Page not found');
+    expect(await page.getByText('Coming soon').count()).toBe(0);
+  });
+
+  it('ERR-02 a failed series fetch shows a partial error and leaves no silent chart', async () => {
+    responses.series = { status: 500 };
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
+    // The page's primary data still renders.
+    await page.getByTestId('bank-balance').waitFor({ state: 'visible' });
+    const error = page.getByTestId('fetch-error');
+    await error.waitFor({ state: 'visible' });
+    expect(await error.textContent()).toContain('balance series');
+    expect(await page.getByTestId('bank-balance-sparkline').count()).toBe(0);
+    delete responses.series;
+  });
+
+  it('ERR-03 an empty ledger renders an empty state, not a broken table', async () => {
+    responses.bank = { status: 200, body: { ...BANK_PAYLOAD, ledger: [] } };
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('ledger-empty').waitFor({ state: 'visible' });
+    expect(await page.getByTestId('ledger-row').count()).toBe(0);
+    delete responses.bank;
+  });
+});

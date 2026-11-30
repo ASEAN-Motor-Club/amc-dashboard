@@ -2,6 +2,7 @@
   import FetchError from '$lib/components/FetchError.svelte';
   import CharacterScope from '$lib/components/CharacterScope.svelte';
   import JobList from '$lib/components/jobs/JobList.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -10,7 +11,7 @@
 <svelte:head><title>Jobs · AMC Player Dashboard</title></svelte:head>
 
 <section class="mx-auto max-w-5xl space-y-6">
-  <h1 class="text-2xl font-semibold">Jobs</h1>
+  <PageHeader title="Jobs" description="Server-wide active jobs and your delivery history." />
   {#if data.jobs.state === 'ok'}
     <CharacterScope
       characterGuid={data.jobs.data.character_guid}

@@ -19,3 +19,23 @@ it('DEL-W-03 shows an empty state when the window has no deliveries', async () =
   await expect.element(page.getByTestId('deliveries-empty')).toHaveTextContent('No deliveries');
   expect(page.getByTestId('delivery-row').elements()).toHaveLength(0);
 });
+
+it('A11Y-TBL-01 exposes a real header row with column scopes and a caption', async () => {
+  await render(DeliveryTable, { deliveries: DELIVERIES_PAYLOAD.deliveries });
+
+  const table = page
+    .getByRole('table', { name: 'Deliveries in this window' })
+    .elements()[0] as Element;
+  expect(table).toBeTruthy();
+  expect(table.querySelector('caption')?.textContent?.trim()).toBe('Deliveries in this window');
+
+  const headers = page.getByRole('columnheader').elements();
+  expect(headers.map((header) => header.textContent?.trim())).toEqual([
+    'Date',
+    'Cargo',
+    'Quantity',
+    'Payment',
+    'Job',
+  ]);
+  expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true);
+});

@@ -22,3 +22,41 @@ it('COMP-01 renders href links and marks future sections disabled', async () => 
   await expect.element(disabled).toHaveTextContent('Bank');
   await expect.element(disabled).toHaveTextContent('soon');
 });
+
+it('COMP-02 marks only the current section with aria-current=page', async () => {
+  await render(NavLinks, {
+    items: [
+      { label: 'Dashboard', href: '/' },
+      { label: 'Bank', href: '/bank' },
+      { label: 'Deliveries', href: '/deliveries' },
+    ],
+    current: '/bank',
+  });
+
+  await expect
+    .element(page.getByRole('link', { name: 'Bank' }))
+    .toHaveAttribute('aria-current', 'page');
+  await expect
+    .element(page.getByRole('link', { name: 'Dashboard' }))
+    .not.toHaveAttribute('aria-current', 'page');
+  await expect
+    .element(page.getByRole('link', { name: 'Deliveries' }))
+    .not.toHaveAttribute('aria-current', 'page');
+});
+
+it('COMP-02 keeps a section active on its child routes but not on siblings', async () => {
+  await render(NavLinks, {
+    items: [
+      { label: 'Bank', href: '/bank' },
+      { label: 'Deliveries', href: '/deliveries' },
+    ],
+    current: '/bank/statement',
+  });
+
+  await expect
+    .element(page.getByRole('link', { name: 'Bank' }))
+    .toHaveAttribute('aria-current', 'page');
+  await expect
+    .element(page.getByRole('link', { name: 'Deliveries' }))
+    .not.toHaveAttribute('aria-current', 'page');
+});

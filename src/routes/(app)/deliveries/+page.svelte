@@ -4,6 +4,8 @@
   import BarChart from '$lib/components/charts/BarChart.svelte';
   import FetchError from '$lib/components/FetchError.svelte';
   import CharacterScope from '$lib/components/CharacterScope.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { SERIES_DAYS } from '$lib/charts';
   import type { PageData } from './$types';
 
@@ -13,7 +15,7 @@
 <svelte:head><title>Deliveries · AMC Player Dashboard</title></svelte:head>
 
 <section class="mx-auto max-w-5xl space-y-6">
-  <h1 class="text-2xl font-semibold">Deliveries</h1>
+  <PageHeader title="Deliveries" description="Cargo runs recorded for your selected character." />
   {#if data.deliveries.state === 'ok'}
     <CharacterScope
       characterGuid={data.deliveries.data.character_guid}
@@ -22,13 +24,9 @@
     <DeliveryTotals totals={data.deliveries.data.totals} days={data.days} />
 
     {#if data.series.state === 'ok'}
-      <section
-        data-testid="delivery-earnings-bars"
-        aria-label="Delivery earnings series"
-        class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
-      >
+      <Card testid="delivery-earnings-bars" label="Delivery earnings series">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold">Earnings over {data.seriesDays} days</h2>
+          <h2 class="card-title">Earnings over {data.seriesDays} days</h2>
           <nav aria-label="Delivery series window" class="flex flex-wrap gap-2">
             {#each SERIES_DAYS as option (option)}
               <a
@@ -52,7 +50,13 @@
             description="Daily delivery payments over the selected window"
           />
         </div>
-      </section>
+      </Card>
+    {:else}
+      <FetchError
+        state={data.series.state === 'error' ? 'error' : data.series.state}
+        resource="delivery series"
+        status={data.series.state === 'error' ? data.series.status : undefined}
+      />
     {/if}
 
     <DeliveryTable deliveries={data.deliveries.data.deliveries} />
