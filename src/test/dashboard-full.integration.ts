@@ -7,7 +7,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GUID_DRIVER, ME_PAYLOAD } from './fixtures/dashboard';
+import { BANK_PAYLOAD, GUID_DRIVER, ME_PAYLOAD } from './fixtures/dashboard';
 import {
   startMockBackend,
   type DashboardEndpoint,
@@ -253,7 +253,93 @@ describe('withdrawals (CH-F-02)', () => {
     expect(body.confirmation_code).toBeUndefined();
   });
 
+  it('P0-01 the hidden attempt_id is sent verbatim as the Idempotency-Key', async () => {
+    delete withdraw.status;
+    delete withdraw.code;
+    delete withdraw.body;
+    await openBank();
+    await page.getByTestId('withdraw-amount').fill('25');
+    // Rotated on amount entry - read the field the form will actually submit.
+    const attemptId = await page.getByTestId('withdraw-attempt-id').inputValue();
+    expect(attemptId).toMatch(/^[0-9a-f-]{36}$/i);
+
+    await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
+
+    const post = callsTo('/api/dashboard/bank/withdraw');
+    expect(post).toHaveLength(1);
+    expect(post[0]?.idempotencyKey).toBe(attemptId);
+  });
+
+  it('P0-01 two rapid submits produce one money-moving POST', async () => {
+    delete withdraw.status;
+    delete withdraw.code;
+    delete withdraw.body;
+    await openBank();
+    await page.getByTestId('withdraw-amount').fill('25');
+    const submit = page.getByTestId('withdraw-submit');
+
+    // Two synchronous submissions in one browser task: the second must be
+    // cancelled by the in-flight submit guard rather than moving money twice.
+    await page.evaluate(() => {
+      const form = document.querySelector('[data-testid="withdraw-form"]') as HTMLFormElement;
+      form.requestSubmit();
+      form.requestSubmit();
+    });
+    await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
+
+    expect(callsTo('/api/dashboard/bank/withdraw')).toHaveLength(1);
+    expect(await submit.isEnabled()).toBe(true);
+  });
+
+  it('P0-02 over-balance amounts fail locally before any money-moving POST', async () => {
+    await openBank();
+    await page.getByTestId('withdraw-amount').fill('200000');
+    await page.getByTestId('withdraw-submit').click();
+    await expect
+      .poll(async () => page.getByTestId('withdraw-error').textContent())
+      .toContain('balance');
+    expect(callsTo('/api/dashboard/bank/withdraw')).toHaveLength(0);
+    expect(await page.getByTestId('withdraw-error').getAttribute('data-source')).toBe('client');
+  });
+
+  it('P0-02 a failed confirmation keeps the entered code and the same attempt id', async () => {
+    responses.bank = { body: { ...BANK_PAYLOAD, balance: 5_000_000 } };
+    withdraw.status = 400;
+    withdraw.code = 'confirmation_required';
+    withdraw.body = { error: 'confirmation_required', confirmation_code: 'ABC123' };
+    await openBank();
+    await page.getByTestId('withdraw-amount').fill('1500000');
+    await page.getByTestId('withdraw-submit').click();
+    await expect
+      .poll(async () => page.getByTestId('withdraw-error').textContent())
+      .toContain('confirmation code');
+
+    const first = callsTo('/api/dashboard/bank/withdraw')[0];
+    expect(first?.idempotencyKey).toBeTruthy();
+    expect(await page.getByTestId('withdraw-attempt-id').inputValue()).toBe(first?.idempotencyKey);
+
+    await page.getByTestId('withdraw-confirmation').fill('WRONG1');
+    await page.getByTestId('withdraw-submit').click();
+    await expect
+      .poll(async () => page.getByTestId('withdraw-error').textContent())
+      .toContain('confirmation code');
+
+    expect(await page.getByTestId('withdraw-confirmation').inputValue()).toBe('WRONG1');
+    const posts = callsTo('/api/dashboard/bank/withdraw');
+    expect(posts).toHaveLength(2);
+    expect(posts[1]?.idempotencyKey).toBe(first?.idempotencyKey);
+    expect(await page.getByTestId('withdraw-attempt-id').inputValue()).toBe(first?.idempotencyKey);
+    expect((posts[1]?.body as { confirmation_code?: string }).confirmation_code).toBe('WRONG1');
+
+    delete withdraw.status;
+    delete withdraw.code;
+    delete withdraw.body;
+    delete responses.bank;
+  });
+
   it('CH-F-01 a large amount gets its code from the backend before it can complete', async () => {
+    responses.bank = { body: { ...BANK_PAYLOAD, balance: 5_000_000 } };
     withdraw.status = 400;
     withdraw.code = 'confirmation_required';
     withdraw.body = {
@@ -267,7 +353,10 @@ describe('withdrawals (CH-F-02)', () => {
       .poll(async () => page.getByTestId('withdraw-error').textContent())
       .toContain('confirmation code');
     expect(await page.getByTestId('withdraw-confirmation-code').textContent()).toContain('ABC123');
-    expect(callsTo('/api/dashboard/bank/withdraw')).toHaveLength(1);
+    const posts = callsTo('/api/dashboard/bank/withdraw');
+    expect(posts).toHaveLength(1);
+    const firstKey = posts[0]?.idempotencyKey;
+    expect(await page.getByTestId('withdraw-attempt-id').inputValue()).toBe(firstKey);
 
     delete withdraw.status;
     delete withdraw.code;
@@ -275,13 +364,18 @@ describe('withdrawals (CH-F-02)', () => {
     await page.getByTestId('withdraw-confirmation').fill('ABC123');
     await page.getByTestId('withdraw-submit').click();
     await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
-    const body = callsTo('/api/dashboard/bank/withdraw')[1]?.body as {
+    const confirmed = callsTo('/api/dashboard/bank/withdraw');
+    const body = confirmed[1]?.body as {
       confirmation_code?: string;
     };
     expect(body.confirmation_code).toBe('ABC123');
+    // The confirmation resumes the same backend attempt, not a fresh one.
+    expect(confirmed[1]?.idempotencyKey).toBe(firstKey);
+    delete responses.bank;
   });
 
   it('CH-F-02 insufficient funds and outages render distinct error states', async () => {
+    delete withdraw.body;
     withdraw.status = 409;
     withdraw.code = 'insufficient_funds';
     await openBank();

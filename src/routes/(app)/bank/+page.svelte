@@ -64,7 +64,7 @@
       </section>
     {/if}
 
-    <WithdrawalForm balance={data.bank.data.balance} {form} />
+    <WithdrawalForm balance={data.bank.data.balance} attemptId={data.attemptId} {form} />
 
     {#if data.ledger.state === 'ok'}
       <section

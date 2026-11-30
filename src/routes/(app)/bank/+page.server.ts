@@ -2,7 +2,11 @@ import { parseSeriesDays } from '$lib/charts';
 import { randomUUID } from 'node:crypto';
 import { characterPath, dashboardFetch } from '$lib/server/api';
 import { parseLedgerDirection, parseLedgerLimit, parseLedgerPage } from '$lib/ledger';
-import { classifyWithdrawalFailure, parseWithdrawalAmount } from '$lib/withdrawal';
+import {
+  classifyWithdrawalFailure,
+  isValidAttemptId,
+  parseWithdrawalAmount,
+} from '$lib/withdrawal';
 import type { BankResponse, LedgerResponse, SeriesResponse, WithdrawalResponse } from '$lib/types';
 import { CHARACTER_COOKIE_V2, isCharacterGuid, verifyCharacter } from '$lib/server/session';
 import { fail, redirect } from '@sveltejs/kit';
@@ -34,7 +38,16 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
       locals,
     ),
   ]);
-  return { bank, ledger, balanceSeries, query, seriesDays };
+  return {
+    bank,
+    ledger,
+    balanceSeries,
+    query,
+    seriesDays,
+    // One id per form attempt. The hidden field echoes it back so a retry -
+    // including a confirmation retry - resumes the same backend attempt.
+    attemptId: randomUUID(),
+  };
 };
 
 export const actions = {
@@ -42,14 +55,32 @@ export const actions = {
     if (!locals.session) redirect(302, '/auth/login');
 
     const form = await request.formData();
+    const rawAttemptId = form.get('attempt_id');
+    const attemptId = isValidAttemptId(rawAttemptId) ? rawAttemptId : null;
+    const echoedAttemptId = attemptId ? { attempt_id: attemptId } : {};
     const rawAmount = form.get('amount');
     const amount = parseWithdrawalAmount(rawAmount);
     const submittedAmount = typeof rawAmount === 'string' ? rawAmount : '';
-    if (amount === null) return fail(400, { error: 'invalid_amount', amount: submittedAmount });
-
     const rawCode = form.get('confirmation_code');
-    const confirmationCode =
-      typeof rawCode === 'string' && rawCode.trim() ? rawCode.trim() : undefined;
+    const submittedCode = typeof rawCode === 'string' ? rawCode : '';
+    // Every failure echoes what the player actually typed so the form can put
+    // it straight back in the field instead of silently clearing it.
+    const echoedConfirmationCode = { entered_confirmation_code: submittedCode };
+    if (amount === null)
+      return fail(400, {
+        error: 'invalid_amount',
+        amount: submittedAmount,
+        ...echoedAttemptId,
+        ...echoedConfirmationCode,
+      });
+    if (!attemptId)
+      return fail(400, {
+        error: 'invalid_attempt',
+        amount: submittedAmount,
+        ...echoedConfirmationCode,
+      });
+
+    const confirmationCode = submittedCode.trim() ? submittedCode.trim() : undefined;
     // Do not block locally: the backend owns the threshold and returns the
     // generated code in its 400 response, which the form then displays.
 
@@ -72,8 +103,9 @@ export const actions = {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        // Unique per submission so a retry is never mistaken for a duplicate.
-        'Idempotency-Key': randomUUID(),
+        // The attempt id is reused across a confirmation retry so the backend
+        // resumes the same attempt instead of moving money twice.
+        'Idempotency-Key': attemptId,
       },
       body: JSON.stringify({
         character_guid: characterGuid,
@@ -88,6 +120,8 @@ export const actions = {
       return fail(status, {
         error,
         amount: submittedAmount,
+        ...echoedAttemptId,
+        ...echoedConfirmationCode,
         ...(response.state === 'error' && response.confirmation_code
           ? { confirmation_code: response.confirmation_code }
           : {}),

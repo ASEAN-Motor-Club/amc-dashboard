@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   WITHDRAWAL_CONFIRMATION_THRESHOLD,
   classifyWithdrawalFailure,
+  isValidAttemptId,
   needsConfirmation,
   parseWithdrawalAmount,
   withdrawalMessage,
@@ -25,6 +26,16 @@ describe('withdrawal form rules (CH-F-01)', () => {
     expect(needsConfirmation(999_999)).toBe(false);
     expect(needsConfirmation(1_000_000)).toBe(true);
     expect(needsConfirmation(null)).toBe(false);
+  });
+
+  it('P0-01 only canonical UUIDs are accepted as attempt ids', () => {
+    expect(isValidAttemptId('11111111-1111-4111-8111-111111111111')).toBe(true);
+    expect(isValidAttemptId('AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE')).toBe(true);
+    expect(isValidAttemptId('not-a-uuid')).toBe(false);
+    expect(isValidAttemptId('11111111-1111-0111-8111-111111111111')).toBe(false);
+    expect(isValidAttemptId('11111111-1111-4111-7111-111111111111')).toBe(false);
+    expect(isValidAttemptId('')).toBe(false);
+    expect(isValidAttemptId(null)).toBe(false);
   });
 
   it('CH-F-02 backend and transport failures map to distinct, actionable states', () => {
