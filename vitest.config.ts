@@ -34,6 +34,10 @@ export default defineConfig({
           include: ['src/**/*.integration.{js,ts}'],
           testTimeout: 45000,
           hookTimeout: 45000,
+          // Each integration file boots its own vite dev server + Chromium.
+          // Running them in parallel starves the dev servers and produces
+          // ERR_ABORTED navigation flakes, so serialize the files.
+          fileParallelism: false,
         },
       },
     ],
