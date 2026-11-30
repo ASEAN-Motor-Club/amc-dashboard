@@ -16,13 +16,19 @@ import type { LayoutServerLoad } from './$types';
 type SelectableCharacter = CharacterSummary & { guid: string };
 
 export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
-  if (!locals.session || url.searchParams.get('auth') === 'failed') {
+  const authFailed = url.searchParams.get('auth') === 'failed';
+  if (!locals.session || (authFailed && url.pathname === '/')) {
     // `/` doubles as the public landing page; every other app route requires
     // a session and bounces through Discord login.
     if (url.pathname === '/') {
       return { session: null, characters: [], selectedCharacter: null };
     }
-    const next = url.pathname + url.search;
+    // Never carry a failed-auth marker into `next`: after a successful login
+    // the callback would land on it again and bounce the user straight back
+    // to the login page.
+    const nextUrl = new URL(url);
+    nextUrl.searchParams.delete('auth');
+    const next = nextUrl.pathname + nextUrl.search;
     redirect(302, `/auth/login?next=${encodeURIComponent(next)}`);
   }
 

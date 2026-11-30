@@ -164,6 +164,15 @@ describe('dashboard auth (browser)', () => {
     expect(location.searchParams.get('next')).toBe('/bank?days=7');
   });
 
+  it('AUTH-W-09 strips a failed-auth marker from the login next', async () => {
+    await page.context().clearCookies();
+    const response = await fetch(`${appUrl}/bank?auth=failed&days=7`, { redirect: 'manual' });
+    expect(response.status).toBe(302);
+    const location = new URL(response.headers.get('location') ?? '', appUrl);
+    expect(location.pathname).toBe('/auth/login');
+    expect(location.searchParams.get('next')).toBe('/bank?days=7');
+  });
+
   it('STRUCT-01 has no horizontal overflow at 390px', async () => {
     await page.context().clearCookies();
     const session = signedSession();
