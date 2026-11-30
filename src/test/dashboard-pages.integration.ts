@@ -143,6 +143,19 @@ describe('legacy dashboard URLs', () => {
     expect(bank.status).toBe(301);
     expect(bank.headers.get('location')).toBe('/bank?days=7');
   });
+
+  it('rejects protocol-relative and backslash injection in legacy paths', async () => {
+    for (const path of [
+      '/dashboard/%2F%2Fevil.example',
+      '/dashboard//evil.example',
+      '/dashboard/%5Cevil.example',
+      '/dashboard/%2F%5Cevil.example',
+    ]) {
+      const response = await fetch(`${appUrl}${path}`, { redirect: 'manual' });
+      expect(response.status, path).toBe(301);
+      expect(response.headers.get('location'), path).toBe('/');
+    }
+  });
 });
 
 describe('bank page (browser)', () => {
