@@ -6,7 +6,7 @@ import { classifyWithdrawalFailure, parseWithdrawalAmount } from '$lib/withdrawa
 import type { BankResponse, LedgerResponse, SeriesResponse, WithdrawalResponse } from '$lib/types';
 import { CHARACTER_COOKIE_V2, isCharacterGuid, verifyCharacter } from '$lib/server/session';
 import { fail, redirect } from '@sveltejs/kit';
-import { getEnv } from '../../../../env';
+import { getEnv } from '../../../env';
 import type { Actions, PageServerLoad } from './$types';
 
 // Everything is fetched through the server-side JWT client. Pagination comes

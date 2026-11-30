@@ -16,7 +16,12 @@ import type { LayoutServerLoad } from './$types';
 type SelectableCharacter = CharacterSummary & { guid: string };
 
 export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
-  if (!locals.session) {
+  if (!locals.session || url.searchParams.get('auth') === 'failed') {
+    // `/` doubles as the public landing page; every other app route requires
+    // a session and bounces through Discord login.
+    if (url.pathname === '/') {
+      return { session: null, characters: [], selectedCharacter: null };
+    }
     const next = url.pathname + url.search;
     redirect(302, `/auth/login?next=${encodeURIComponent(next)}`);
   }

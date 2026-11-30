@@ -6,15 +6,13 @@ import NavLinks from './NavLinks.svelte';
 it('COMP-01 renders href links and marks future sections disabled', async () => {
   render(NavLinks, {
     items: [
-      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Dashboard', href: '/' },
       { label: 'Bank' },
-      { label: 'Deliveries', href: '/dashboard/deliveries' },
+      { label: 'Deliveries', href: '/deliveries' },
     ],
   });
 
-  await expect
-    .element(page.getByRole('link', { name: 'Dashboard' }))
-    .toHaveAttribute('href', '/dashboard');
+  await expect.element(page.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/');
   await expect.element(page.getByRole('link', { name: 'Deliveries' })).toBeVisible();
   await expect.element(page.getByRole('link', { name: 'Bank' })).not.toBeInTheDocument();
 

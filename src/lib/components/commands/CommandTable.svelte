@@ -3,10 +3,12 @@
 
   let { commands }: { commands: DashboardCommand[] } = $props();
 
-  /** Production webPanel values already carry the /dashboard prefix. */
+  /** Backend webPanel values still carry the old /dashboard prefix. */
   function webPanelHref(webPanel: string): string {
-    if (webPanel.startsWith('/dashboard/')) return webPanel;
-    return `/dashboard/${webPanel.replace(/^\//, '')}`;
+    const path = webPanel.startsWith('/dashboard/')
+      ? webPanel.slice('/dashboard'.length)
+      : webPanel;
+    return path.startsWith('/') ? path : `/${path}`;
   }
 </script>
 

@@ -148,11 +148,11 @@ afterAll(async () => {
 describe('character-scoped loads (browser)', () => {
   it('CH-ID-02 all five per-character pages send the selected GUID', async () => {
     const pages: [DashboardEndpoint, string][] = [
-      ['summary', '/dashboard'],
-      ['bank', '/dashboard/bank'],
-      ['deliveries', '/dashboard/deliveries?days=7'],
-      ['jobs', '/dashboard/jobs'],
-      ['gov', '/dashboard/gov'],
+      ['summary', '/'],
+      ['bank', '/bank'],
+      ['deliveries', '/deliveries?days=7'],
+      ['jobs', '/jobs'],
+      ['gov', '/gov'],
     ];
     for (const [endpoint, path] of pages) {
       backend.requests.length = 0;
@@ -172,7 +172,7 @@ describe('character-scoped loads (browser)', () => {
 
   it('CH-ID-02 a forged URL GUID is ignored and commands stays unscoped', async () => {
     backend.requests.length = 0;
-    await page.goto(`${appUrl}/dashboard/commands?character_guid=${GUID_OTHER}`, {
+    await page.goto(`${appUrl}/commands?character_guid=${GUID_OTHER}`, {
       waitUntil: 'domcontentloaded',
     });
     await page.getByRole('heading', { name: 'Commands' }).waitFor({ state: 'visible' });
@@ -185,30 +185,30 @@ describe('character-scoped loads (browser)', () => {
   });
 
   it('CH-UI-04 the second character is named and its scoped values are visible', async () => {
-    await page.goto(`${appUrl}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}`, { waitUntil: 'domcontentloaded' });
     await expect
       .poll(async () => (await page.getByTestId('character-scope').textContent()) ?? '')
       .toContain('Viewing SecondAlt');
     expect(await page.getByTestId('summary-deliveries').textContent()).toContain('1');
     expect(await page.getByText('Your characters (switch in header)').count()).toBe(1);
 
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
     expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
     expect(await page.getByTestId('bank-balance').textContent()).toContain('777,777');
     expect(await page.getByText(OTHER_CHARACTER_CANARY, { exact: true }).count()).toBe(1);
 
-    await page.goto(`${appUrl}/dashboard/deliveries?days=7`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/deliveries?days=7`, { waitUntil: 'domcontentloaded' });
     expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
     expect(await page.getByTestId('delivery-row').count()).toBe(1);
 
-    await page.goto(`${appUrl}/dashboard/jobs`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/jobs`, { waitUntil: 'domcontentloaded' });
     expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
     expect(await page.getByTestId('history-row').first().textContent()).toContain(
       OTHER_CHARACTER_CANARY,
     );
     expect(await page.getByText('Active jobs (server-wide)').count()).toBe(1);
 
-    await page.goto(`${appUrl}/dashboard/gov`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/gov`, { waitUntil: 'domcontentloaded' });
     expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
     expect(await page.getByTestId('gov-status').textContent()).toContain(
       'Not currently an employee',
@@ -221,7 +221,7 @@ describe('character-scoped loads (browser)', () => {
       body: { ...BANK_PAYLOAD, character_guid: null, character_name: null },
     };
     backend.requests.length = 0;
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
     await page.getByTestId('character-empty').waitFor({ state: 'visible' });
     await expect
       .poll(async () => (await page.getByTestId('character-scope').textContent()) ?? '')
@@ -246,11 +246,11 @@ describe('character-scoped loads (browser)', () => {
       };
     }
     const pages: [DashboardEndpoint, string][] = [
-      ['summary', '/dashboard'],
-      ['bank', '/dashboard/bank'],
-      ['deliveries', '/dashboard/deliveries?days=7'],
-      ['jobs', '/dashboard/jobs'],
-      ['gov', '/dashboard/gov'],
+      ['summary', '/'],
+      ['bank', '/bank'],
+      ['deliveries', '/deliveries?days=7'],
+      ['jobs', '/jobs'],
+      ['gov', '/gov'],
     ];
     const markers: Record<DashboardEndpoint, [string, string]> = {
       summary: ['13', '37'],
@@ -272,7 +272,7 @@ describe('character-scoped loads (browser)', () => {
         if (guid === GUID_TWIN_B) {
           // Switch through the real selector; with two identical names the
           // only distinguishing information is the short GUID in the option.
-          await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+          await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
           const labels = await page.getByTestId('character-option').allTextContents();
           expect(labels[0]).toContain(TWIN_NAME);
           expect(labels[0]).toContain(GUID_TWIN_A.slice(0, 8));

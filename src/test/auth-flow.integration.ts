@@ -95,15 +95,15 @@ describe('dashboard auth (browser)', () => {
     // /auth/login is a +server.ts endpoint (a redirect), not a page. A
     // SvelteKit client-side navigation renders 404; only a real document
     // request follows the redirect through the callback into the dashboard.
-    await page.waitForURL(`${appUrl}/dashboard`, { timeout: 15_000 });
+    await page.waitForURL(`${appUrl}`, { timeout: 15_000 });
     expect(await page.getByRole('heading', { name: 'Overview' }).isVisible()).toBe(true);
     await page.unroute('**/auth/login**');
   });
 
   it('AUTH-W-05 completes the code -> callback -> dashboard login', async () => {
     await routeDiscordAuthorization(page, appUrl);
-    await page.goto(`${appUrl}/auth/login?next=%2Fdashboard`, { waitUntil: 'domcontentloaded' });
-    await page.waitForURL(`${appUrl}/dashboard`, { timeout: 15_000 });
+    await page.goto(`${appUrl}/auth/login?next=%2F`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(`${appUrl}`, { timeout: 15_000 });
 
     await page.getByRole('heading', { name: 'Overview' }).waitFor({ state: 'visible' });
     expect(await page.getByRole('heading', { name: 'Overview' }).isVisible()).toBe(true);
@@ -157,11 +157,11 @@ describe('dashboard auth (browser)', () => {
     await page.context().clearCookies();
     // Chromium does not expose browser-followed redirects to page.route, so
     // assert the guard's own Location header at the SSR boundary instead.
-    const response = await fetch(`${appUrl}/dashboard/bank?days=7`, { redirect: 'manual' });
+    const response = await fetch(`${appUrl}/bank?days=7`, { redirect: 'manual' });
     expect(response.status).toBe(302);
     const location = new URL(response.headers.get('location') ?? '', appUrl);
     expect(location.pathname).toBe('/auth/login');
-    expect(location.searchParams.get('next')).toBe('/dashboard/bank?days=7');
+    expect(location.searchParams.get('next')).toBe('/bank?days=7');
   });
 
   it('STRUCT-01 has no horizontal overflow at 390px', async () => {
@@ -186,7 +186,7 @@ describe('dashboard auth (browser)', () => {
     });
 
     try {
-      await page.goto(`${appUrl}/dashboard`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${appUrl}`, { waitUntil: 'domcontentloaded' });
       const metrics = await page.evaluate(() => ({
         scrollWidth: document.body.scrollWidth,
         clientWidth: document.documentElement.clientWidth,

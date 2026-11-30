@@ -26,10 +26,10 @@ const OTHER_SECRET = 'a-different-signing-secret';
 
 describe('signed state and session cookies', () => {
   it('AUTH-W-01 round-trips state and session payloads', () => {
-    const state = signState('random-state', '/dashboard', SECRET);
+    const state = signState('random-state', '/', SECRET);
     expect(verifyState(state, SECRET)).toMatchObject({
       state: 'random-state',
-      next: '/dashboard',
+      next: '/',
     });
 
     const session = signSession(
@@ -54,7 +54,7 @@ describe('signed state and session cookies', () => {
   });
 
   it('AUTH-W-02 rejects tampered and expired cookies', () => {
-    const state = signState('random-state', '/dashboard', SECRET);
+    const state = signState('random-state', '/', SECRET);
     const tampered = `${state.slice(0, -1)}${state.endsWith('a') ? 'b' : 'a'}`;
     expect(verifyState(tampered, SECRET)).toBeNull();
 
@@ -70,7 +70,7 @@ describe('signed state and session cookies', () => {
     );
     expect(verifySession(session, SECRET)).not.toBeNull();
 
-    const expiredState = signState('random-state', '/dashboard', SECRET, -1);
+    const expiredState = signState('random-state', '/', SECRET, -1);
     const expiredSession = signSession(
       {
         sub: 'synthetic-user-id',
@@ -99,8 +99,8 @@ describe('signed state and session cookies', () => {
     ]) {
       expect(validateNext(bad), String(bad)).toBeNull();
     }
-    expect(validateNext('/dashboard')).toBe('/dashboard');
-    expect(validateNext('/dashboard/bank?days=7')).toBe('/dashboard/bank?days=7');
+    expect(validateNext('/')).toBe('/');
+    expect(validateNext('/bank?days=7')).toBe('/bank?days=7');
   });
 
   it('AUTH-W-04 sets HttpOnly, Secure, SameSite=Lax, Path=/ and the right TTLs', () => {

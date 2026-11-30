@@ -13,7 +13,7 @@ it('CH-UI-01 renders one option per character keyed by GUID with a short-GUID la
   render(CharacterSelector, {
     characters,
     selectedGuid: GUID_ALT,
-    next: '/dashboard/bank',
+    next: '/bank',
   });
 
   await expect.element(page.getByTestId('character-selector')).toBeVisible();
@@ -28,7 +28,7 @@ it('CH-UI-01 renders one option per character keyed by GUID with a short-GUID la
     .getByTestId('character-selector')
     .elements()[0]
     ?.querySelector('input[name="next"]') as HTMLInputElement | null;
-  expect(hidden?.value).toBe('/dashboard/bank');
+  expect(hidden?.value).toBe('/bank');
 });
 
 it('CH-UI-01 an empty character list renders the notice, not the selector', async () => {

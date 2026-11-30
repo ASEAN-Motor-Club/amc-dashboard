@@ -22,7 +22,7 @@
 
   // Explicit query parts keep Prev/Next and the filters round-trippable.
   const href = (targetPage: number, targetDirection: LedgerDirection): string =>
-    `/dashboard/bank?page=${targetPage}&limit=${limit}&direction=${targetDirection}`;
+    `/bank?page=${targetPage}&limit=${limit}&direction=${targetDirection}`;
 
   const start = $derived(total === 0 ? 0 : (page - 1) * limit + 1);
   const end = $derived(total === 0 ? 0 : Math.min(page * limit, total));

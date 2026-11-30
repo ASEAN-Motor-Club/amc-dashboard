@@ -73,7 +73,7 @@ async function runLoad(jar: CookieJar, body: MeResponse = ME_PAYLOAD): Promise<L
   return (await load({
     cookies: jar as unknown as Cookies,
     locals: { session: SESSION, me: createMeLoader({ session: SESSION }) },
-    url: new URL('http://localhost/dashboard'),
+    url: new URL('http://localhost/'),
   } as LoadEvent)) as LoadResult;
 }
 

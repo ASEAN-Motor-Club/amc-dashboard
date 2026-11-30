@@ -41,7 +41,7 @@
           <nav aria-label="Balance series window" class="flex flex-wrap gap-2">
             {#each SERIES_DAYS as option (option)}
               <a
-                href={`/dashboard/bank?page=${data.query.page}&limit=${data.query.limit}&direction=${data.query.direction}&series=${option}`}
+                href={`/bank?page=${data.query.page}&limit=${data.query.limit}&direction=${data.query.direction}&series=${option}`}
                 data-testid={`balance-series-${option}`}
                 aria-current={option === data.seriesDays ? 'page' : undefined}
                 class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===

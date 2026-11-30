@@ -15,7 +15,7 @@
     <nav aria-label="Delivery window" class="flex flex-wrap gap-2">
       {#each DELIVERY_DAY_OPTIONS as option (option)}
         <a
-          href={`/dashboard/deliveries?days=${option}`}
+          href={`/deliveries?days=${option}`}
           data-testid="range-link"
           aria-current={option === days ? 'page' : undefined}
           class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option === days

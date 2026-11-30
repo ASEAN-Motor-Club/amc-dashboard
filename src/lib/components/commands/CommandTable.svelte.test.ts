@@ -37,5 +37,5 @@ it('CH-CMD-01 web badges link to the production webPanel path exactly once', asy
     .map((badge) => badge.getAttribute('href'));
   // Production webPanel values already include /dashboard; the component must
   // not prefix a second copy (/dashboard/dashboard/bank).
-  expect(hrefs).toEqual(['/dashboard/bank', '/dashboard/jobs']);
+  expect(hrefs).toEqual(['/bank', '/jobs']);
 });

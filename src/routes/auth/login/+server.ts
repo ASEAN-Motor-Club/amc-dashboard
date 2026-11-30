@@ -27,7 +27,7 @@ export const GET: RequestHandler = async ({ url, cookies, fetch }) => {
   if (!config.client_id || !config.redirect_uri) error(502, 'Sign-in configuration incomplete');
 
   const state = randomBytes(32).toString('base64url');
-  const next = validateNext(url.searchParams.get('next')) ?? '/dashboard';
+  const next = validateNext(url.searchParams.get('next')) ?? '/';
 
   cookies.set(
     STATE_COOKIE,

@@ -38,7 +38,7 @@
           <nav aria-label="Gov series window" class="flex flex-wrap gap-2">
             {#each SERIES_DAYS as option (option)}
               <a
-                href={`/dashboard/gov?days=${option}`}
+                href={`/gov?days=${option}`}
                 data-testid={`gov-series-${option}`}
                 aria-current={option === data.days ? 'page' : undefined}
                 class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===

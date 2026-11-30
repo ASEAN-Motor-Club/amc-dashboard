@@ -4,7 +4,7 @@
   let {
     characters,
     selectedGuid,
-    next = '/dashboard',
+    next = '/',
   }: {
     characters: CharacterSummary[];
     selectedGuid: string | null;
@@ -40,7 +40,7 @@
 {:else}
   <form
     method="post"
-    action="/dashboard"
+    action="/"
     data-testid="character-selector"
     class="flex flex-wrap items-center gap-2 text-xs"
   >
