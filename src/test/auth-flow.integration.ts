@@ -132,9 +132,19 @@ describe('dashboard auth (browser)', () => {
   });
 
   it('AUTH-W-06 bounces bad state and provider errors without reflecting Discord text', async () => {
-    await page.goto(`${appUrl}/auth/callback?code=synthetic&state=not-the-issued-state`, {
-      waitUntil: 'domcontentloaded',
-    });
+    // Chromium can abort the first navigation while the dev server is still
+    // settling; a callback that redirects immediately is especially prone to
+    // surfacing ERR_ABORTED even though the redirect itself succeeded.
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await page.goto(`${appUrl}/auth/callback?code=synthetic&state=not-the-issued-state`, {
+          waitUntil: 'domcontentloaded',
+        });
+        break;
+      } catch (error) {
+        if (attempt >= 2 || !String(error).includes('ERR_ABORTED')) throw error;
+      }
+    }
     let landed = new URL(page.url());
     expect(landed.pathname).toBe('/');
     expect(landed.searchParams.get('auth')).toBe('failed');
