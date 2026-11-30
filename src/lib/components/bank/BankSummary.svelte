@@ -5,7 +5,7 @@
   let { bank }: { bank: BankResponse } = $props();
 </script>
 
-<section aria-label="Bank summary" class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+<section aria-label="Bank summary" class="card">
   <p class="text-xs tracking-wide text-slate-400 uppercase">Balance</p>
   <p data-testid="bank-balance" class="mt-1 text-3xl font-semibold tabular-nums">
     {formatAmount(bank.balance)}

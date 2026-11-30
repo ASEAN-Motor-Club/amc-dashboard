@@ -6,6 +6,8 @@
   import LineChart from '$lib/components/charts/LineChart.svelte';
   import CharacterScope from '$lib/components/CharacterScope.svelte';
   import FetchError from '$lib/components/FetchError.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { cashflowPoints } from '$lib/ledger';
   import { SERIES_DAYS } from '$lib/charts';
   import type { ActionData, PageData } from './$types';
@@ -18,10 +20,7 @@
 </svelte:head>
 
 <section class="mx-auto max-w-4xl space-y-6">
-  <div>
-    <h1 class="text-2xl font-semibold">Bank</h1>
-    <p class="mt-1 text-sm text-slate-400">Your own account, scoped to the signed-in player.</p>
-  </div>
+  <PageHeader title="Bank" description="Your own account, scoped to the signed-in player." />
 
   {#if data.bank.state === 'ok'}
     <CharacterScope
@@ -31,13 +30,9 @@
     <BankSummary bank={data.bank.data} />
 
     {#if data.balanceSeries.state === 'ok'}
-      <section
-        data-testid="bank-balance-sparkline"
-        aria-label="Bank balance series"
-        class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
-      >
+      <Card testid="bank-balance-sparkline" label="Bank balance series">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold">Balance over {data.seriesDays} days</h2>
+          <h2 class="card-title">Balance over {data.seriesDays} days</h2>
           <nav aria-label="Balance series window" class="flex flex-wrap gap-2">
             {#each SERIES_DAYS as option (option)}
               <a
@@ -61,18 +56,20 @@
             description="Daily closing checking-account balance over the selected window"
           />
         </div>
-      </section>
+      </Card>
+    {:else}
+      <FetchError
+        state={data.balanceSeries.state === 'error' ? 'error' : data.balanceSeries.state}
+        resource="balance series"
+        status={data.balanceSeries.state === 'error' ? data.balanceSeries.status : undefined}
+      />
     {/if}
 
     <WithdrawalForm balance={data.bank.data.balance} attemptId={data.attemptId} {form} />
 
     {#if data.ledger.state === 'ok'}
-      <section
-        data-testid="bank-cashflow-bars"
-        aria-label="Bank cashflow series"
-        class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
-      >
-        <h2 class="text-lg font-semibold">Daily cashflow</h2>
+      <Card testid="bank-cashflow-bars" label="Bank cashflow series">
+        <h2 class="card-title">Daily cashflow</h2>
         <div class="mt-4">
           <BarChart
             points={cashflowPoints(data.ledger.data.items)}
@@ -80,7 +77,7 @@
             description="Net credits minus debits each day, derived from this page of the ledger"
           />
         </div>
-      </section>
+      </Card>
 
       <LedgerTable
         items={data.ledger.data.items}

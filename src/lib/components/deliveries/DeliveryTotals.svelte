@@ -6,10 +6,7 @@
   let { totals, days }: { totals: Totals; days: number } = $props();
 </script>
 
-<section
-  aria-label="Delivery totals"
-  class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
->
+<section aria-label="Delivery totals" class="card">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-lg font-semibold">Last {days} days</h2>
     <nav aria-label="Delivery window" class="flex flex-wrap gap-2">

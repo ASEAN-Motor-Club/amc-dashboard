@@ -1,6 +1,8 @@
 <script lang="ts">
   import { formatAmount, formatDate, formatSignedAmount } from '$lib/format';
   import type { LedgerDirection, LedgerItem } from '$lib/ledger';
+  import Table from '$lib/components/ui/Table.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
   let {
     items,
@@ -28,7 +30,7 @@
   const end = $derived(total === 0 ? 0 : Math.min(page * limit, total));
 </script>
 
-<section aria-label="Bank ledger" class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+<section aria-label="Bank ledger" class="card">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-lg font-semibold">Recent ledger</h2>
     <nav aria-label="Ledger direction" class="flex flex-wrap gap-2 text-xs">
@@ -48,9 +50,13 @@
     </nav>
   </div>
 
-  <div class="mt-3 overflow-x-auto">
-    <table class="w-full min-w-[52rem] text-left text-sm">
-      <thead class="text-xs tracking-wide text-slate-400 uppercase">
+  <div class="mt-3">
+    <Table
+      caption={`Bank ledger entries, page ${page}`}
+      testid="ledger-table"
+      className="min-w-[52rem]"
+    >
+      <thead>
         <tr>
           <th scope="col" class="py-2 pr-4">Date</th>
           <th scope="col" class="py-2 pr-4">Created</th>
@@ -86,11 +92,11 @@
           </tr>
         {/each}
       </tbody>
-    </table>
+    </Table>
   </div>
 
   {#if items.length === 0}
-    <p data-testid="ledger-empty" class="mt-3 text-sm text-slate-400">No ledger entries yet.</p>
+    <EmptyState testid="ledger-empty" message="No ledger entries yet." />
   {/if}
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">

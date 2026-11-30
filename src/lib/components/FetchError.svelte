@@ -22,10 +22,6 @@
   }
 </script>
 
-<p
-  role="alert"
-  data-testid="fetch-error"
-  class="rounded-lg border border-rose-900 bg-rose-950/30 p-4 text-rose-200"
->
+<p role="alert" data-testid="fetch-error" class="state-error">
   {message()}
 </p>

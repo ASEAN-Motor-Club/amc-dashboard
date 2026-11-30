@@ -17,3 +17,16 @@ it('JOB-W-03 shows a no-history state', async () => {
   await expect.element(page.getByTestId('history-empty')).toHaveTextContent('No contributions');
   expect(page.getByTestId('active-job').elements()).toHaveLength(0);
 });
+
+it('A11Y-TBL-03 job history has a real header row and column scopes', async () => {
+  await render(JobList, { active: JOBS_PAYLOAD.active, history: JOBS_PAYLOAD.history });
+
+  const headers = page.getByRole('columnheader').elements();
+  expect(headers.map((header) => header.textContent?.trim())).toEqual([
+    'Job',
+    'Latest',
+    'Fulfilled',
+    'Payment',
+  ]);
+  expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true);
+});

@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { DashboardCommand } from '$lib/types';
+  import Table from '$lib/components/ui/Table.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
   let { commands }: { commands: DashboardCommand[] } = $props();
 
@@ -13,28 +15,30 @@
 </script>
 
 {#if commands.length === 0}
-  <p data-testid="commands-empty" class="text-sm text-slate-400">No commands match this filter.</p>
+  <EmptyState testid="commands-empty" message="No commands match this filter." />
 {:else}
-  <div class="overflow-x-auto rounded-xl border border-slate-800">
-    <table class="w-full text-left text-sm">
-      <tbody>
-        {#each commands as command (command.command)}
-          <tr data-testid="command-row" class="border-t border-slate-800">
-            <td class="p-3 font-medium">/{command.command}</td>
-            <td class="p-3 text-slate-400">{command.category}</td>
-            <td class="p-3">{command.description}</td>
-            <td class="p-3">
-              {#if command.webPanel}
-                <a
-                  data-testid="web-badge"
-                  href={webPanelHref(command.webPanel)}
-                  class="rounded bg-slate-700 px-2 py-1 text-xs">Web</a
-                >
-              {/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+  <Table caption="Dashboard command catalogue">
+    <thead>
+      <tr>
+        <th scope="col">Command</th>
+        <th scope="col">Category</th>
+        <th scope="col">Description</th>
+        <th scope="col">Web panel</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each commands as command (command.command)}
+        <tr data-testid="command-row">
+          <td class="font-medium">/{command.command}</td>
+          <td class="text-slate-400">{command.category}</td>
+          <td>{command.description}</td>
+          <td>
+            {#if command.webPanel}
+              <a data-testid="web-badge" href={webPanelHref(command.webPanel)} class="badge">Web</a>
+            {/if}
+          </td>
+        </tr>
+      {/each}
+    </tbody>
+  </Table>
 {/if}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/state';
+  import { navigating, page } from '$app/state';
   import { avatarUrl } from '$lib/avatar';
   import CharacterSelector from '$lib/components/CharacterSelector.svelte';
   import NavLinks from '$lib/components/NavLinks.svelte';
@@ -11,6 +11,8 @@
 
   // Return to the page the player was viewing after switching characters.
   const next = $derived(page.url.pathname + page.url.search);
+  const current = $derived(page.url.pathname);
+  const loading = $derived(navigating !== null);
 
   const items: NavItem[] = [
     { label: 'Dashboard', href: '/' },
@@ -30,6 +32,11 @@
   {@render children()}
 {:else}
   <div class="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    {#if loading}
+      <div class="loading-bar" aria-hidden="true"></div>
+      <span class="sr-only" role="status" aria-live="polite">Loading page…</span>
+    {/if}
     <header
       class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-3 sm:px-6"
     >
@@ -70,10 +77,16 @@
     </header>
 
     <div class="overflow-x-auto px-4 py-3 sm:px-6">
-      <NavLinks {items} />
+      <NavLinks {items} {current} />
     </div>
 
-    <main class="flex-1 px-4 py-6 sm:px-6">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 px-4 py-6 sm:px-6"
+      aria-busy={loading}
+      data-testid="main-content"
+    >
       {@render children()}
     </main>
   </div>
