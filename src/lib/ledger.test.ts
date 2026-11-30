@@ -50,12 +50,12 @@ describe('ledger query parsing (CH-B-01)', () => {
   });
 
   it('CH-B-02 ledgerHref keeps every query param for Prev/Next and filters', () => {
-    expect(ledgerHref({ page: 1, limit: 50, direction: 'all' })).toBe('/dashboard/bank');
+    expect(ledgerHref({ page: 1, limit: 50, direction: 'all' })).toBe('/bank');
     expect(ledgerHref({ page: 2, limit: 50, direction: 'all' })).toBe(
-      '/dashboard/bank?page=2&limit=50&direction=all',
+      '/bank?page=2&limit=50&direction=all',
     );
     expect(ledgerHref({ page: 1, limit: 10, direction: 'debit' })).toBe(
-      '/dashboard/bank?page=1&limit=10&direction=debit',
+      '/bank?page=1&limit=10&direction=debit',
     );
   });
 });

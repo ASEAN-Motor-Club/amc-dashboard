@@ -47,7 +47,7 @@ export const DEFAULT_CLAIMS: SessionClaims = {
 /** A signed state cookie matching what /auth/login sets on an http origin. */
 export function signedState(
   state: string,
-  next = '/dashboard',
+  next = '/',
   secret = TEST_SECRET,
   ttl = STATE_TTL,
 ): CookiePair {

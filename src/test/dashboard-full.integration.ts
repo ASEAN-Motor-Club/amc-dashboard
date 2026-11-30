@@ -103,7 +103,7 @@ afterAll(async () => {
 describe('performance (CH-C-01)', () => {
   it('CH-C-01 layout and overview share a single /me call per SSR request', async () => {
     backend.requests.length = 0;
-    await page.goto(`${appUrl}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}`, { waitUntil: 'domcontentloaded' });
     await page.getByTestId('summary-cards').waitFor({ state: 'visible' });
 
     const meCalls = callsTo('/api/dashboard/me');
@@ -131,7 +131,7 @@ describe('ledger pagination (CH-B-01, CH-B-02)', () => {
       },
     };
     backend.requests.length = 0;
-    await page.goto(`${appUrl}/dashboard/bank?page=2&limit=2&direction=credit`, {
+    await page.goto(`${appUrl}/bank?page=2&limit=2&direction=credit`, {
       waitUntil: 'domcontentloaded',
     });
     await page.getByTestId('ledger-row').first().waitFor({ state: 'visible' });
@@ -155,7 +155,7 @@ describe('ledger pagination (CH-B-01, CH-B-02)', () => {
     const prev = page.getByTestId('ledger-prev');
     expect(await prev.count()).toBe(1);
     await prev.click();
-    await page.waitForURL('**/dashboard/bank?page=1&limit=2&direction=credit');
+    await page.waitForURL('**/bank?page=1&limit=2&direction=credit');
     await expect.poll(async () => page.getByTestId('ledger-row').count()).toBe(2);
     const followUps = callsTo('/api/dashboard/bank/ledger');
     expect(followUps.length).toBeGreaterThan(0);
@@ -166,27 +166,27 @@ describe('ledger pagination (CH-B-01, CH-B-02)', () => {
 
 describe('charts (CH-D-04)', () => {
   it('CH-D-04 bank, deliveries and gov pages render dependency-free SVG charts', async () => {
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
     await page.getByTestId('bank-balance-sparkline').waitFor({ state: 'visible' });
     await page.getByTestId('bank-cashflow-bars').waitFor({ state: 'visible' });
     expect(
       await page.getByTestId('bank-balance-sparkline').locator('title').textContent(),
     ).toContain('Bank balance');
 
-    await page.goto(`${appUrl}/dashboard/deliveries`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/deliveries`, { waitUntil: 'domcontentloaded' });
     await page.getByTestId('delivery-earnings-bars').waitFor({ state: 'visible' });
     expect(await page.getByTestId('delivery-earnings-bars').locator('desc').count()).toBe(1);
   });
 
   it('CH-D-03 gov series switches between 30, 90 and 365 days', async () => {
-    await page.goto(`${appUrl}/dashboard/gov`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/gov`, { waitUntil: 'domcontentloaded' });
     await page.getByTestId('gov-series-chart').waitFor({ state: 'visible' });
     const link = page.getByTestId('gov-series-90');
     expect(await link.getAttribute('aria-current')).toBeNull();
 
     backend.requests.length = 0;
     await link.click();
-    await page.waitForURL('**/dashboard/gov?days=90');
+    await page.waitForURL('**/gov?days=90');
     const seriesCalls = callsTo('/api/dashboard/series');
     const govCalls = seriesCalls.filter(
       (call) => new URLSearchParams(call.query).get('metric') === 'gov',
@@ -202,14 +202,14 @@ describe('charts (CH-D-04)', () => {
   });
 
   it('CH-D-05 bank balance switches between 30, 90 and 365 days', async () => {
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
     await page.getByTestId('bank-balance-sparkline').waitFor({ state: 'visible' });
     const link = page.getByTestId('balance-series-90');
     expect(await link.getAttribute('aria-current')).toBeNull();
 
     backend.requests.length = 0;
     await link.click();
-    await page.waitForURL('**/dashboard/bank?**series=90**');
+    await page.waitForURL('**/bank?**series=90**');
     const balanceCalls = callsTo('/api/dashboard/series').filter(
       (call) => new URLSearchParams(call.query).get('metric') === 'bank_balance',
     );
@@ -226,7 +226,7 @@ describe('charts (CH-D-04)', () => {
 
 describe('withdrawals (CH-F-02)', () => {
   async function openBank(): Promise<void> {
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
     await page.getByTestId('withdraw-form').waitFor({ state: 'visible' });
     backend.requests.length = 0;
   }

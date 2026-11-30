@@ -133,9 +133,21 @@ afterAll(async () => {
   app?.kill('SIGTERM');
 });
 
+describe('legacy dashboard URLs', () => {
+  it('redirect /dashboard and /dashboard/<section> to the root-relative paths', async () => {
+    const root = await fetch(`${appUrl}/dashboard`, { redirect: 'manual' });
+    expect(root.status).toBe(301);
+    expect(root.headers.get('location')).toBe('/');
+
+    const bank = await fetch(`${appUrl}/dashboard/bank?days=7`, { redirect: 'manual' });
+    expect(bank.status).toBe(301);
+    expect(bank.headers.get('location')).toBe('/bank?days=7');
+  });
+});
+
 describe('bank page (browser)', () => {
   it("BANK-W-01 shows only this player's balance and ledger rows", async () => {
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Bank' }).waitFor({ state: 'visible' });
 
     const balance = page.getByTestId('bank-balance');
@@ -174,7 +186,7 @@ describe('bank page (browser)', () => {
 
 describe('remaining dashboard pages (browser)', () => {
   it('DEL-W-01 renders one delivery row per payload row and preserves the range', async () => {
-    await page.goto(`${appUrl}/dashboard/deliveries?days=7`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/deliveries?days=7`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Deliveries' }).waitFor({ state: 'visible' });
     expect(await page.getByTestId('delivery-row').count()).toBe(
       DELIVERIES_PAYLOAD.deliveries.length,
@@ -189,7 +201,7 @@ describe('remaining dashboard pages (browser)', () => {
   });
 
   it('JOB-W-01 and JOB-W-03 render progress and a no-history state', async () => {
-    await page.goto(`${appUrl}/dashboard/jobs`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/jobs`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Jobs', exact: true }).waitFor({ state: 'visible' });
     expect(await page.getByTestId('active-job').count()).toBe(JOBS_PAYLOAD.active.length);
     expect(await page.getByTestId('history-row').count()).toBe(JOBS_PAYLOAD.history.length);
@@ -213,7 +225,7 @@ describe('remaining dashboard pages (browser)', () => {
   });
 
   it('GOV-W-01 and GOV-W-02 render the chart and the inactive explanation', async () => {
-    await page.goto(`${appUrl}/dashboard/gov`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}/gov`, { waitUntil: 'domcontentloaded' });
     await page.getByTestId('gov-bar').first().waitFor({ state: 'visible' });
     expect(await page.getByTestId('gov-bar').count()).toBe(GOV_PAYLOAD.monthly.length);
     expect(await page.getByTestId('gov-month-row').count()).toBe(GOV_PAYLOAD.monthly.length);
@@ -227,16 +239,11 @@ describe('remaining dashboard pages (browser)', () => {
   });
 
   it('OVW-W-01 every summary card links to its feature page', async () => {
-    await page.goto(`${appUrl}/dashboard`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${appUrl}`, { waitUntil: 'domcontentloaded' });
     await page.getByTestId('summary-cards').waitFor({ state: 'visible' });
     const cards = page.getByTestId('summary-card');
     expect(await cards.count()).toBe(4);
-    for (const href of [
-      '/dashboard/bank',
-      '/dashboard/deliveries',
-      '/dashboard/jobs',
-      '/dashboard/gov',
-    ]) {
+    for (const href of ['/bank', '/deliveries', '/jobs', '/gov']) {
       expect(await page.locator(`a[href="${href}"]`).count()).toBeGreaterThan(0);
     }
     expect(await page.getByTestId('summary-deliveries').textContent()).toContain(
@@ -247,19 +254,20 @@ describe('remaining dashboard pages (browser)', () => {
 
   it('CMD-W-01 row count equals the payload and web badges mark panel commands', async () => {
     // Wait for hydration before driving the reactive deprecated filter.
-    await page.goto(`${appUrl}/dashboard/commands`, { waitUntil: 'networkidle' });
+    await page.goto(`${appUrl}/commands`, { waitUntil: 'networkidle' });
     await page.getByTestId('command-row').first().waitFor({ state: 'visible' });
     expect(await page.getByTestId('command-row').count()).toBe(3);
     expect(await page.getByTestId('web-badge').count()).toBe(2);
-    // CH-CMD-01: no badge may double the /dashboard prefix that production payloads carry.
-    expect(await page.locator('a[href^="/dashboard/dashboard"]').count()).toBe(0);
+    // CH-CMD-01: production webPanel values carry /dashboard; the component
+    // strips it without producing /dashboard/dashboard anywhere.
+    expect(await page.locator('a[href^="/dashboard"]').count()).toBe(0);
     const badgeHrefs = await page
       .getByTestId('web-badge')
       .evaluateAll((badges: Element[]) => badges.map((badge) => badge.getAttribute('href')));
     expect(badgeHrefs).toEqual(
       COMMANDS_PAYLOAD.commands
         .filter((command) => command.webPanel)
-        .map((command) => command.webPanel),
+        .map((command) => command.webPanel!.replace(/^\/dashboard/, '')),
     );
     await page.getByTestId('deprecated-filter').check();
     expect(await page.getByTestId('command-row').count()).toBe(COMMANDS_PAYLOAD.commands.length);

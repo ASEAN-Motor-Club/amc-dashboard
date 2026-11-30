@@ -35,14 +35,14 @@ export interface LedgerQuery {
 /** The default view stays canonical; any non-default carries every query part. */
 export function ledgerHref(query: LedgerQuery): string {
   if (query.page === 1 && query.limit === LEDGER_DEFAULT_LIMIT && query.direction === 'all') {
-    return '/dashboard/bank';
+    return '/bank';
   }
   const params = new URLSearchParams({
     page: String(query.page),
     limit: String(query.limit),
     direction: query.direction,
   });
-  return `/dashboard/bank?${params.toString()}`;
+  return `/bank?${params.toString()}`;
 }
 
 /** Daily net movement for the cashflow bars, derived from ledger debit/credit. */

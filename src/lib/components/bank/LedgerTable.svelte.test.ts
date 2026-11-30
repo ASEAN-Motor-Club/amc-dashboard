@@ -70,8 +70,8 @@ it('CH-B-02 Prev is disabled on page 1 and Next links to the next page when more
   await rerender({ ...base, page: 2, hasMore: true, total: 120 });
   const prev = page.getByTestId('ledger-prev').elements()[0] as Element;
   const next = page.getByTestId('ledger-next').elements()[0] as Element;
-  expect(prev.getAttribute('href')).toBe('/dashboard/bank?page=1&limit=50&direction=all');
-  expect(next.getAttribute('href')).toBe('/dashboard/bank?page=3&limit=50&direction=all');
+  expect(prev.getAttribute('href')).toBe('/bank?page=1&limit=50&direction=all');
+  expect(next.getAttribute('href')).toBe('/bank?page=3&limit=50&direction=all');
   await expect.element(page.getByTestId('ledger-position')).toHaveTextContent('51–100 of 120');
 });
 
@@ -79,9 +79,7 @@ it('CH-B-02 direction filters are exposed as links with the current one marked',
   await render(LedgerTable, { ...base, direction: 'debit' });
   for (const direction of ['all', 'debit', 'credit']) {
     const link = page.getByTestId(`ledger-direction-${direction}`).elements()[0] as Element;
-    expect(link.getAttribute('href')).toBe(
-      `/dashboard/bank?page=1&limit=50&direction=${direction}`,
-    );
+    expect(link.getAttribute('href')).toBe(`/bank?page=1&limit=50&direction=${direction}`);
   }
   expect(
     (page.getByTestId('ledger-direction-debit').elements()[0] as Element).getAttribute(

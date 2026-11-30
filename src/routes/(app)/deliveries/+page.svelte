@@ -32,7 +32,7 @@
           <nav aria-label="Delivery series window" class="flex flex-wrap gap-2">
             {#each SERIES_DAYS as option (option)}
               <a
-                href={`/dashboard/deliveries?days=${data.days}&series=${option}`}
+                href={`/deliveries?days=${data.days}&series=${option}`}
                 data-testid={`delivery-series-${option}`}
                 aria-current={option === data.seriesDays ? 'page' : undefined}
                 class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===

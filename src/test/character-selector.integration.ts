@@ -129,13 +129,13 @@ describe('character selection (browser)', () => {
   it('CH-UI-02 switching character persists the GUID and reloads the current page', async () => {
     await seedCookies(signedSession(), signedCharacter(GUID_DRIVER));
 
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
     await page.getByTestId('active-character').waitFor({ state: 'visible' });
     expect(await page.getByTestId('active-character').textContent()).toContain('TestDriver');
     expect(ME_PAYLOAD.characters).toHaveLength(2);
 
     await page.getByTestId('character-select').selectOption(GUID_ALT);
-    await page.waitForURL(`${appUrl}/dashboard/bank`, { timeout: 15_000 });
+    await page.waitForURL(`${appUrl}/bank`, { timeout: 15_000 });
     await expect
       .poll(async () => (await page.getByTestId('active-character').textContent()) ?? '')
       .toContain('SecondAlt');
@@ -149,7 +149,7 @@ describe('character selection (browser)', () => {
   it('CH-ID-02 a legacy numeric-id cookie is migrated once to a signed GUID cookie', async () => {
     await seedCookies(signedSession(), signedLegacyCharacter(1002));
 
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
     await expect
       .poll(async () => (await page.getByTestId('active-character').textContent()) ?? '')
       .toContain('SecondAlt');
@@ -170,7 +170,7 @@ describe('character selection (browser)', () => {
 
   it('CH-ID-02 a forged but well-formed GUID is rejected without changing the cookie', async () => {
     await seedCookies(signedSession(), signedCharacter(GUID_ALT));
-    await page.goto(`${appUrl}/dashboard/bank`, { waitUntil: 'networkidle' });
+    await page.goto(`${appUrl}/bank`, { waitUntil: 'networkidle' });
     const before = await cookieValue(CHARACTER_COOKIE_V2);
     expect(verifyCharacter(before, TEST_SECRET)).toBe(GUID_ALT);
     backend.requests.length = 0;
@@ -178,8 +178,8 @@ describe('character selection (browser)', () => {
     const result = await page.evaluate(async (guid) => {
       const form = new FormData();
       form.set('character_guid', guid);
-      form.set('next', '/dashboard/bank');
-      const response = await fetch('/dashboard', {
+      form.set('next', '/bank');
+      const response = await fetch('/', {
         method: 'POST',
         body: form,
         headers: { Accept: 'application/json' },

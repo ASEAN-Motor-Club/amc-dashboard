@@ -10,11 +10,16 @@ import {
 } from '$lib/server/session';
 import type { SummaryResponse } from '$lib/types';
 import { fail, redirect } from '@sveltejs/kit';
-import { getEnv, isSecureOrigin } from '../../../env';
+import { getEnv, isSecureOrigin } from '../../env';
 import type { Actions, PageServerLoad } from './$types';
 
 // Identity and counts both come from JWT-scoped backend calls; nothing from the URL.
-export const load: PageServerLoad = async ({ locals, parent }) => {
+// `/` is also the signed-out landing page, so no backend call happens without a session.
+export const load: PageServerLoad = async ({ locals, parent, url }) => {
+  if (!locals.session || url.searchParams.get('auth') === 'failed') {
+    return { guest: true as const, me: null, summary: null };
+  }
+
   const { selectedCharacter } = await parent();
   const [me, summary] = await Promise.all([
     locals.me(),
@@ -23,7 +28,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
       locals,
     ),
   ]);
-  return { me, summary };
+  return { guest: false as const, me, summary };
 };
 
 /** Selection lives in a signed cookie; the URL is never allowed to set identity. */
@@ -34,7 +39,7 @@ export const actions = {
     const form = await request.formData();
     const raw = form.get('character_guid');
     const guid = isCharacterGuid(raw) ? raw.toLowerCase() : null;
-    const next = validateNext(form.get('next')) ?? '/dashboard';
+    const next = validateNext(form.get('next')) ?? '/';
 
     if (guid === null) return fail(400, { error: 'invalid_character' });
 
