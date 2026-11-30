@@ -8,6 +8,7 @@ export type WithdrawalErrorCode =
   | 'insufficient'
   | 'confirmation_required'
   | 'invalid_amount'
+  | 'invalid_attempt'
   | 'rate_limited'
   | 'transfer_failed'
   | 'pending_payout'
@@ -31,6 +32,16 @@ export function needsConfirmation(amount: number | null): boolean {
   return amount !== null && amount >= WITHDRAWAL_CONFIRMATION_THRESHOLD;
 }
 
+// One id per form attempt is sent as the backend Idempotency-Key. Checking the
+// canonical UUID shape (version 1-8, RFC 4122 variant) rejects forged values
+// before any money-moving request is made.
+const ATTEMPT_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isValidAttemptId(value: unknown): value is string {
+  return typeof value === 'string' && ATTEMPT_ID_PATTERN.test(value);
+}
+
 export type WithdrawalFailure =
   | { state: 'error'; status: number; code?: string }
   | { state: 'unauthorized' | 'not_linked' | 'not_member' };
@@ -46,13 +57,11 @@ export function classifyWithdrawalFailure(result: WithdrawalFailure): Withdrawal
   if (code === 'transfer_failed') return 'transfer_failed';
   if (code === 'pending_payout') return 'pending_payout';
   if (code === 'withdrawal_in_progress') return 'withdrawal_in_progress';
-  if (
-    code === 'invalid_amount' ||
-    code === 'invalid_idempotency_key' ||
-    code === 'idempotency_key_required' ||
-    (result.status === 400 && code === '')
-  ) {
+  if (code === 'invalid_amount' || (result.status === 400 && code === '')) {
     return 'invalid_amount';
+  }
+  if (code === 'invalid_idempotency_key' || code === 'idempotency_key_required') {
+    return 'invalid_attempt';
   }
   return 'unknown';
 }
@@ -68,6 +77,8 @@ export function withdrawalMessage(code: WithdrawalErrorCode): string {
       return 'This withdrawal needs the confirmation code shown below. Enter it and submit again.';
     case 'invalid_amount':
       return 'Enter a positive whole-number amount.';
+    case 'invalid_attempt':
+      return 'This withdrawal form is out of date. Reload the page and try again.';
     case 'rate_limited':
       return 'The daily withdrawal limit has been reached. Try again tomorrow.';
     case 'transfer_failed':
