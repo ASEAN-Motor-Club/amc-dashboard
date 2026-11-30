@@ -319,8 +319,18 @@ describe('withdrawals (CH-F-02)', () => {
     expect(first?.idempotencyKey).toBeTruthy();
     expect(await page.getByTestId('withdraw-attempt-id').inputValue()).toBe(first?.idempotencyKey);
 
+    // The enhance callback re-enables the form after it has applied the
+    // failure result and refreshed the load. Wait for that boundary before
+    // typing the retry, otherwise the click can land while the form is being
+    // replaced and no second request is sent.
+    await expect
+      .poll(async () => page.getByTestId('withdraw-submit').isEnabled(), { timeout: 15_000 })
+      .toBe(true);
     await page.getByTestId('withdraw-confirmation').fill('WRONG1');
     await page.getByTestId('withdraw-submit').click();
+    await expect
+      .poll(async () => callsTo('/api/dashboard/bank/withdraw').length, { timeout: 15_000 })
+      .toBe(2);
     await expect
       .poll(async () => page.getByTestId('withdraw-error').textContent())
       .toContain('confirmation code');
