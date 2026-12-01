@@ -189,8 +189,8 @@ describe('character-scoped loads (browser)', () => {
     await expect
       .poll(async () => (await page.getByTestId('character-scope').textContent()) ?? '')
       .toContain('Viewing SecondAlt');
-    expect(await page.getByTestId('summary-deliveries').textContent()).toContain('1');
-    expect(await page.getByText('Your characters (switch in header)').count()).toBe(1);
+    expect(await page.getByTestId('home-stat-deliveries').textContent()).toContain('1');
+    expect(await page.getByText('Your characters', { exact: true }).count()).toBe(1);
 
     await page.goto(`${appUrl}/bank`, { waitUntil: 'domcontentloaded' });
     expect(await page.getByTestId('character-scope').textContent()).toContain('SecondAlt');
