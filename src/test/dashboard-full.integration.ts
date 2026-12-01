@@ -104,7 +104,7 @@ describe('performance (CH-C-01)', () => {
   it('CH-C-01 layout and overview share a single /me call per SSR request', async () => {
     backend.requests.length = 0;
     await page.goto(`${appUrl}`, { waitUntil: 'domcontentloaded' });
-    await page.getByTestId('home-stats').waitFor({ state: 'visible' });
+    await page.getByTestId('summary-cards').waitFor({ state: 'visible' });
 
     const meCalls = callsTo('/api/dashboard/me');
     expect(meCalls).toHaveLength(1);
