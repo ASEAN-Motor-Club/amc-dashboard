@@ -19,6 +19,7 @@
     { label: 'Bank', href: '/bank' },
     { label: 'Deliveries', href: '/deliveries' },
     { label: 'Jobs', href: '/jobs' },
+    { label: 'Chat', href: '/chat' },
     { label: 'Login streak', href: '/streak' },
     { label: 'Gov record', href: '/gov' },
     { label: 'Commands', href: '/commands' },

@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { formatAmount } from '$lib/format';
 import {
   BANK_PAYLOAD,
+  CHAT_EMPTY_PAYLOAD,
   COMMANDS_PAYLOAD,
   DELIVERIES_PAYLOAD,
   GUID_DRIVER,
@@ -437,5 +438,43 @@ describe('login streak page (browser)', () => {
     expect(await error.textContent()).toContain('club membership');
     expect(await error.textContent()).not.toContain('not_member');
     delete responses.streak;
+  });
+});
+
+describe('live chat page (browser)', () => {
+  it('CHAT-W-01 renders recent messages with the translation beneath the original', async () => {
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: 'Chat', exact: true }).waitFor({ state: 'visible' });
+    const log = page.getByTestId('chat-log');
+    await log.waitFor({ state: 'visible' });
+
+    expect(await page.getByTestId('chat-message').count()).toBe(2);
+    const text = await log.textContent();
+    expect(text).toContain('Halo semua');
+    expect(text).toContain('Hi everyone, is there a job to the Harbour?');
+    // The translation is labelled for screen readers, not just visually implied.
+    expect(text).toContain('Translation:');
+    // Untranslated messages render the original only.
+    expect(text).toContain('Meeting at the depot in five minutes.');
+    // The feed is a polite live region, not a static list.
+    expect(await log.getAttribute('role')).toBe('log');
+    expect(await log.getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('CHAT-W-02 an empty feed renders the empty state, not a blank panel', async () => {
+    responses.chat = { status: 200, body: CHAT_EMPTY_PAYLOAD };
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('chat-empty').waitFor({ state: 'visible' });
+    expect(await page.getByTestId('chat-message').count()).toBe(0);
+    delete responses.chat;
+  });
+
+  it('CHAT-E-03 a failed chat fetch shows the error state', async () => {
+    responses.chat = { status: 500 };
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'domcontentloaded' });
+    const error = page.getByTestId('fetch-error');
+    await error.waitFor({ state: 'visible' });
+    expect(await error.textContent()).toContain('live chat');
+    delete responses.chat;
   });
 });
