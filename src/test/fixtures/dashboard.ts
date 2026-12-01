@@ -14,6 +14,7 @@ import type {
   MeResponse,
   SeriesPoint,
   SeriesResponse,
+  StreakResponse,
   SummaryResponse,
 } from '../../lib/types';
 
@@ -551,6 +552,33 @@ export const COMMANDS_PAYLOAD: CommandsResponse = {
 };
 
 /** Default success payloads used by the in-process mock backend. */
+export const STREAK_PAYLOAD: StreakResponse = {
+  // 9-day streak: one shield banked (at 7), 5 days to the next one, tag live.
+  current_streak: 9,
+  shields_available: 1,
+  shields_earned: 1,
+  shields_used: 0,
+  next_shield_in: 5,
+  shield_every_days: 7,
+  claimed_today: false,
+  last_claim_date: '2026-11-29',
+  next_reward: 100_000,
+  max_reward: 100_000,
+  name_tag: 'L9',
+  tag_min_streak: 4,
+};
+
+/** Below the tag threshold: no tag, nothing banked yet. */
+export const STREAK_LOW_PAYLOAD: StreakResponse = {
+  ...STREAK_PAYLOAD,
+  current_streak: 3,
+  shields_available: 0,
+  shields_earned: 0,
+  next_shield_in: 4,
+  next_reward: 66_666,
+  name_tag: null,
+};
+
 export const DASHBOARD_PAYLOADS = {
   bank: BANK_PAYLOAD,
   deliveries: DELIVERIES_PAYLOAD,
@@ -558,6 +586,7 @@ export const DASHBOARD_PAYLOADS = {
   gov: GOV_PAYLOAD,
   summary: SUMMARY_PAYLOAD,
   commands: COMMANDS_PAYLOAD,
+  streak: STREAK_PAYLOAD,
 } as const;
 
 /** Every canary-bearing payload: assertions must find none of their strings. */
