@@ -10,6 +10,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { formatAmount } from '$lib/format';
 import {
   BANK_PAYLOAD,
   COMMANDS_PAYLOAD,
@@ -18,7 +19,6 @@ import {
   GOV_PAYLOAD,
   JOBS_PAYLOAD,
   OTHER_PLAYER_CANARY,
-  SUMMARY_PAYLOAD,
   STREAK_PAYLOAD,
 } from './fixtures/dashboard';
 import {
@@ -252,18 +252,62 @@ describe('remaining dashboard pages (browser)', () => {
     delete responses.gov;
   });
 
-  it('OVW-W-01 every summary card links to its feature page', async () => {
+  it('OVW-W-01 the overview renders the streak, headline stats and a slice of each feature', async () => {
     await page.goto(`${appUrl}`, { waitUntil: 'domcontentloaded' });
-    await page.getByTestId('summary-cards').waitFor({ state: 'visible' });
-    const cards = page.getByTestId('summary-card');
-    expect(await cards.count()).toBe(4);
-    for (const href of ['/bank', '/deliveries', '/jobs', '/gov']) {
+    await page.getByTestId('home-stats').waitFor({ state: 'visible' });
+
+    // Streak is on the home page and is account-wide.
+    expect(await page.getByTestId('streak-current').textContent()).toContain(
+      String(STREAK_PAYLOAD.current_streak),
+    );
+    expect(await page.getByTestId('streak-tag').textContent()).toContain(STREAK_PAYLOAD.name_tag!);
+
+    // Headline numbers come from the endpoint that owns them.
+    expect(await page.getByTestId('home-stat-balance').textContent()).toContain(
+      formatAmount(BANK_PAYLOAD.balance),
+    );
+    expect(await page.getByTestId('home-stat-earned').textContent()).toContain(
+      formatAmount(DELIVERIES_PAYLOAD.totals.payment + DELIVERIES_PAYLOAD.totals.subsidy),
+    );
+    expect(await page.getByTestId('home-stat-jobs').textContent()).toContain(
+      String(JOBS_PAYLOAD.active.length),
+    );
+
+    // One slice of the feature pages, never the whole history.
+    expect(await page.getByTestId('home-delivery-row').count()).toBe(
+      DELIVERIES_PAYLOAD.deliveries.length,
+    );
+    expect(await page.getByTestId('home-job').count()).toBe(
+      Math.min(3, JOBS_PAYLOAD.active.length),
+    );
+    expect(await page.getByTestId('home-balance').textContent()).toContain(
+      formatAmount(BANK_PAYLOAD.balance),
+    );
+
+    for (const href of ['/streak', '/bank', '/deliveries', '/jobs', '/gov', '/commands']) {
       expect(await page.locator(`a[href="${href}"]`).count()).toBeGreaterThan(0);
     }
-    expect(await page.getByTestId('summary-deliveries').textContent()).toContain(
-      String(SUMMARY_PAYLOAD.deliveries_30d),
+
+    for (const endpoint of ['summary', 'bank', 'deliveries', 'jobs'] as const) {
+      assertScopedCall(endpoint);
+    }
+    assertScopedCall('streak');
+    await noCanary();
+  });
+
+  it('OVW-W-02 a failed section degrades alone: the streak still renders', async () => {
+    responses.bank = { status: 500 };
+    await page.goto(`${appUrl}`, { waitUntil: 'domcontentloaded' });
+    await page.getByTestId('home-stats').waitFor({ state: 'visible' });
+    await page.getByTestId('fetch-error').first().waitFor({ state: 'visible' });
+    // The streak card and the delivery slice are unaffected.
+    expect(await page.getByTestId('streak-current').isVisible()).toBe(true);
+    expect(await page.getByTestId('home-delivery-row').count()).toBe(
+      DELIVERIES_PAYLOAD.deliveries.length,
     );
-    assertScopedCall('summary');
+    // The balance tile falls back to a dash instead of a fake zero.
+    expect(await page.getByTestId('home-stat-balance').textContent()).toContain('—');
+    delete responses.bank;
   });
 
   it('CMD-W-01 row count equals the payload and web badges mark panel commands', async () => {
