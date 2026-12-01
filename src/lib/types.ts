@@ -15,6 +15,24 @@ export interface MeResponse {
   characters: CharacterSummary[];
 }
 
+/** Contract of GET /api/dashboard/chat. */
+export interface ChatMessage {
+  /** Null for messages that arrived over the live SSE stream. */
+  id: number | null;
+  timestamp: string;
+  character_name: string;
+  text: string;
+  /** Null when the message is already in the viewer's language. */
+  translated_text: string | null;
+  detected_language: string | null;
+}
+
+export interface ChatHistoryResponse {
+  /** Source locale the backend translated into (en / id / zh-hans). */
+  target_language: string;
+  messages: ChatMessage[];
+}
+
 export interface NavItem {
   label: string;
   href?: string;

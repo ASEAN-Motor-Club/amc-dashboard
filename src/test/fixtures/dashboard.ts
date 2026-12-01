@@ -7,6 +7,7 @@
 
 import type {
   BankResponse,
+  ChatHistoryResponse,
   CommandsResponse,
   DeliveriesResponse,
   GovResponse,
@@ -579,6 +580,34 @@ export const STREAK_LOW_PAYLOAD: StreakResponse = {
   name_tag: null,
 };
 
+export const CHAT_PAYLOAD: ChatHistoryResponse = {
+  target_language: 'en',
+  messages: [
+    {
+      id: 9001,
+      timestamp: '2026-11-30T10:01:00Z',
+      character_name: 'ChatDriver',
+      text: 'Halo semua, ada job ke Pelabuhan?',
+      translated_text: 'Hi everyone, is there a job to the Harbour?',
+      detected_language: 'id',
+    },
+    {
+      id: 9002,
+      timestamp: '2026-11-30T10:02:00Z',
+      character_name: 'ChatDriver',
+      text: 'Meeting at the depot in five minutes.',
+      translated_text: null,
+      detected_language: null,
+    },
+  ],
+};
+
+/** Empty feed: the page must render its empty state, not a blank panel. */
+export const CHAT_EMPTY_PAYLOAD: ChatHistoryResponse = {
+  target_language: 'en',
+  messages: [],
+};
+
 export const DASHBOARD_PAYLOADS = {
   bank: BANK_PAYLOAD,
   deliveries: DELIVERIES_PAYLOAD,
@@ -587,6 +616,7 @@ export const DASHBOARD_PAYLOADS = {
   summary: SUMMARY_PAYLOAD,
   commands: COMMANDS_PAYLOAD,
   streak: STREAK_PAYLOAD,
+  chat: CHAT_PAYLOAD,
 } as const;
 
 /** Every canary-bearing payload: assertions must find none of their strings. */
