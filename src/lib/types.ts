@@ -209,3 +209,28 @@ export interface DashboardCommand {
 export interface CommandsResponse {
   commands: DashboardCommand[];
 }
+
+/**
+ * Contract of GET /api/dashboard/streak.
+ *
+ * Account-wide: the daily login streak belongs to the Steam account, so there
+ * is deliberately no character context in this payload.
+ */
+export interface StreakResponse {
+  current_streak: number;
+  shields_available: number;
+  shields_earned: number;
+  shields_used: number;
+  /** Login days still needed to bank the next shield day. */
+  next_shield_in: number;
+  shield_every_days: number;
+  claimed_today: boolean;
+  /** Date-only 'YYYY-MM-DD', null before the first claim. */
+  last_claim_date: string | null;
+  /** What the next claim pays, in the game's currency units. */
+  next_reward: number;
+  max_reward: number;
+  /** Name tag the player carries in game, e.g. 'L9'; null below the threshold. */
+  name_tag: string | null;
+  tag_min_streak: number;
+}

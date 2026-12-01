@@ -260,6 +260,8 @@ describe('character-scoped loads (browser)', () => {
       gov: ['111,111', '222,222'],
       commands: ['', ''],
       series: ['', ''],
+      // Account-wide: never character-scoped, so no twin marker to swap.
+      streak: ['', ''],
       'bank/ledger': [TWIN_CANARY_A, TWIN_CANARY_B],
       'bank/withdraw': ['', ''],
     };

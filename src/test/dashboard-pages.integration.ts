@@ -19,6 +19,7 @@ import {
   JOBS_PAYLOAD,
   OTHER_PLAYER_CANARY,
   SUMMARY_PAYLOAD,
+  STREAK_PAYLOAD,
 } from './fixtures/dashboard';
 import {
   startMockBackend,
@@ -355,5 +356,42 @@ describe('app shell accessibility and route states', () => {
     await page.getByTestId('ledger-empty').waitFor({ state: 'visible' });
     expect(await page.getByTestId('ledger-row').count()).toBe(0);
     delete responses.bank;
+  });
+});
+
+describe('login streak page (browser)', () => {
+  it('STREAK-W-01 renders the account-wide streak with no character scope', async () => {
+    await page.goto(`${appUrl}/streak`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: 'Login streak', exact: true }).waitFor({
+      state: 'visible',
+    });
+
+    expect(await page.getByTestId('streak-current').textContent()).toContain(
+      String(STREAK_PAYLOAD.current_streak),
+    );
+    expect(await page.getByTestId('streak-tag').textContent()).toContain(
+      STREAK_PAYLOAD.name_tag as string,
+    );
+    expect(await page.getByTestId('streak-next-shield').textContent()).toContain(
+      `${STREAK_PAYLOAD.next_shield_in} of ${STREAK_PAYLOAD.shield_every_days}`,
+    );
+    await noCanary();
+
+    // The streak belongs to the account: the request must never carry a
+    // character selection, so switching characters cannot change it.
+    const calls = backend.requests.filter((request) => request.path === '/api/dashboard/streak');
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every((call) => call.authorization?.startsWith('Bearer '))).toBe(true);
+    expect(calls.some((call) => new URLSearchParams(call.query).has('character_guid'))).toBe(false);
+  });
+
+  it('STREAK-I-04 renders the typed membership error instead of raw codes', async () => {
+    responses.streak = { status: 403, error: 'not_member' };
+    await page.goto(`${appUrl}/streak`, { waitUntil: 'domcontentloaded' });
+    const error = page.getByTestId('fetch-error');
+    await error.waitFor({ state: 'visible' });
+    expect(await error.textContent()).toContain('club membership');
+    expect(await error.textContent()).not.toContain('not_member');
+    delete responses.streak;
   });
 });
