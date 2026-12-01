@@ -8,27 +8,50 @@ import {
   signCharacter,
   validateNext,
 } from '$lib/server/session';
-import type { SummaryResponse } from '$lib/types';
+import type {
+  BankResponse,
+  DeliveriesResponse,
+  JobsResponse,
+  StreakResponse,
+  SummaryResponse,
+} from '$lib/types';
 import { fail, redirect } from '@sveltejs/kit';
 import { getEnv, isSecureOrigin } from '../../env';
 import type { Actions, PageServerLoad } from './$types';
 
-// Identity and counts both come from JWT-scoped backend calls; nothing from the URL.
-// `/` is also the signed-out landing page, so no backend call happens without a session.
+/**
+ * The home page is a cockpit: it pulls one small slice of every feature page
+ * and renders each section independently, so one failing backend route
+ * degrades a single card instead of blanking the whole overview.
+ */
 export const load: PageServerLoad = async ({ locals, parent, url }) => {
   if (!locals.session || url.searchParams.get('auth') === 'failed') {
-    return { guest: true as const, me: null, summary: null };
+    return {
+      guest: true as const,
+      me: null,
+      summary: null,
+      streak: null,
+      bank: null,
+      deliveries: null,
+      jobs: null,
+    };
   }
 
   const { selectedCharacter } = await parent();
-  const [me, summary] = await Promise.all([
+  const guid = selectedCharacter?.guid ?? null;
+  const scoped = (base: string) => characterPath(base, guid);
+
+  const [me, summary, streak, bank, deliveries, jobs] = await Promise.all([
     locals.me(),
-    dashboardFetch<SummaryResponse>(
-      characterPath('/dashboard/summary', selectedCharacter?.guid ?? null),
-      locals,
-    ),
+    dashboardFetch<SummaryResponse>(scoped('/dashboard/summary'), locals),
+    // Account-wide by contract: no character in the query string.
+    dashboardFetch<StreakResponse>('/dashboard/streak', locals),
+    dashboardFetch<BankResponse>(scoped('/dashboard/bank'), locals),
+    dashboardFetch<DeliveriesResponse>(scoped('/dashboard/deliveries?days=30&limit=6'), locals),
+    dashboardFetch<JobsResponse>(scoped('/dashboard/jobs'), locals),
   ]);
-  return { guest: false as const, me, summary };
+
+  return { guest: false as const, me, summary, streak, bank, deliveries, jobs };
 };
 
 /** Selection lives in a signed cookie; the URL is never allowed to set identity. */
