@@ -442,23 +442,80 @@ describe('login streak page (browser)', () => {
 });
 
 describe('live chat page (browser)', () => {
-  it('CHAT-W-01 renders recent messages with the translation beneath the original', async () => {
-    await page.goto(`${appUrl}/chat`, { waitUntil: 'domcontentloaded' });
+  it('CHAT-W-01 renders recent messages with the translation first and the original behind a toggle', async () => {
+    // Wait for hydration: the toggle is a client-only handler.
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: 'Chat', exact: true }).waitFor({ state: 'visible' });
     const log = page.getByTestId('chat-log');
     await log.waitFor({ state: 'visible' });
 
     expect(await page.getByTestId('chat-message').count()).toBe(2);
     const text = await log.textContent();
-    expect(text).toContain('Halo semua');
     expect(text).toContain('Hi everyone, is there a job to the Harbour?');
     // The translation is labelled for screen readers, not just visually implied.
     expect(text).toContain('Translation:');
+    // The source text stays behind a per-row "Show original" toggle.
+    expect(text).not.toContain('Halo semua, ada job ke Pelabuhan?');
+    await page.getByTestId('chat-original-toggle').first().click();
+    await page.getByText('Halo semua, ada job ke Pelabuhan?').waitFor({ state: 'visible' });
+    expect(await log.textContent()).toContain('Halo semua, ada job ke Pelabuhan?');
     // Untranslated messages render the original only.
     expect(text).toContain('Meeting at the depot in five minutes.');
     // The feed is a polite live region, not a static list.
     expect(await log.getAttribute('role')).toBe('log');
     expect(await log.getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('CHAT-W-04 the composer previews, sends with an idempotency key, and echoes once', async () => {
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'networkidle' });
+    const input = page.getByTestId('chat-input');
+    await input.fill('Halo semua');
+    // Debounced preview reaches the action and names what will be sent.
+    await expect
+      .poll(() => page.getByTestId('chat-sends-as').textContent(), { timeout: 5000 })
+      .toContain('Sends as:');
+
+    await page.getByTestId('chat-send').click();
+    await page.getByTestId('chat-own').waitFor({ state: 'visible' });
+
+    // The optimistic echo was reconciled with the send response, not duplicated.
+    const sentRows = page.getByTestId('chat-message').filter({ hasText: 'Halo semua' });
+    expect(await sentRows.count()).toBe(1);
+    expect(await page.getByTestId('chat-sent-as').textContent()).toContain(
+      'Hello there, is there a job?',
+    );
+    expect(await input.inputValue()).toBe('');
+
+    const calls = backend.requests.filter(
+      (request) => request.method === 'POST' && request.path === '/api/dashboard/chat',
+    );
+    expect(calls).toHaveLength(1);
+    expect(calls[0].idempotencyKey).toBeTruthy();
+    expect((calls[0].body as { client_id?: string }).client_id).toBe(calls[0].idempotencyKey);
+  });
+
+  it('CHAT-W-05 the language selector PATCHes and reloads the history', async () => {
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'networkidle' });
+    const chatLoads = () =>
+      backend.requests.filter(
+        (request) => request.method === 'GET' && request.path === '/api/dashboard/chat',
+      ).length;
+    const before = chatLoads();
+
+    await page.getByTestId('chat-language').selectOption('id');
+    await expect
+      .poll(() =>
+        backend.requests.some(
+          (request) =>
+            request.method === 'PATCH' &&
+            request.path === '/api/dashboard/settings/language' &&
+            (request.body as { language?: string }).language === 'id',
+        ),
+      )
+      .toBe(true);
+    // A successful save reloads the feed so it re-renders in the new language.
+    await expect.poll(chatLoads).toBeGreaterThan(before);
+    expect(await page.getByTestId('chat-language').inputValue()).toBe('id');
   });
 
   it('CHAT-W-02 an empty feed renders the empty state, not a blank panel', async () => {

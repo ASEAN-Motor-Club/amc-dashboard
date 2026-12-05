@@ -42,6 +42,48 @@ export interface ChatHistoryResponse {
   messages: ChatMessage[];
 }
 
+/** Contract of GET /dashboard/settings and PATCH /dashboard/settings/language. */
+export interface SettingsResponse {
+  /** Stored locale form: en-gb / id / zh-hans. */
+  language: string;
+  /** Display label, e.g. 'Bahasa Indonesia'. */
+  label: string;
+}
+
+/** Contract of POST /dashboard/chat/preview. */
+export interface ChatPreviewResponse {
+  text: string;
+  translated_text: string;
+  /** Translation target the backend resolved (canonically en). */
+  target: string;
+  translated: boolean;
+}
+
+/** Contract of POST /dashboard/chat. */
+export interface ChatSendResponse {
+  message: ChatMessage;
+  delivered_as: 'player' | 'announce';
+  translated: boolean;
+  latency_ms: number;
+  roster_stale: boolean;
+}
+
+/**
+ * Feed row: a ChatMessage plus the client-only fields the composer needs to
+ * show its own optimistic echo and reconcile it with the SSE/response row.
+ * Existing consumers passing ChatMessage[] remain structurally compatible.
+ */
+export interface ChatRow extends ChatMessage {
+  /** Submission id carried only by rows the composer created. */
+  client_id?: string | null;
+  /** True for a line this viewer sent from the dashboard. */
+  own?: boolean;
+  /** True while the optimistic row is still waiting for the send response. */
+  pending?: boolean;
+  delivered_as?: 'player' | 'announce';
+  roster_stale?: boolean;
+}
+
 export interface NavItem {
   label: string;
   href?: string;
