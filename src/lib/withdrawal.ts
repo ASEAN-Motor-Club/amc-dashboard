@@ -2,6 +2,8 @@
 
 // Mirrors CONFIRMATION_THRESHOLD in amc/api/dashboard_bank_routes.py.
 export const WITHDRAWAL_CONFIRMATION_THRESHOLD = 1_000_000;
+// Client-side typed-amount confirmation threshold; does not change server threshold.
+export const WITHDRAWAL_TYPED_CONFIRM_THRESHOLD = 100_000;
 
 export type WithdrawalErrorCode =
   | 'offline'
@@ -30,6 +32,19 @@ export function parseWithdrawalAmount(raw: unknown): number | null {
 
 export function needsConfirmation(amount: number | null): boolean {
   return amount !== null && amount >= WITHDRAWAL_CONFIRMATION_THRESHOLD;
+}
+
+export function needsTypedAmountConfirm(amount: number | null): boolean {
+  return amount !== null && amount >= WITHDRAWAL_TYPED_CONFIRM_THRESHOLD;
+}
+
+/** Errors where the existing attempt_id must be preserved rather than rotated. */
+export function shouldPreserveAttemptId(code: WithdrawalErrorCode | string | undefined): boolean {
+  return (
+    code === 'confirmation_required' ||
+    code === 'withdrawal_in_progress' ||
+    code === 'transfer_failed'
+  );
 }
 
 // One id per form attempt is sent as the backend Idempotency-Key. Checking the

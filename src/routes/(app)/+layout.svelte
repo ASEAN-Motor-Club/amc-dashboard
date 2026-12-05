@@ -12,7 +12,7 @@
   // Return to the page the player was viewing after switching characters.
   const next = $derived(page.url.pathname + page.url.search);
   const current = $derived(page.url.pathname);
-  const loading = $derived(navigating !== null);
+  const loading = $derived(navigating.to !== null);
 
   const items: NavItem[] = [
     { label: 'Dashboard', href: '/' },
