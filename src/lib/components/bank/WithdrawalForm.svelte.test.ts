@@ -10,22 +10,60 @@ function hiddenAttemptId(): HTMLInputElement {
   return page.getByTestId('withdraw-attempt-id').elements()[0] as HTMLInputElement;
 }
 
-it('CH-F-01 posts to the named action and only asks for a code on large amounts', async () => {
-  await render(WithdrawalForm, { balance: 125_000, attemptId: ATTEMPT_ID, form: null });
+it('CH-F-01 / P0-5 posts to the named action and does not show code input before server issues one', async () => {
+  await render(WithdrawalForm, { balance: 2_000_000, attemptId: ATTEMPT_ID, form: null });
 
   const form = page.getByTestId('withdraw-form').elements()[0] as Element;
   expect(form.getAttribute('action')).toBe('?/withdraw');
   expect(form.getAttribute('method')).toBe('post');
   expect(page.getByTestId('withdraw-confirmation').elements()).toHaveLength(0);
 
+  // Typing a large amount must NOT show an empty confirmation-code box before
+  // the server actually issues a code.
   await page.getByTestId('withdraw-amount').fill('1500000');
-  await expect.element(page.getByTestId('withdraw-confirmation')).toBeVisible();
-
-  await page.getByTestId('withdraw-amount').fill('25');
   expect(page.getByTestId('withdraw-confirmation').elements()).toHaveLength(0);
 });
 
-it('CH-F-02 renders distinct error messages without leaking backend codes', async () => {
+it('P0-5 amounts below 100,000 use a single-click confirm step with review summary', async () => {
+  await render(WithdrawalForm, { balance: 125_000, attemptId: ATTEMPT_ID, form: null });
+
+  await page.getByTestId('withdraw-amount').fill('5000');
+  await page.getByTestId('withdraw-submit').click();
+
+  await expect.element(page.getByTestId('withdraw-review')).toBeVisible();
+  await expect.element(page.getByTestId('withdraw-review-amount')).toHaveTextContent('5,000');
+  await expect
+    .element(page.getByTestId('withdraw-review-balance-after'))
+    .toHaveTextContent('120,000');
+  expect(page.getByTestId('withdraw-confirm-amount').elements()).toHaveLength(0);
+  await expect.element(page.getByTestId('withdraw-confirm')).toBeEnabled();
+
+  // Cancelling returns to Step 1 and rotates attempt_id.
+  const reviewAttemptId = hiddenAttemptId().value;
+  await page.getByTestId('withdraw-cancel').click();
+  expect(page.getByTestId('withdraw-review').elements()).toHaveLength(0);
+  expect(hiddenAttemptId().value).toMatch(UUID_PATTERN);
+  expect(hiddenAttemptId().value).not.toBe(reviewAttemptId);
+});
+
+it('P0-5 amounts >= 100,000 require re-typing the exact amount to enable confirm', async () => {
+  await render(WithdrawalForm, { balance: 500_000, attemptId: ATTEMPT_ID, form: null });
+
+  await page.getByTestId('withdraw-amount').fill('150000');
+  await page.getByTestId('withdraw-submit').click();
+
+  await expect.element(page.getByTestId('withdraw-review')).toBeVisible();
+  await expect.element(page.getByTestId('withdraw-confirm-amount')).toBeVisible();
+  await expect.element(page.getByTestId('withdraw-confirm')).toBeDisabled();
+
+  await page.getByTestId('withdraw-confirm-amount').fill('15000');
+  await expect.element(page.getByTestId('withdraw-confirm')).toBeDisabled();
+
+  await page.getByTestId('withdraw-confirm-amount').fill('150000');
+  await expect.element(page.getByTestId('withdraw-confirm')).toBeEnabled();
+});
+
+it('CH-F-02 / P0-5 renders distinct errors and shows initial confirmation code as status, not alert', async () => {
   const { rerender } = await render(WithdrawalForm, {
     balance: 125_000,
     attemptId: ATTEMPT_ID,
@@ -37,12 +75,14 @@ it('CH-F-02 renders distinct error messages without leaking backend codes', asyn
   await expect.element(page.getByTestId('withdraw-error')).toHaveTextContent('online');
 
   await rerender({
-    balance: 125_000,
+    balance: 2_000_000,
     attemptId: ATTEMPT_ID,
     form: { error: 'confirmation_required', confirmation_code: 'ABC123' },
   });
-  await expect.element(page.getByTestId('withdraw-error')).toHaveTextContent('confirmation code');
+  await expect.element(page.getByTestId('withdraw-challenge')).toBeVisible();
   await expect.element(page.getByTestId('withdraw-confirmation-code')).toHaveTextContent('ABC123');
+  await expect.element(page.getByTestId('withdraw-confirmation')).toBeVisible();
+  expect(page.getByTestId('withdraw-error').elements()).toHaveLength(0);
 });
 
 it('CH-F-02 a successful withdrawal reports the new balance and journal id', async () => {
@@ -69,7 +109,7 @@ it('P0-02 the amount field is numeric-only', async () => {
 
 it('P0-02 the action-echoed confirmation code is bound back into the input', async () => {
   await render(WithdrawalForm, {
-    balance: 125_000,
+    balance: 2_000_000,
     attemptId: ATTEMPT_ID,
     form: {
       error: 'confirmation_required',
@@ -80,9 +120,10 @@ it('P0-02 the action-echoed confirmation code is bound back into the input', asy
   });
 
   // The backend-generated code is shown for reference; the player's own
-  // input is restored into the field after a failure.
+  // input is restored into the field after a rejected code.
   await expect.element(page.getByTestId('withdraw-confirmation-code')).toHaveTextContent('ABC123');
   await expect.element(page.getByTestId('withdraw-confirmation')).toHaveValue('WRONG1');
+  await expect.element(page.getByTestId('withdraw-error')).toHaveTextContent('confirmation code');
   expect(hiddenAttemptId().value).toBe(ATTEMPT_ID);
 });
 
@@ -103,7 +144,7 @@ it('P0-01 renders the load attempt id as a hidden field and rotates it when the 
 
 it('P0-01 a confirmation retry keeps the echoed attempt id', async () => {
   await render(WithdrawalForm, {
-    balance: 125_000,
+    balance: 2_000_000,
     attemptId: '22222222-2222-4222-8222-222222222222',
     form: {
       error: 'confirmation_required',

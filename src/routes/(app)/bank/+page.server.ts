@@ -6,6 +6,7 @@ import {
   classifyWithdrawalFailure,
   isValidAttemptId,
   parseWithdrawalAmount,
+  shouldPreserveAttemptId,
 } from '$lib/withdrawal';
 import type { BankResponse, LedgerResponse, SeriesResponse, WithdrawalResponse } from '$lib/types';
 import { CHARACTER_COOKIE_V2, isCharacterGuid, verifyCharacter } from '$lib/server/session';
@@ -57,7 +58,6 @@ export const actions = {
     const form = await request.formData();
     const rawAttemptId = form.get('attempt_id');
     const attemptId = isValidAttemptId(rawAttemptId) ? rawAttemptId : null;
-    const echoedAttemptId = attemptId ? { attempt_id: attemptId } : {};
     const rawAmount = form.get('amount');
     const amount = parseWithdrawalAmount(rawAmount);
     const submittedAmount = typeof rawAmount === 'string' ? rawAmount : '';
@@ -70,7 +70,7 @@ export const actions = {
       return fail(400, {
         error: 'invalid_amount',
         amount: submittedAmount,
-        ...echoedAttemptId,
+        attempt_id: randomUUID(),
         ...echoedConfirmationCode,
       });
     if (!attemptId)
@@ -117,10 +117,11 @@ export const actions = {
     if (response.state !== 'ok') {
       const error = classifyWithdrawalFailure(response);
       const status = response.state === 'error' && response.status >= 500 ? 503 : 400;
+      const nextAttemptId = shouldPreserveAttemptId(error) ? attemptId : randomUUID();
       return fail(status, {
         error,
         amount: submittedAmount,
-        ...echoedAttemptId,
+        attempt_id: nextAttemptId,
         ...echoedConfirmationCode,
         ...(response.state === 'error' && response.confirmation_code
           ? { confirmation_code: response.confirmation_code }

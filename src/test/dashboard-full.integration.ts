@@ -231,12 +231,22 @@ describe('withdrawals (CH-F-02)', () => {
     backend.requests.length = 0;
   }
 
-  it('CH-F-01 a small withdrawal posts JSON with a generated Idempotency-Key', async () => {
+  it('P0-6 authenticated shell is not stuck loading / aria-busy when idle', async () => {
+    await openBank();
+    expect(await page.getByTestId('main-content').getAttribute('aria-busy')).toBe('false');
+    expect(await page.locator('.loading-bar').count()).toBe(0);
+  });
+
+  it('CH-F-01 a small withdrawal requires confirm click then posts JSON with a generated Idempotency-Key', async () => {
     delete withdraw.status;
     delete withdraw.code;
     await openBank();
     await page.getByTestId('withdraw-amount').fill('25');
     await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-review').waitFor({ state: 'visible' });
+    expect(callsTo('/api/dashboard/bank/withdraw')).toHaveLength(0);
+
+    await page.getByTestId('withdraw-confirm').click();
     await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
 
     const post = callsTo('/api/dashboard/bank/withdraw');
@@ -264,6 +274,7 @@ describe('withdrawals (CH-F-02)', () => {
     expect(attemptId).toMatch(/^[0-9a-f-]{36}$/i);
 
     await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-confirm').click();
     await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
 
     const post = callsTo('/api/dashboard/bank/withdraw');
@@ -277,7 +288,8 @@ describe('withdrawals (CH-F-02)', () => {
     delete withdraw.body;
     await openBank();
     await page.getByTestId('withdraw-amount').fill('25');
-    const submit = page.getByTestId('withdraw-submit');
+    await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-review').waitFor({ state: 'visible' });
 
     // Two synchronous submissions in one browser task: the second must be
     // cancelled by the in-flight submit guard rather than moving money twice.
@@ -289,7 +301,7 @@ describe('withdrawals (CH-F-02)', () => {
     await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
 
     expect(callsTo('/api/dashboard/bank/withdraw')).toHaveLength(1);
-    expect(await submit.isEnabled()).toBe(true);
+    expect(await page.getByTestId('withdraw-submit').isEnabled()).toBe(true);
   });
 
   it('P0-02 over-balance amounts fail locally before any money-moving POST', async () => {
@@ -303,6 +315,36 @@ describe('withdrawals (CH-F-02)', () => {
     expect(await page.getByTestId('withdraw-error').getAttribute('data-source')).toBe('client');
   });
 
+  it('P0-4 terminal failure (offline) rotates Idempotency-Key so retry without editing amount succeeds', async () => {
+    delete withdraw.body;
+    withdraw.status = 409;
+    withdraw.code = 'offline';
+    await openBank();
+    await page.getByTestId('withdraw-amount').fill('25');
+    await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-confirm').click();
+    await expect
+      .poll(async () => page.getByTestId('withdraw-error').textContent())
+      .toContain('online');
+
+    const firstKey = callsTo('/api/dashboard/bank/withdraw')[0]?.idempotencyKey;
+    expect(firstKey).toBeTruthy();
+
+    // Player logs in; backend now succeeds. Retry WITHOUT touching amount input.
+    delete withdraw.status;
+    delete withdraw.code;
+    await expect
+      .poll(async () => page.getByTestId('withdraw-submit').isEnabled(), { timeout: 15_000 })
+      .toBe(true);
+    await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-confirm').click();
+    await page.getByTestId('withdraw-success').waitFor({ state: 'visible', timeout: 15_000 });
+
+    const posts = callsTo('/api/dashboard/bank/withdraw');
+    expect(posts).toHaveLength(2);
+    expect(posts[1]?.idempotencyKey).not.toBe(firstKey);
+  });
+
   it('P0-02 a failed confirmation keeps the entered code and the same attempt id', async () => {
     responses.bank = { body: { ...BANK_PAYLOAD, balance: 5_000_000 } };
     withdraw.status = 400;
@@ -311,18 +353,14 @@ describe('withdrawals (CH-F-02)', () => {
     await openBank();
     await page.getByTestId('withdraw-amount').fill('1500000');
     await page.getByTestId('withdraw-submit').click();
-    await expect
-      .poll(async () => page.getByTestId('withdraw-error').textContent())
-      .toContain('confirmation code');
+    await page.getByTestId('withdraw-confirm-amount').fill('1500000');
+    await page.getByTestId('withdraw-confirm').click();
+    await page.getByTestId('withdraw-challenge').waitFor({ state: 'visible', timeout: 15_000 });
 
     const first = callsTo('/api/dashboard/bank/withdraw')[0];
     expect(first?.idempotencyKey).toBeTruthy();
     expect(await page.getByTestId('withdraw-attempt-id').inputValue()).toBe(first?.idempotencyKey);
 
-    // The enhance callback re-enables the form after it has applied the
-    // failure result and refreshed the load. Wait for that boundary before
-    // typing the retry, otherwise the click can land while the form is being
-    // replaced and no second request is sent.
     await expect
       .poll(async () => page.getByTestId('withdraw-submit').isEnabled(), { timeout: 15_000 })
       .toBe(true);
@@ -348,7 +386,7 @@ describe('withdrawals (CH-F-02)', () => {
     delete responses.bank;
   });
 
-  it('CH-F-01 a large amount gets its code from the backend before it can complete', async () => {
+  it('CH-F-01 / P0-5 a large amount requires typed-amount confirm, issues code in same view, and completes on same key', async () => {
     responses.bank = { body: { ...BANK_PAYLOAD, balance: 5_000_000 } };
     withdraw.status = 400;
     withdraw.code = 'confirmation_required';
@@ -358,11 +396,14 @@ describe('withdrawals (CH-F-02)', () => {
     };
     await openBank();
     await page.getByTestId('withdraw-amount').fill('1500000');
+    expect(await page.getByTestId('withdraw-confirmation').count()).toBe(0);
+
     await page.getByTestId('withdraw-submit').click();
-    await expect
-      .poll(async () => page.getByTestId('withdraw-error').textContent())
-      .toContain('confirmation code');
+    await page.getByTestId('withdraw-confirm-amount').fill('1500000');
+    await page.getByTestId('withdraw-confirm').click();
+    await page.getByTestId('withdraw-challenge').waitFor({ state: 'visible', timeout: 15_000 });
     expect(await page.getByTestId('withdraw-confirmation-code').textContent()).toContain('ABC123');
+    expect(await page.getByTestId('withdraw-error').count()).toBe(0);
     const posts = callsTo('/api/dashboard/bank/withdraw');
     expect(posts).toHaveLength(1);
     const firstKey = posts[0]?.idempotencyKey;
@@ -391,6 +432,7 @@ describe('withdrawals (CH-F-02)', () => {
     await openBank();
     await page.getByTestId('withdraw-amount').fill('25');
     await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-confirm').click();
     await expect
       .poll(async () => page.getByTestId('withdraw-error').textContent())
       .toContain('balance');
@@ -400,6 +442,7 @@ describe('withdrawals (CH-F-02)', () => {
     await openBank();
     await page.getByTestId('withdraw-amount').fill('25');
     await page.getByTestId('withdraw-submit').click();
+    await page.getByTestId('withdraw-confirm').click();
     await expect
       .poll(async () => page.getByTestId('withdraw-error').textContent())
       .toContain('could not be completed');

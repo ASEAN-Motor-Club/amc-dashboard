@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   WITHDRAWAL_CONFIRMATION_THRESHOLD,
+  WITHDRAWAL_TYPED_CONFIRM_THRESHOLD,
   classifyWithdrawalFailure,
   isValidAttemptId,
   needsConfirmation,
+  needsTypedAmountConfirm,
   parseWithdrawalAmount,
+  shouldPreserveAttemptId,
   withdrawalMessage,
 } from './withdrawal';
 
@@ -26,6 +29,28 @@ describe('withdrawal form rules (CH-F-01)', () => {
     expect(needsConfirmation(999_999)).toBe(false);
     expect(needsConfirmation(1_000_000)).toBe(true);
     expect(needsConfirmation(null)).toBe(false);
+  });
+
+  it('P0-5 amounts >= 100,000 require typed-amount confirmation', () => {
+    expect(WITHDRAWAL_TYPED_CONFIRM_THRESHOLD).toBe(100_000);
+    expect(needsTypedAmountConfirm(99_999)).toBe(false);
+    expect(needsTypedAmountConfirm(100_000)).toBe(true);
+    expect(needsTypedAmountConfirm(1_000_000)).toBe(true);
+    expect(needsTypedAmountConfirm(null)).toBe(false);
+  });
+
+  it('P0-4 preserves attempt_id only on resumable/in-flight failures and rotates terminal failures', () => {
+    expect(shouldPreserveAttemptId('confirmation_required')).toBe(true);
+    expect(shouldPreserveAttemptId('withdrawal_in_progress')).toBe(true);
+    expect(shouldPreserveAttemptId('transfer_failed')).toBe(true);
+
+    expect(shouldPreserveAttemptId('offline')).toBe(false);
+    expect(shouldPreserveAttemptId('insufficient')).toBe(false);
+    expect(shouldPreserveAttemptId('rate_limited')).toBe(false);
+    expect(shouldPreserveAttemptId('pending_payout')).toBe(false);
+    expect(shouldPreserveAttemptId('invalid_amount')).toBe(false);
+    expect(shouldPreserveAttemptId('unknown')).toBe(false);
+    expect(shouldPreserveAttemptId(undefined)).toBe(false);
   });
 
   it('P0-01 only canonical UUIDs are accepted as attempt ids', () => {

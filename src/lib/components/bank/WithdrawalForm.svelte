@@ -3,8 +3,9 @@
   import type { SubmitFunction } from '@sveltejs/kit';
   import { formatAmount } from '$lib/format';
   import {
-    needsConfirmation,
+    needsTypedAmountConfirm,
     parseWithdrawalAmount,
+    shouldPreserveAttemptId,
     withdrawalMessage,
     type WithdrawalErrorCode,
   } from '$lib/withdrawal';
@@ -35,8 +36,8 @@
   } = $props();
 
   // The action echoes the submitted amount, entered code and attempt id on
-  // failures so a native POST keeps all input and a confirmation retry resumes
-  // the same backend attempt. A client rotation wins over the echoed id.
+  // resumable challenges so a confirmation retry resumes the same backend
+  // attempt. A client rotation wins over the echoed id.
   // svelte-ignore state_referenced_locally
   let amount = $state(typeof form?.amount === 'string' ? form.amount : '');
   // svelte-ignore state_referenced_locally
@@ -45,10 +46,13 @@
   );
   // svelte-ignore state_referenced_locally
   let attemptAmount = $state(amount);
+  let confirmAmount = $state('');
+  let reviewing = $state(false);
   let rotatedAttemptId = $state<string | null>(null);
   const effectiveAttemptId = $derived(rotatedAttemptId ?? form?.attempt_id ?? attemptId);
   let submitting = $state(false);
   let showClientError = $state(false);
+  let showConfirmAmountError = $state(false);
 
   // A fresh action result carries back exactly what the player submitted.
   $effect(() => {
@@ -59,8 +63,21 @@
 
   const errorCode = $derived(form?.error ? (form.error as WithdrawalErrorCode) : null);
   const parsedAmount = $derived(parseWithdrawalAmount(amount));
-  const showConfirmation = $derived(
-    needsConfirmation(parsedAmount) || errorCode === 'confirmation_required',
+  // Only show the server confirmation-code field once the server has issued a
+  // code — never render an empty code box that forces a failing first submit.
+  const hasIssuedCode = $derived(
+    errorCode === 'confirmation_required' || Boolean(form?.confirmation_code),
+  );
+  const challengeRejected = $derived(
+    errorCode === 'confirmation_required' && Boolean(form?.entered_confirmation_code?.trim()),
+  );
+  const requiresTypedConfirm = $derived(needsTypedAmountConfirm(parsedAmount));
+  const typedConfirmMatches = $derived(
+    !requiresTypedConfirm ||
+      (parsedAmount !== null && parseWithdrawalAmount(confirmAmount) === parsedAmount),
+  );
+  const balanceAfterPreview = $derived(
+    parsedAmount !== null && parsedAmount <= balance ? balance - parsedAmount : null,
   );
   const clientProblem = $derived(
     parsedAmount === null
@@ -74,7 +91,18 @@
     const value = (event.currentTarget as HTMLInputElement).value;
     if (value === attemptAmount) return;
     attemptAmount = value;
+    reviewing = false;
+    confirmAmount = '';
+    confirmationCode = '';
+    showConfirmAmountError = false;
     // A changed amount is a new attempt: the previous id must not be reused.
+    rotatedAttemptId = crypto.randomUUID();
+  }
+
+  function cancelReview() {
+    reviewing = false;
+    confirmAmount = '';
+    showConfirmAmountError = false;
     rotatedAttemptId = crypto.randomUUID();
   }
 
@@ -90,11 +118,40 @@
       return;
     }
     showClientError = false;
+
+    // Require an explicit review/confirm step before sending the first POST.
+    if (!hasIssuedCode && !reviewing) {
+      reviewing = true;
+      confirmAmount = '';
+      showConfirmAmountError = false;
+      cancel();
+      return;
+    }
+
+    // Withdrawals >= 100,000 require re-typing the exact amount before submit.
+    if (!hasIssuedCode && requiresTypedConfirm && !typedConfirmMatches) {
+      showConfirmAmountError = true;
+      cancel();
+      return;
+    }
+    showConfirmAmountError = false;
     submitting = true;
     return async ({ result, update }) => {
       try {
-        // A terminal success ends the attempt; a confirmation failure keeps it.
-        if (result.type === 'success') rotatedAttemptId = crypto.randomUUID();
+        if (result.type === 'success') {
+          rotatedAttemptId = crypto.randomUUID();
+          reviewing = false;
+          confirmAmount = '';
+          confirmationCode = '';
+        } else if (result.type === 'failure') {
+          const failError = (result.data as { error?: string } | undefined)?.error;
+          if (!shouldPreserveAttemptId(failError)) {
+            // Terminal failures rotate the key so retries do not replay stale errors.
+            rotatedAttemptId = crypto.randomUUID();
+            reviewing = false;
+            confirmAmount = '';
+          }
+        }
         // reset:false keeps the amount visible; update invalidates all data on
         // success so the balance and ledger refresh. No optimistic success.
         await update({ reset: false });
@@ -144,30 +201,103 @@
       />
     </div>
 
-    {#if showConfirmation}
-      <div>
-        <label for="withdraw-confirmation" class="block text-sm text-slate-300">
-          Confirmation code
-        </label>
-        {#if form?.confirmation_code}
-          <p
-            data-testid="withdraw-confirmation-code"
-            class="mt-1 text-sm text-amber-200 tabular-nums"
+    {#if reviewing && !hasIssuedCode && parsedAmount !== null && balanceAfterPreview !== null}
+      <div
+        data-testid="withdraw-review"
+        class="space-y-3 rounded-lg border border-slate-700 bg-slate-950/80 p-4 text-sm"
+      >
+        <p class="font-medium text-slate-200">Confirm withdrawal</p>
+        <dl class="grid grid-cols-2 gap-2 text-slate-300">
+          <dt class="text-slate-400">Amount</dt>
+          <dd data-testid="withdraw-review-amount" class="text-right font-semibold tabular-nums">
+            {formatAmount(parsedAmount)}
+          </dd>
+          <dt class="text-slate-400">Balance after</dt>
+          <dd data-testid="withdraw-review-balance-after" class="text-right tabular-nums">
+            {formatAmount(balanceAfterPreview)}
+          </dd>
+        </dl>
+        {#if requiresTypedConfirm}
+          <div>
+            <label for="withdraw-confirm-amount" class="block text-sm text-slate-300">
+              Re-type <span class="font-semibold tabular-nums">{formatAmount(parsedAmount)}</span> to
+              confirm
+            </label>
+            <input
+              id="withdraw-confirm-amount"
+              data-testid="withdraw-confirm-amount"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              bind:value={confirmAmount}
+              disabled={submitting}
+              class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 tabular-nums"
+            />
+            {#if showConfirmAmountError && !typedConfirmMatches}
+              <p
+                data-testid="withdraw-confirm-amount-error"
+                role="alert"
+                class="mt-1 text-xs text-rose-300"
+              >
+                Re-typed amount must match {formatAmount(parsedAmount)}.
+              </p>
+            {/if}
+          </div>
+        {/if}
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            data-testid="withdraw-confirm"
+            disabled={submitting || !typedConfirmMatches}
+            aria-busy={submitting}
+            class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
+            Confirm withdrawal
+          </button>
+          <button
+            type="button"
+            data-testid="withdraw-cancel"
+            onclick={cancelReview}
+            disabled={submitting}
+            class="rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    {/if}
+
+    {#if hasIssuedCode}
+      <div
+        data-testid="withdraw-challenge"
+        class="space-y-3 rounded-lg border border-amber-800/70 bg-amber-950/30 p-4"
+      >
+        {#if !challengeRejected}
+          <p role="status" class="text-sm text-amber-200">
+            {withdrawalMessage('confirmation_required')}
+          </p>
+        {/if}
+        {#if form?.confirmation_code}
+          <p data-testid="withdraw-confirmation-code" class="text-sm text-amber-200 tabular-nums">
             Your confirmation code: <span class="font-semibold">{form.confirmation_code}</span>
           </p>
         {/if}
-        <input
-          id="withdraw-confirmation"
-          data-testid="withdraw-confirmation"
-          name="confirmation_code"
-          type="text"
-          inputmode="text"
-          autocomplete="one-time-code"
-          bind:value={confirmationCode}
-          disabled={submitting}
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
-        />
+        <div>
+          <label for="withdraw-confirmation" class="block text-sm text-slate-300">
+            Confirmation code
+          </label>
+          <input
+            id="withdraw-confirmation"
+            data-testid="withdraw-confirmation"
+            name="confirmation_code"
+            type="text"
+            inputmode="text"
+            autocomplete="one-time-code"
+            bind:value={confirmationCode}
+            disabled={submitting}
+            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+          />
+        </div>
       </div>
     {/if}
 
@@ -180,7 +310,7 @@
       >
         {clientProblem}
       </p>
-    {:else if errorCode}
+    {:else if errorCode && (errorCode !== 'confirmation_required' || challengeRejected)}
       <p
         data-testid="withdraw-error"
         data-source="server"
@@ -203,14 +333,16 @@
       </p>
     {/if}
 
-    <button
-      type="submit"
-      data-testid="withdraw-submit"
-      disabled={submitting}
-      aria-busy={submitting}
-      class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      Withdraw
-    </button>
+    {#if !reviewing || hasIssuedCode}
+      <button
+        type="submit"
+        data-testid="withdraw-submit"
+        disabled={submitting}
+        aria-busy={submitting}
+        class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {hasIssuedCode ? 'Confirm withdrawal' : 'Withdraw'}
+      </button>
+    {/if}
   </form>
 </section>
