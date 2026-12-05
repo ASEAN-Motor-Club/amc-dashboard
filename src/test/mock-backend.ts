@@ -134,6 +134,65 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
         return json(200, options.meBody ?? ME_PAYLOAD);
       }
 
+      if (
+        url.pathname === '/api/dashboard/settings' ||
+        url.pathname === '/api/dashboard/settings/language'
+      ) {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        if (req.method === 'GET') {
+          return json(200, { language: 'en-gb', label: 'English' });
+        }
+        if (req.method === 'PATCH') {
+          const language = (parsedBody as { language?: string } | undefined)?.language ?? 'en-gb';
+          const label =
+            language === 'id'
+              ? 'Bahasa Indonesia'
+              : language === 'zh-hans'
+                ? '简体中文'
+                : 'English';
+          return json(200, { language, label });
+        }
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/dashboard/chat/preview') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        const text = (parsedBody as { text?: string } | undefined)?.text ?? '';
+        return json(200, {
+          text,
+          translated_text: 'Hello there, is there a job?',
+          target: 'en',
+          translated: true,
+        });
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/dashboard/chat') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        if (!req.headers['idempotency-key']) {
+          return json(400, { error: 'invalid_client_id' });
+        }
+        const text = (parsedBody as { text?: string } | undefined)?.text ?? '';
+        return json(200, {
+          message: {
+            id: 5001,
+            timestamp: '2026-12-05T10:00:00Z',
+            character_name: 'TestDriver',
+            text,
+            translated_text: 'Hello there, is there a job?',
+            detected_language: 'id',
+          },
+          delivered_as: 'player',
+          translated: true,
+          latency_ms: 12,
+          roster_stale: false,
+        });
+      }
+
       if (req.method === 'POST' && url.pathname === '/api/dashboard/bank/withdraw') {
         if (!req.headers.authorization?.startsWith('Bearer ')) {
           return json(401, { detail: 'missing credentials' });

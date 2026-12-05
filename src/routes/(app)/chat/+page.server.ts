@@ -1,7 +1,125 @@
-import { dashboardFetch } from '$lib/server/api';
-import type { ChatHistoryResponse } from '$lib/types';
-import type { PageServerLoad } from './$types';
+import { fail } from '@sveltejs/kit';
+import {
+  characterPath,
+  dashboardFetch,
+  dashboardRequest,
+  type DashboardRequestResult,
+} from '$lib/server/api';
+import { selectedCharacterGuid } from '$lib/server/character';
+import type {
+  ChatHistoryResponse,
+  ChatPreviewResponse,
+  ChatSendResponse,
+  SettingsResponse,
+} from '$lib/types';
+import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => ({
-  chat: await dashboardFetch<ChatHistoryResponse>('/dashboard/chat?limit=50', locals),
-});
+const CLIENT_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const CANONICAL_LANGUAGES = new Set(['en', 'id', 'zh-hans']);
+
+export const load: PageServerLoad = async ({ locals, parent }) => {
+  // `selectedCharacter` comes from the layout's signed cookie resolution; the
+  // page only displays it, the write actions re-resolve through the same rule.
+  const { selectedCharacter } = await parent();
+  const [chat, settings, me] = await Promise.all([
+    dashboardFetch<ChatHistoryResponse>('/dashboard/chat?limit=50', locals),
+    dashboardFetch<SettingsResponse>('/dashboard/settings', locals),
+    locals.me(),
+  ]);
+  return { chat, settings, me, selectedCharacter };
+};
+
+async function readForm(request: Request): Promise<FormData> {
+  try {
+    return await request.formData();
+  } catch {
+    return new FormData();
+  }
+}
+
+function formString(form: FormData, key: string): string {
+  const value = form.get(key);
+  return typeof value === 'string' ? value : '';
+}
+
+/** Turn a raw backend failure into a SvelteKit action failure, keeping the code. */
+function backendFailure(result: DashboardRequestResult<unknown>) {
+  if (result.state === 'unauthorized') return fail(401, { code: 'unauthorized' });
+  if (result.state !== 'error') return fail(502, { code: 'chat_unavailable' });
+  const status = result.status >= 400 && result.status <= 599 ? result.status : 502;
+  return fail(status, {
+    code: result.code ?? 'chat_unavailable',
+    ...(typeof result.retry_after_s === 'number' ? { retry_after_s: result.retry_after_s } : {}),
+  });
+}
+
+export const actions = {
+  preview: async ({ locals, request }) => {
+    if (!locals.session) return fail(401, { code: 'unauthorized' });
+    const form = await readForm(request);
+    const text = formString(form, 'text');
+    const language = formString(form, 'language') || undefined;
+
+    // Preview asks for the canonical English line the send path will deliver.
+    const result = await dashboardRequest<ChatPreviewResponse>('/dashboard/chat/preview', locals, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, ...(language ? { language } : {}) }),
+    });
+    if (result.state !== 'ok') return backendFailure(result);
+    return result.data;
+  },
+
+  send: async ({ cookies, locals, request }) => {
+    if (!locals.session) return fail(401, { code: 'unauthorized' });
+    const form = await readForm(request);
+    const text = formString(form, 'text');
+    const clientId = formString(form, 'client_id').trim();
+    if (!CLIENT_ID_PATTERN.test(clientId)) {
+      return fail(400, { code: 'invalid_client_id' });
+    }
+
+    // The send route accepts ?character_guid=; the selected character MUST
+    // travel with the request so delivery uses the character the page shows.
+    const guid = await selectedCharacterGuid(locals, cookies);
+    const result = await dashboardRequest<ChatSendResponse>(
+      characterPath('/dashboard/chat', guid),
+      locals,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          // Same value as client_id: a retried submission replays the stored
+          // response instead of delivering the line twice.
+          'Idempotency-Key': clientId,
+        },
+        body: JSON.stringify({ text, client_id: clientId }),
+      },
+    );
+    if (result.state !== 'ok') return backendFailure(result);
+    return result.data;
+  },
+
+  language: async ({ locals, request }) => {
+    if (!locals.session) return fail(401, { code: 'unauthorized' });
+    const form = await readForm(request);
+    const language = formString(form, 'language').trim().toLowerCase();
+    if (!CANONICAL_LANGUAGES.has(language)) {
+      return fail(422, { code: 'invalid_language' });
+    }
+
+    const result = await dashboardRequest<SettingsResponse>(
+      '/dashboard/settings/language',
+      locals,
+      {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ language }),
+      },
+    );
+    if (result.state !== 'ok') return backendFailure(result);
+    return result.data;
+  },
+} satisfies Actions;
