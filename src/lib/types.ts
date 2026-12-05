@@ -6,6 +6,14 @@ export interface CharacterSummary {
   last_online: string | null;
 }
 
+/** Live DB-derived capabilities returned by GET /api/dashboard/me (D8). */
+export interface Capabilities {
+  admin: boolean;
+  police_on_duty: boolean;
+  gov_employee: boolean;
+  event_staff: boolean;
+}
+
 /** Contract of GET /api/dashboard/me. */
 export interface MeResponse {
   player_id: number;
@@ -13,6 +21,7 @@ export interface MeResponse {
   verified: boolean;
   member: boolean;
   characters: CharacterSummary[];
+  capabilities?: Capabilities;
 }
 
 /** Contract of GET /api/dashboard/chat. */
