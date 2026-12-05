@@ -1,0 +1,9 @@
+export { adminEndpoints } from './admin';
+export { eventsEndpoints } from './events';
+export { powerEndpoints } from './power';
+export { presenceEndpoints } from './presence';
+export { rescueEndpoints } from './rescue';
+export { settingsEndpoints } from './settings';
+export { socialEndpoints } from './social';
+export { travelEndpoints } from './travel';
+export { vehiclesEndpoints } from './vehicles';

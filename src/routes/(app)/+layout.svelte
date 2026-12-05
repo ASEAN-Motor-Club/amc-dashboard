@@ -3,6 +3,7 @@
   import { avatarUrl } from '$lib/avatar';
   import CharacterSelector from '$lib/components/CharacterSelector.svelte';
   import NavLinks from '$lib/components/NavLinks.svelte';
+  import { navItemsFromRoutes } from '$lib/routes';
   import type { NavItem } from '$lib/types';
   import type { Snippet } from 'svelte';
   import type { LayoutData } from './$types';
@@ -14,16 +15,7 @@
   const current = $derived(page.url.pathname);
   const loading = $derived(navigating !== null);
 
-  const items: NavItem[] = [
-    { label: 'Dashboard', href: '/' },
-    { label: 'Bank', href: '/bank' },
-    { label: 'Deliveries', href: '/deliveries' },
-    { label: 'Jobs', href: '/jobs' },
-    { label: 'Chat', href: '/chat' },
-    { label: 'Login streak', href: '/streak' },
-    { label: 'Gov record', href: '/gov' },
-    { label: 'Commands', href: '/commands' },
-  ];
+  const items: NavItem[] = navItemsFromRoutes();
 </script>
 
 <svelte:head>
