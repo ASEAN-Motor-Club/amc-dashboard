@@ -2,11 +2,15 @@
   import { navigating, page } from '$app/state';
   import { avatarUrl } from '$lib/avatar';
   import CharacterSelector from '$lib/components/CharacterSelector.svelte';
-  import NavLinks from '$lib/components/NavLinks.svelte';
-  import { navItemsFromRoutes } from '$lib/routes';
-  import type { NavItem } from '$lib/types';
+  import RadioMiniPlayer from '$lib/components/radio/RadioMiniPlayer.svelte';
+  import MobileDrawer from '$lib/components/shell/MobileDrawer.svelte';
+  import SidebarNav from '$lib/components/shell/SidebarNav.svelte';
+  import { navGroupsFromRoutes } from '$lib/routes';
   import type { Snippet } from 'svelte';
+  import { onMount } from 'svelte';
   import type { LayoutData } from './$types';
+
+  const SIDEBAR_STORAGE_KEY = 'amc-sidebar-collapsed';
 
   let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
@@ -14,8 +18,27 @@
   const next = $derived(page.url.pathname + page.url.search);
   const current = $derived(page.url.pathname);
   const loading = $derived(navigating.to !== null);
+  const groups = $derived(navGroupsFromRoutes(data.capabilities ?? null));
 
-  const items: NavItem[] = navItemsFromRoutes();
+  let sidebarCollapsed = $state(false);
+  let mobileNavOpen = $state(false);
+
+  onMount(() => {
+    try {
+      sidebarCollapsed = localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+    } catch {
+      // Ignore storage access failures.
+    }
+  });
+
+  function toggleSidebar(): void {
+    sidebarCollapsed = !sidebarCollapsed;
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, sidebarCollapsed ? '1' : '0');
+    } catch {
+      // Ignore storage access failures.
+    }
+  }
 </script>
 
 <svelte:head>
@@ -31,11 +54,34 @@
       <div class="loading-bar" aria-hidden="true"></div>
       <span class="sr-only" role="status" aria-live="polite">Loading page…</span>
     {/if}
+
     <header
-      class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-3 sm:px-6"
+      class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/95 px-4 py-3 backdrop-blur sm:px-6"
     >
-      <a href="/" class="text-sm font-semibold tracking-wide text-slate-100"> AMC Dashboard </a>
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          onclick={() => (mobileNavOpen = true)}
+          aria-label="Open navigation menu"
+          aria-expanded={mobileNavOpen}
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100 lg:hidden"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke-linecap="round" />
+          </svg>
+        </button>
+        <a href="/" class="text-sm font-semibold tracking-wide text-slate-100"> AMC Dashboard </a>
+      </div>
+
       <div class="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
+        <RadioMiniPlayer />
         <img
           src={avatarUrl(data.session.sub, data.session.avatar)}
           alt=""
@@ -70,18 +116,25 @@
       </div>
     </header>
 
-    <div class="overflow-x-auto px-4 py-3 sm:px-6">
-      <NavLinks {items} {current} />
+    <div class="flex min-h-0 flex-1">
+      <SidebarNav
+        {groups}
+        {current}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebar}
+      />
+
+      <main
+        id="main-content"
+        tabindex="-1"
+        class="min-w-0 flex-1 px-4 py-6 sm:px-6"
+        aria-busy={loading}
+        data-testid="main-content"
+      >
+        {@render children()}
+      </main>
     </div>
 
-    <main
-      id="main-content"
-      tabindex="-1"
-      class="flex-1 px-4 py-6 sm:px-6"
-      aria-busy={loading}
-      data-testid="main-content"
-    >
-      {@render children()}
-    </main>
+    <MobileDrawer open={mobileNavOpen} onClose={() => (mobileNavOpen = false)} {groups} {current} />
   </div>
 {/if}

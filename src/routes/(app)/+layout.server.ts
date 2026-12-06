@@ -1,3 +1,6 @@
+import { presenceEndpoints } from '$lib/api/endpoints';
+import type { PresenceResponse } from '$lib/api/types';
+import { dashboardFetch } from '$lib/server/api';
 import {
   CHARACTER_COOKIE,
   CHARACTER_COOKIE_V2,
@@ -32,7 +35,13 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
     // `/` doubles as the public landing page; every other app route requires
     // a session and bounces through Discord login.
     if (url.pathname === '/') {
-      return { session: null, characters: [], selectedCharacter: null };
+      return {
+        session: null,
+        characters: [],
+        selectedCharacter: null,
+        capabilities: null,
+        presence: null,
+      };
     }
     redirectToLogin(url);
   }
@@ -42,7 +51,13 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
   if (me.state === 'unauthorized') {
     cookies.delete(SESSION_COOKIE, { path: '/' });
     if (url.pathname === '/') {
-      return { session: null, characters: [], selectedCharacter: null };
+      return {
+        session: null,
+        characters: [],
+        selectedCharacter: null,
+        capabilities: null,
+        presence: null,
+      };
     }
     redirectToLogin(url);
   }
@@ -90,6 +105,22 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
     );
   }
 
+  const capabilities = me.state === 'ok' ? (me.data.capabilities ?? null) : null;
+  let presence: PresenceResponse | null = null;
+  if (me.state === 'ok') {
+    try {
+      const presenceResult = await dashboardFetch<PresenceResponse>(
+        presenceEndpoints.presence(selectedCharacter?.guid ?? null),
+        locals,
+      );
+      if (presenceResult.state === 'ok') {
+        presence = presenceResult.data;
+      }
+    } catch {
+      presence = null;
+    }
+  }
+
   // The JWT stays server-side: only display claims are sent to the browser.
   return {
     session: {
@@ -100,5 +131,7 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
     },
     characters: selectable,
     selectedCharacter,
+    capabilities,
+    presence,
   };
 };
