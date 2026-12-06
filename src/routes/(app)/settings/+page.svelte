@@ -1,9 +1,10 @@
 <script lang="ts">
-  import Card from '$lib/components/ui/Card.svelte';
+  import AccountSettings from '$lib/components/settings/AccountSettings.svelte';
+  import FetchError from '$lib/components/FetchError.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import type { PageData } from './$types';
+  import type { ActionData, PageData } from './$types';
 
-  let { data }: { data: PageData } = $props();
+  let { data, form = null }: { data: PageData; form?: ActionData | null } = $props();
 </script>
 
 <svelte:head><title>Settings · AMC Player Dashboard</title></svelte:head>
@@ -11,9 +12,16 @@
 <section class="mx-auto max-w-5xl space-y-6">
   <PageHeader
     title="Settings"
-    description="Account language, verification, and character preferences."
+    description="Account language preference, Discord link details, and character settings shortcuts."
   />
-  <Card>
-    <p class="text-sm text-slate-400">Ships in phase {data.phase}.</p>
-  </Card>
+
+  {#if data.account.state === 'ok'}
+    <AccountSettings account={data.account.data} {form} />
+  {:else}
+    <FetchError
+      state={data.account.state === 'error' ? 'error' : data.account.state}
+      resource="account settings"
+      status={data.account.state === 'error' ? data.account.status : undefined}
+    />
+  {/if}
 </section>

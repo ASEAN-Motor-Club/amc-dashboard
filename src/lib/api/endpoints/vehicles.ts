@@ -3,6 +3,7 @@ import { withCharacter } from './_helpers';
 export const vehiclesEndpoints = {
   list: (characterGuid: string | null = null) =>
     withCharacter('/dashboard/vehicles', characterGuid),
+  catalog: () => '/dashboard/vehicles/catalog',
   detail: (vehicleId: number, characterGuid: string | null = null) =>
     withCharacter(`/dashboard/vehicles/${vehicleId}`, characterGuid),
   parts: (vehicleId: number, characterGuid: string | null = null) =>
