@@ -86,13 +86,15 @@
             ? (data.rentals.data.character_name ?? data.selectedCharacter?.name ?? null)
             : (data.selectedCharacter?.name ?? null)}
         />
-        {#if isOnline !== null}
-          <StatusBadge
-            testid="rentals-online-badge"
-            tone={isOnline ? 'ok' : 'warn'}
-            label={isOnline ? 'Online — ready to spawn' : 'Offline — join server to spawn'}
-          />
-        {/if}
+        <StatusBadge
+          testid="rentals-online-badge"
+          tone={isOnline === true ? 'ok' : 'warn'}
+          label={isOnline === true
+            ? 'Online — ready to spawn'
+            : isOnline === false
+              ? 'Offline — join server to spawn'
+              : 'Presence unavailable — online required'}
+        />
       </div>
     </div>
 
@@ -220,8 +222,8 @@
                   <button
                     type="submit"
                     data-testid={`rental-spawn-${vehicle.id}`}
-                    disabled={busyId !== null || isOnline === false}
-                    title={isOnline === false
+                    disabled={busyId !== null || isOnline !== true}
+                    title={isOnline !== true
                       ? 'Your character must be online in game to spawn a rental'
                       : 'Spawn rental vehicle in game'}
                     class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"

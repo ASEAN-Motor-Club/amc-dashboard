@@ -27,6 +27,9 @@
   let despawnTarget = $state<VehicleSummary | null>(null);
   let despawnModalOpen = $state(false);
   let despawnFormEl: HTMLFormElement | undefined = $state();
+  let unlistTarget = $state<VehicleSummary | null>(null);
+  let unlistModalOpen = $state(false);
+  let unlistFormEl: HTMLFormElement | undefined = $state();
 
   const allVehicles = $derived(data.vehicles.state === 'ok' ? data.vehicles.data.items : []);
   const filteredVehicles = $derived(filterVehicles(allVehicles, searchQuery, scope));
@@ -46,6 +49,8 @@
         busyId = null;
         despawnModalOpen = false;
         despawnTarget = null;
+        unlistModalOpen = false;
+        unlistTarget = null;
       }
     };
   };
@@ -57,6 +62,15 @@
 
   function confirmDespawn(): void {
     despawnFormEl?.requestSubmit();
+  }
+
+  function openUnlistModal(vehicle: VehicleSummary): void {
+    unlistTarget = vehicle;
+    unlistModalOpen = true;
+  }
+
+  function confirmUnlist(): void {
+    unlistFormEl?.requestSubmit();
   }
 </script>
 
@@ -78,13 +92,15 @@
             ? (data.vehicles.data.character_name ?? data.selectedCharacter?.name ?? null)
             : (data.selectedCharacter?.name ?? null)}
         />
-        {#if isOnline !== null}
-          <StatusBadge
-            testid="garage-online-badge"
-            tone={isOnline ? 'ok' : 'warn'}
-            label={isOnline ? 'Online in game' : 'Offline'}
-          />
-        {/if}
+        <StatusBadge
+          testid="garage-online-badge"
+          tone={isOnline === true ? 'ok' : 'warn'}
+          label={isOnline === true
+            ? 'Online in game'
+            : isOnline === false
+              ? 'Offline'
+              : 'Presence unavailable'}
+        />
       </div>
     </div>
 
@@ -250,30 +266,36 @@
                 </a>
 
                 <div class="flex flex-wrap items-center gap-2">
-                  <form method="post" action="?/toggleRental" use:enhance={onActionSubmit}>
-                    <input type="hidden" name="vehicle_id" value={vehicle.id} />
-                    <input type="hidden" name="rental" value={vehicle.rental ? 'false' : 'true'} />
+                  {#if vehicle.rental}
                     <button
-                      type="submit"
+                      type="button"
                       data-testid={`vehicle-rental-toggle-${vehicle.id}`}
                       disabled={busyId !== null}
-                      class="rounded-md border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50 {vehicle.rental
-                        ? 'border-amber-700/70 bg-amber-950/50 text-amber-200 hover:bg-amber-900/50'
-                        : 'border-emerald-700/70 bg-emerald-950/50 text-emerald-200 hover:bg-emerald-900/50'}"
+                      onclick={() => openUnlistModal(vehicle)}
+                      class="rounded-md border border-amber-700/70 bg-amber-950/50 px-2.5 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-900/50 disabled:opacity-50"
                     >
-                      {busyId === vehicle.id
-                        ? 'Saving…'
-                        : vehicle.rental
-                          ? 'Unlist Rental'
-                          : 'List Rental'}
+                      {busyId === vehicle.id ? 'Saving…' : 'Unlist Rental'}
                     </button>
-                  </form>
+                  {:else}
+                    <form method="post" action="?/toggleRental" use:enhance={onActionSubmit}>
+                      <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                      <input type="hidden" name="rental" value="true" />
+                      <button
+                        type="submit"
+                        data-testid={`vehicle-rental-toggle-${vehicle.id}`}
+                        disabled={busyId !== null}
+                        class="rounded-md border border-emerald-700/70 bg-emerald-950/50 px-2.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-900/50 disabled:opacity-50"
+                      >
+                        {busyId === vehicle.id ? 'Saving…' : 'List Rental'}
+                      </button>
+                    </form>
+                  {/if}
 
                   <button
                     type="button"
                     data-testid={`vehicle-despawn-btn-${vehicle.id}`}
-                    disabled={busyId !== null || isOnline === false}
-                    title={isOnline === false
+                    disabled={busyId !== null || isOnline !== true}
+                    title={isOnline !== true
                       ? 'Must be online in game to despawn a vehicle'
                       : 'Despawn active vehicle in game'}
                     onclick={() => openDespawnModal(vehicle)}
@@ -308,5 +330,26 @@
     tone="danger"
     busy={busyId !== null}
     onConfirm={confirmDespawn}
+  />
+
+  <form
+    bind:this={unlistFormEl}
+    method="post"
+    action="?/toggleRental"
+    class="hidden"
+    use:enhance={onActionSubmit}
+  >
+    <input type="hidden" name="vehicle_id" value={unlistTarget?.id ?? ''} />
+    <input type="hidden" name="rental" value="false" />
+  </form>
+
+  <ConfirmModal
+    bind:open={unlistModalOpen}
+    title={unlistTarget ? `Unlist ${vehicleDisplayName(unlistTarget)}?` : 'Unlist rental?'}
+    description="This removes the vehicle from community rentals and despawns any active rental copy."
+    confirmLabel="Unlist Rental"
+    tone="danger"
+    busy={busyId !== null}
+    onConfirm={confirmUnlist}
   />
 </section>

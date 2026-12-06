@@ -25,6 +25,7 @@
   const received30d = $derived(thanks?.received_30d ?? community?.my_thanks.received_30d ?? 0);
   const given30d = $derived(thanks?.given_30d ?? community?.my_thanks.given_30d ?? 0);
   const leaderboard = $derived(thanks?.leaderboard_30d ?? community?.top_thanked ?? []);
+  const isOnline = $derived(data.presence?.online ?? null);
 </script>
 
 <svelte:head><title>Community · AMC Player Dashboard</title></svelte:head>
@@ -55,7 +56,18 @@
     </div>
   </div>
 
-  <CharacterScope {characterGuid} {characterName} />
+  <div class="flex flex-wrap items-center gap-3">
+    <CharacterScope {characterGuid} {characterName} />
+    <StatusBadge
+      testid="community-online-badge"
+      tone={isOnline === true ? 'ok' : 'warn'}
+      label={isOnline === true
+        ? 'Online in game'
+        : isOnline === false
+          ? 'Offline — join server to thank'
+          : 'Presence unavailable'}
+    />
+  </div>
 
   {#if data.community.state !== 'ok' && data.thanks.state !== 'ok'}
     <FetchError
@@ -98,7 +110,12 @@
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
-      <ThankDriverForm onlineRecipients={thanks?.online_recipients ?? []} {characterName} {form} />
+      <ThankDriverForm
+        onlineRecipients={thanks?.online_recipients ?? []}
+        {characterName}
+        online={isOnline === true}
+        {form}
+      />
 
       <ThanksLeaderboard entries={leaderboard} />
     </div>

@@ -15,10 +15,12 @@
   let {
     onlineRecipients = [],
     characterName = null,
+    online = true,
     form = null,
   }: {
     onlineRecipients?: OnlineRecipient[];
     characterName?: string | null;
+    online?: boolean;
     form?: ThankFormResult | null;
   } = $props();
 
@@ -46,6 +48,16 @@
       >{characterName ?? 'your active character'}</span
     > (1-hour cooldown per recipient; both characters must be online).
   </p>
+
+  {#if !online}
+    <p
+      role="status"
+      data-testid="thank-offline-notice"
+      class="mt-3 rounded-lg border border-amber-800/80 bg-amber-950/40 px-3 py-2 text-xs text-amber-200"
+    >
+      Join the game server with your active character to send a thank-you.
+    </p>
+  {/if}
 
   {#if onlineRecipients.length > 0}
     <div class="mt-3">
@@ -135,7 +147,8 @@
     <div class="flex items-center justify-end">
       <button
         type="submit"
-        disabled={submitting || !targetName.trim()}
+        disabled={submitting || !online || !targetName.trim()}
+        title={!online ? 'Must be online in game to send a thank-you' : undefined}
         data-testid="thank-submit"
         class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
       >

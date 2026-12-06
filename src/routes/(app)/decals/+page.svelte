@@ -27,6 +27,12 @@
   const allDecals = $derived(data.decals.state === 'ok' ? data.decals.data.items : []);
   const filteredDecals = $derived(filterDecals(allDecals, searchQuery));
 
+  const SAFE_HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
+  function safeHexColor(hex: string): string {
+    const trimmed = hex.trim();
+    return SAFE_HEX_COLOR.test(trimmed) ? trimmed : '#334155';
+  }
+
   const onDeleteSubmit: SubmitFunction = () => {
     busyId = deleteTarget?.id ?? null;
     return async ({ update }) => {
@@ -168,7 +174,7 @@
                           aria-label={`Color ${hex}`}
                           title={hex}
                           class="inline-block h-4 w-4 rounded-full border border-slate-600"
-                          style:background-color={hex}
+                          style:background-color={safeHexColor(hex)}
                         ></span>
                       {/each}
                     </div>

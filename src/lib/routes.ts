@@ -68,7 +68,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Overview',
     gate: 'public',
     phase: '02b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/commands',
@@ -164,7 +164,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Work',
     gate: 'member',
     phase: '03b',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Garage
@@ -175,7 +175,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Garage',
     gate: 'member',
     phase: '01b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/vehicles/[id]',
@@ -184,7 +184,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Garage',
     gate: 'member',
     phase: '01b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/vehicles/catalog',
@@ -193,7 +193,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Garage',
     gate: 'member',
     phase: '01b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/decals',
@@ -202,7 +202,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Garage',
     gate: 'member',
     phase: '01b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/power',
@@ -211,7 +211,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Garage',
     gate: 'member',
     phase: '03b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/travel',
@@ -220,7 +220,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Garage',
     gate: 'member',
     phase: '05',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Events
@@ -307,7 +307,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Community',
     gate: 'member',
     phase: '02b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/community/criminals',
@@ -316,7 +316,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Community',
     gate: 'member',
     phase: '02b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/streak',
@@ -334,7 +334,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Community',
     gate: 'public',
     phase: '02b',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Account
@@ -345,7 +345,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Account',
     gate: 'member',
     phase: '01b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/settings',
@@ -354,7 +354,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Account',
     gate: 'member',
     phase: '05',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Ops

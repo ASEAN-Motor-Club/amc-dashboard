@@ -30,6 +30,8 @@
   let busy = $state(false);
   let despawnOpen = $state(false);
   let despawnFormEl: HTMLFormElement | undefined = $state();
+  let unlistOpen = $state(false);
+  let unlistFormEl: HTMLFormElement | undefined = $state();
 
   $effect(() => {
     if (detail && lastSyncedDetailId !== detail.id) {
@@ -46,6 +48,7 @@
       } finally {
         busy = false;
         despawnOpen = false;
+        unlistOpen = false;
       }
     };
   };
@@ -114,12 +117,14 @@
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2.5">
               <h1 class="text-2xl font-semibold text-slate-100">{vehicleDisplayName(detail)}</h1>
-              {#if isOnline !== null}
-                <StatusBadge
-                  tone={isOnline ? 'ok' : 'warn'}
-                  label={isOnline ? 'Online' : 'Offline'}
-                />
-              {/if}
+              <StatusBadge
+                tone={isOnline === true ? 'ok' : 'warn'}
+                label={isOnline === true
+                  ? 'Online'
+                  : isOnline === false
+                    ? 'Offline'
+                    : 'Presence unavailable'}
+              />
             </div>
             <p class="text-xs text-slate-400">
               {vehicleModelLabel(detail)} · Reg #{detail.id}
@@ -131,24 +136,37 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <form method="post" action="?/toggleRental" use:enhance={onActionSubmit}>
-              <input type="hidden" name="rental" value={detail.rental ? 'false' : 'true'} />
+            {#if detail.rental}
               <button
-                type="submit"
+                type="button"
                 data-testid="vehicle-detail-rental-toggle"
                 disabled={busy}
-                class="rounded-md border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 {detail.rental
-                  ? 'border-amber-700 bg-amber-950/60 text-amber-200 hover:bg-amber-900/60'
-                  : 'border-emerald-700 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-900/60'}"
+                onclick={() => (unlistOpen = true)}
+                class="rounded-md border border-amber-700 bg-amber-950/60 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-900/60 disabled:opacity-50"
               >
-                {detail.rental ? 'Unlist Rental' : 'List as Rental'}
+                Unlist Rental
               </button>
-            </form>
+            {:else}
+              <form method="post" action="?/toggleRental" use:enhance={onActionSubmit}>
+                <input type="hidden" name="rental" value="true" />
+                <button
+                  type="submit"
+                  data-testid="vehicle-detail-rental-toggle"
+                  disabled={busy}
+                  class="rounded-md border border-emerald-700 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-900/60 disabled:opacity-50"
+                >
+                  List as Rental
+                </button>
+              </form>
+            {/if}
 
             <button
               type="button"
               data-testid="vehicle-detail-despawn"
-              disabled={busy || isOnline === false}
+              disabled={busy || isOnline !== true}
+              title={isOnline !== true
+                ? 'Must be online in game to despawn a vehicle'
+                : 'Despawn active vehicle in game'}
               onclick={() => (despawnOpen = true)}
               class="rounded-md border border-rose-700 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900/60 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -262,6 +280,26 @@
       tone="danger"
       {busy}
       onConfirm={() => despawnFormEl?.requestSubmit()}
+    />
+
+    <form
+      bind:this={unlistFormEl}
+      method="post"
+      action="?/toggleRental"
+      class="hidden"
+      use:enhance={onActionSubmit}
+    >
+      <input type="hidden" name="rental" value="false" />
+    </form>
+
+    <ConfirmModal
+      bind:open={unlistOpen}
+      title={`Unlist ${vehicleDisplayName(detail)} from rentals?`}
+      description="This removes the vehicle from community rentals and despawns any active rental copy."
+      confirmLabel="Unlist Rental"
+      tone="danger"
+      {busy}
+      onConfirm={() => unlistFormEl?.requestSubmit()}
     />
   {/if}
 </section>
