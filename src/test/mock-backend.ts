@@ -277,6 +277,30 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
         return json(200, seriesPayload(metric, days));
       }
 
+      if (req.method === 'GET' && url.pathname === '/api/dashboard/stream') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        res.writeHead(200, {
+          'content-type': 'text/event-stream',
+          'cache-control': 'no-cache, no-transform',
+          connection: 'keep-alive',
+        });
+        res.write(
+          `id: 1\nevent: snapshot\ndata: ${JSON.stringify({
+            active_rescue_count: 0,
+            active_event_count: 0,
+            character_name: null,
+            character_guid: url.searchParams.get('character_guid'),
+            timestamp: new Date().toISOString(),
+          })}\n\n`,
+        );
+        req.on('close', () => {
+          res.end();
+        });
+        return;
+      }
+
       if (req.method === 'GET' && url.pathname.startsWith('/api/dashboard/')) {
         const endpoint = url.pathname.slice('/api/dashboard/'.length) as DashboardEndpoint;
         const override = options.dashboardResponses?.[endpoint];
@@ -309,9 +333,10 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
     url: `http://127.0.0.1:${port}`,
     requests,
     close: () =>
-      new Promise<void>((resolve, reject) =>
-        server.close((err) => (err ? reject(err) : resolve())),
-      ),
+      new Promise<void>((resolve, reject) => {
+        server.closeAllConnections?.();
+        server.close((err) => (err ? reject(err) : resolve()));
+      }),
   };
 }
 

@@ -46,6 +46,13 @@ export class LiveStreamStore {
   }
 
   connect(characterGuid: string | null = null): void {
+    if (
+      !this.#disposed &&
+      this.#currentGuid === characterGuid &&
+      (this.status === 'connected' || this.status === 'connecting')
+    ) {
+      return;
+    }
     this.#disposed = false;
     this.#currentGuid = characterGuid;
     this.#clearTimer();

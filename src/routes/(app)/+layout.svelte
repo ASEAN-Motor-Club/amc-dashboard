@@ -3,9 +3,13 @@
   import { avatarUrl } from '$lib/avatar';
   import CharacterSelector from '$lib/components/CharacterSelector.svelte';
   import RadioMiniPlayer from '$lib/components/radio/RadioMiniPlayer.svelte';
+  import LiveStatusPill from '$lib/components/shell/LiveStatusPill.svelte';
+  import LocaleSwitcher from '$lib/components/shell/LocaleSwitcher.svelte';
   import MobileDrawer from '$lib/components/shell/MobileDrawer.svelte';
   import SidebarNav from '$lib/components/shell/SidebarNav.svelte';
+  import { normalizeLocale, t } from '$lib/i18n';
   import { navGroupsFromRoutes } from '$lib/routes';
+  import { liveStream } from '$lib/stores/liveStream.svelte';
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
   import type { LayoutData } from './$types';
@@ -19,9 +23,23 @@
   const current = $derived(page.url.pathname);
   const loading = $derived(navigating.to !== null);
   const groups = $derived(navGroupsFromRoutes(data.capabilities ?? null));
+  const locale = $derived(normalizeLocale(data.locale));
+  const hasSession = $derived(Boolean(data.session));
+  const activeCharGuid = $derived(data.selectedCharacter?.guid ?? null);
 
   let sidebarCollapsed = $state(false);
   let mobileNavOpen = $state(false);
+
+  $effect(() => {
+    if (!hasSession) {
+      liveStream.disconnect();
+      return;
+    }
+    liveStream.connect(activeCharGuid);
+    return () => {
+      liveStream.disconnect();
+    };
+  });
 
   onMount(() => {
     try {
@@ -49,10 +67,14 @@
   {@render children()}
 {:else}
   <div class="flex min-h-screen flex-col bg-slate-950 text-slate-100">
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content"
+      >{t(locale, 'shell.skipToContent', 'Skip to content')}</a
+    >
     {#if loading}
       <div class="loading-bar" aria-hidden="true"></div>
-      <span class="sr-only" role="status" aria-live="polite">Loading page…</span>
+      <span class="sr-only" role="status" aria-live="polite"
+        >{t(locale, 'shell.loadingPage', 'Loading page…')}</span
+      >
     {/if}
 
     <header
@@ -62,7 +84,7 @@
         <button
           type="button"
           onclick={() => (mobileNavOpen = true)}
-          aria-label="Open navigation menu"
+          aria-label={t(locale, 'shell.openMenu', 'Open navigation menu')}
           aria-expanded={mobileNavOpen}
           class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100 lg:hidden"
         >
@@ -77,11 +99,15 @@
             <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke-linecap="round" />
           </svg>
         </button>
-        <a href="/" class="text-sm font-semibold tracking-wide text-slate-100"> AMC Dashboard </a>
+        <a href="/" class="text-sm font-semibold tracking-wide text-slate-100">
+          {t(locale, 'shell.appTitle', 'AMC Dashboard')}
+        </a>
       </div>
 
       <div class="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
+        <LiveStatusPill />
         <RadioMiniPlayer />
+        <LocaleSwitcher {locale} />
         <img
           src={avatarUrl(data.session.sub, data.session.avatar)}
           alt=""
@@ -110,7 +136,7 @@
             type="submit"
             class="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
           >
-            Sign out
+            {t(locale, 'shell.logout', 'Sign out')}
           </button>
         </form>
       </div>
@@ -120,6 +146,7 @@
       <SidebarNav
         {groups}
         {current}
+        {locale}
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebar}
       />
@@ -135,6 +162,12 @@
       </main>
     </div>
 
-    <MobileDrawer open={mobileNavOpen} onClose={() => (mobileNavOpen = false)} {groups} {current} />
+    <MobileDrawer
+      open={mobileNavOpen}
+      onClose={() => (mobileNavOpen = false)}
+      {groups}
+      {current}
+      {locale}
+    />
   </div>
 {/if}

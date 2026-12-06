@@ -550,6 +550,26 @@ function startQaMockBackend(): Promise<{ url: string; close(): Promise<void> }> 
         },
       });
     }
+    if (url.pathname === '/api/dashboard/stream') {
+      res.writeHead(200, {
+        'content-type': 'text/event-stream',
+        'cache-control': 'no-cache, no-transform',
+        connection: 'keep-alive',
+      });
+      res.write(
+        `id: 1\nevent: snapshot\ndata: ${JSON.stringify({
+          active_rescue_count: 0,
+          active_event_count: 0,
+          character_name: 'TestDriver',
+          character_guid: GUID_DRIVER,
+          timestamp: new Date().toISOString(),
+        })}\n\n`,
+      );
+      req.on('close', () => {
+        res.end();
+      });
+      return;
+    }
     if (
       url.pathname === '/api/dashboard/settings' ||
       url.pathname === '/api/dashboard/settings/language'
@@ -592,9 +612,10 @@ function startQaMockBackend(): Promise<{ url: string; close(): Promise<void> }> 
       resolveReady({
         url: `http://127.0.0.1:${addr.port}`,
         close: () =>
-          new Promise<void>((resolveClose, rejectClose) =>
-            server.close((err) => (err ? rejectClose(err) : resolveClose())),
-          ),
+          new Promise<void>((resolveClose, rejectClose) => {
+            server.closeAllConnections?.();
+            server.close((err) => (err ? rejectClose(err) : resolveClose()));
+          }),
       });
     });
   });

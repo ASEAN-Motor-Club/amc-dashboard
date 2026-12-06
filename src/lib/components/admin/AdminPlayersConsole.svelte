@@ -57,6 +57,7 @@
 
   let confirmOpen = $state(false);
   let pendingConfirm = $state<PendingConfirm | null>(null);
+  let confirmedFormId = $state<string | null>(null);
 
   function askConfirm(spec: PendingConfirm): void {
     pendingConfirm = spec;
@@ -66,8 +67,18 @@
   function submitConfirmed(): void {
     if (!pendingConfirm) return;
     const formEl = document.getElementById(pendingConfirm.formId) as HTMLFormElement | null;
+    confirmedFormId = pendingConfirm.formId;
     confirmOpen = false;
     formEl?.requestSubmit();
+  }
+
+  function guardEnterConfirm(event: SubmitEvent, spec: PendingConfirm): void {
+    if (confirmedFormId === spec.formId) {
+      confirmedFormId = null;
+      return;
+    }
+    event.preventDefault();
+    askConfirm(spec);
   }
 
   const handleActionEnhance: SubmitFunction = () => {
@@ -374,6 +385,19 @@
               id="admin-rename-form"
               method="post"
               action="?/forceRename"
+              onsubmit={(e) => {
+                if (!forcedNameInput.trim()) {
+                  e.preventDefault();
+                  return;
+                }
+                guardEnterConfirm(e, {
+                  title: 'Force rename player?',
+                  description: `Lock player #${detail.target_id} to "${forcedNameInput.trim()}".`,
+                  confirmLabel: 'Force Rename',
+                  tone: 'danger',
+                  formId: 'admin-rename-form',
+                });
+              }}
               use:enhance={handleActionEnhance}
               class="space-y-2"
             >
@@ -461,6 +485,14 @@
               id="admin-teleport-form"
               method="post"
               action="?/teleport"
+              onsubmit={(e) =>
+                guardEnterConfirm(e, {
+                  title: 'Teleport player?',
+                  description: `Teleport online player #${detail.target_id} to ${tpMode === 'point' ? tpPointName || 'point' : `${tpX}, ${tpY}, ${tpZ}`}.`,
+                  confirmLabel: 'Teleport',
+                  tone: 'primary',
+                  formId: 'admin-teleport-form',
+                })}
               use:enhance={handleActionEnhance}
               class="space-y-2"
             >

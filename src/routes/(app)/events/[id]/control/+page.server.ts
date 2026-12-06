@@ -53,8 +53,8 @@ export const load: PageServerLoad = async ({ locals, params, parent }) => {
     invalidId: false as const,
     forbidden,
     eventId,
-    detail,
-    standings,
+    detail: forbidden ? null : detail,
+    standings: forbidden ? null : standings,
     selectedCharacter,
     capabilities,
   };
