@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import type { SubmitFunction } from '@sveltejs/kit';
+  import type { PresenceResponse } from '$lib/api/types/presence';
   import { formatAmount } from '$lib/format';
   import {
     needsTypedAmountConfirm,
@@ -28,10 +29,12 @@
   let {
     attemptId,
     balance,
+    presence = null,
     form = null,
   }: {
     attemptId: string;
     balance: number;
+    presence?: PresenceResponse | null;
     form?: WithdrawalFormState | null;
   } = $props();
 
@@ -85,6 +88,26 @@
       : parsedAmount > balance
         ? 'Your balance is too low for that withdrawal.'
         : null,
+  );
+  const showsClientError = $derived(showClientError && clientProblem !== null);
+  const showsServerError = $derived(
+    Boolean(errorCode && (errorCode !== 'confirmation_required' || challengeRejected)),
+  );
+  const showsWithdrawError = $derived(showsClientError || showsServerError);
+  const hasAmountError = $derived(
+    showsClientError || errorCode === 'invalid_amount' || errorCode === 'insufficient',
+  );
+  const amountDescribedBy = $derived(
+    ['withdraw-cap-note', showsWithdrawError ? 'withdraw-error' : null].filter(Boolean).join(' '),
+  );
+  const hasConfirmAmountError = $derived(showConfirmAmountError && !typedConfirmMatches);
+  const confirmationDescribedBy = $derived(
+    [
+      form?.confirmation_code ? 'withdraw-confirmation-code' : null,
+      challengeRejected ? 'withdraw-error' : null,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined,
   );
 
   function onAmountInput(event: Event) {
@@ -163,7 +186,19 @@
 </script>
 
 <section aria-label="Withdraw funds" class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-  <h2 class="text-lg font-semibold">Withdraw</h2>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-semibold">Withdraw</h2>
+    {#if presence && presence.online !== null}
+      <span
+        data-testid="withdraw-presence"
+        class="rounded-full border px-2.5 py-0.5 text-xs {presence.online
+          ? 'border-emerald-800 bg-emerald-950/60 text-emerald-200'
+          : 'border-amber-800 bg-amber-950/60 text-amber-200'}"
+      >
+        {presence.online ? 'In-game: Online' : 'In-game: Offline'}
+      </span>
+    {/if}
+  </div>
   <p data-testid="withdraw-balance" class="mt-1 text-sm text-slate-400">
     Available balance: <span class="text-slate-200 tabular-nums">{formatAmount(balance)}</span>
   </p>
@@ -197,8 +232,13 @@
         oninput={onAmountInput}
         disabled={submitting}
         required
+        aria-invalid={hasAmountError ? 'true' : undefined}
+        aria-describedby={amountDescribedBy}
         class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums"
       />
+      <p id="withdraw-cap-note" data-testid="withdraw-cap-note" class="mt-1 text-xs text-slate-400">
+        $5,000,000 daily withdrawal cap. Character must be online in-game.
+      </p>
     </div>
 
     {#if reviewing && !hasIssuedCode && parsedAmount !== null && balanceAfterPreview !== null}
@@ -231,10 +271,13 @@
               autocomplete="off"
               bind:value={confirmAmount}
               disabled={submitting}
+              aria-invalid={hasConfirmAmountError ? 'true' : undefined}
+              aria-describedby={hasConfirmAmountError ? 'withdraw-confirm-amount-error' : undefined}
               class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 tabular-nums"
             />
             {#if showConfirmAmountError && !typedConfirmMatches}
               <p
+                id="withdraw-confirm-amount-error"
                 data-testid="withdraw-confirm-amount-error"
                 role="alert"
                 class="mt-1 text-xs text-rose-300"
@@ -278,7 +321,11 @@
           </p>
         {/if}
         {#if form?.confirmation_code}
-          <p data-testid="withdraw-confirmation-code" class="text-sm text-amber-200 tabular-nums">
+          <p
+            id="withdraw-confirmation-code"
+            data-testid="withdraw-confirmation-code"
+            class="text-sm text-amber-200 tabular-nums"
+          >
             Your confirmation code: <span class="font-semibold">{form.confirmation_code}</span>
           </p>
         {/if}
@@ -295,14 +342,17 @@
             autocomplete="one-time-code"
             bind:value={confirmationCode}
             disabled={submitting}
+            aria-invalid={challengeRejected ? 'true' : undefined}
+            aria-describedby={confirmationDescribedBy}
             class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
           />
         </div>
       </div>
     {/if}
 
-    {#if showClientError && clientProblem}
+    {#if showsClientError && clientProblem}
       <p
+        id="withdraw-error"
         data-testid="withdraw-error"
         data-source="client"
         role="alert"
@@ -310,8 +360,9 @@
       >
         {clientProblem}
       </p>
-    {:else if errorCode && (errorCode !== 'confirmation_required' || challengeRejected)}
+    {:else if showsServerError && errorCode}
       <p
+        id="withdraw-error"
         data-testid="withdraw-error"
         data-source="server"
         role="alert"

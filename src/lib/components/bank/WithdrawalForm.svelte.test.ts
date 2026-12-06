@@ -160,3 +160,45 @@ it('P0-01 a confirmation retry keeps the echoed attempt id', async () => {
   await page.getByTestId('withdraw-confirmation').fill('ABC123');
   expect(hiddenAttemptId().value).toBe(ATTEMPT_ID);
 });
+
+it('shows presence badge, daily cap note and wires aria-invalid / aria-describedby', async () => {
+  const { rerender } = await render(WithdrawalForm, {
+    balance: 125_000,
+    attemptId: ATTEMPT_ID,
+    presence: {
+      online: true,
+      character_guid_present: true,
+      vehicle_present: true,
+      on_duty: false,
+      afk: false,
+      checked_at: '2026-12-06T00:00:00Z',
+    },
+    form: null,
+  });
+
+  await expect.element(page.getByTestId('withdraw-presence')).toHaveTextContent('In-game: Online');
+  await expect.element(page.getByTestId('withdraw-cap-note')).toHaveTextContent('$5,000,000');
+
+  const input = page.getByTestId('withdraw-amount').elements()[0] as HTMLInputElement;
+  expect(input.getAttribute('aria-describedby')).toContain('withdraw-cap-note');
+  expect(input.getAttribute('aria-invalid')).toBeNull();
+
+  await page.getByTestId('withdraw-submit').click();
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  expect(input.getAttribute('aria-describedby')).toContain('withdraw-error');
+
+  await rerender({
+    balance: 125_000,
+    attemptId: ATTEMPT_ID,
+    presence: {
+      online: false,
+      character_guid_present: false,
+      vehicle_present: false,
+      on_duty: false,
+      afk: false,
+      checked_at: '2026-12-06T00:00:00Z',
+    },
+    form: null,
+  });
+  await expect.element(page.getByTestId('withdraw-presence')).toHaveTextContent('In-game: Offline');
+});

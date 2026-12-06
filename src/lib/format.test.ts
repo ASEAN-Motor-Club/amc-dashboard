@@ -17,9 +17,10 @@ describe('presentation helpers', () => {
     expect(formatPercent(0)).toBe('0%');
   });
 
-  it('formats date-only ledger dates and timestamped deliveries in UTC', () => {
+  it('formats date-only ledger dates and timestamped deliveries in Asia/Bangkok', () => {
     expect(formatDate('2026-11-28')).toBe('28 Nov 2026');
-    expect(formatDate('2026-11-28T12:00:00Z', true)).toBe('28 Nov 2026, 12:00');
+    expect(formatDate('2026-11-28T12:00:00Z', true)).toBe('28 Nov 2026, 19:00');
+    expect(formatDate('2026-11-28T20:00:00Z', true)).toBe('29 Nov 2026, 03:00');
     expect(formatDate('not-a-date')).toBe('not-a-date');
   });
 

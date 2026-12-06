@@ -43,7 +43,7 @@
         <span class="text-2xl font-semibold tabular-nums">
           {tile.value === null ? '—' : formatAmount(tile.value)}
         </span>
-        <span class="text-xs text-slate-500">{tile.hint}</span>
+        <span class="text-xs text-slate-400">{tile.hint}</span>
       </a>
     </li>
   {/each}

@@ -35,6 +35,27 @@ export type DashboardRequestResult<T> =
   | { state: 'unauthorized' }
   | { state: 'error'; status: number; code?: string; retry_after_s?: number };
 
+const REQUEST_TIMEOUT_MS = 8_000;
+
+function withTimeoutSignal(signal?: AbortSignal | null): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  if (!signal) return timeoutSignal;
+  if (typeof AbortSignal.any === 'function') {
+    return AbortSignal.any([signal, timeoutSignal]);
+  }
+  const controller = new AbortController();
+  const forwardAbort = () => controller.abort(signal.reason ?? timeoutSignal.reason);
+  if (signal.aborted) {
+    controller.abort(signal.reason);
+  } else if (timeoutSignal.aborted) {
+    controller.abort(timeoutSignal.reason);
+  } else {
+    signal.addEventListener('abort', forwardAbort, { once: true });
+    timeoutSignal.addEventListener('abort', forwardAbort, { once: true });
+  }
+  return controller.signal;
+}
+
 export async function dashboardRequest<T>(
   path: string,
   locals: RequestLocals,
@@ -49,20 +70,24 @@ export async function dashboardRequest<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${getEnv().PUBLIC_API_BASE}${path}`, { ...init, headers });
+    response = await fetch(`${getEnv().PUBLIC_API_BASE}${path}`, {
+      ...init,
+      headers,
+      signal: withTimeoutSignal(init.signal),
+    });
   } catch {
     return { state: 'error', status: 502 };
   }
 
   if (response.status === 401) return { state: 'unauthorized' };
 
-  const body = (await response.json().catch(() => ({}))) as {
-    error?: string;
-    code?: string;
-    detail?: string;
-    retry_after_s?: number;
-  };
   if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as {
+      error?: string;
+      code?: string;
+      detail?: string;
+      retry_after_s?: number;
+    };
     const code =
       body.error ?? body.code ?? (typeof body.detail === 'string' ? body.detail : undefined);
     return {
@@ -73,7 +98,15 @@ export async function dashboardRequest<T>(
     };
   }
 
-  return { state: 'ok', status: response.status, data: body as T };
+  if (response.status === 204) {
+    return { state: 'ok', status: 204, data: undefined as T };
+  }
+
+  try {
+    return { state: 'ok', status: response.status, data: (await response.json()) as T };
+  } catch {
+    return { state: 'error', status: 502 };
+  }
 }
 
 /**
@@ -94,15 +127,27 @@ export async function dashboardFetch<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${getEnv().PUBLIC_API_BASE}${path}`, { ...init, headers });
+    response = await fetch(`${getEnv().PUBLIC_API_BASE}${path}`, {
+      ...init,
+      headers,
+      signal: withTimeoutSignal(init.signal),
+    });
   } catch {
     return { state: 'error', status: 502 };
   }
 
   if (response.status === 401) return { state: 'unauthorized' };
   if (response.status === 403) {
-    const body = (await response.json().catch(() => ({}))) as { error?: string };
-    return { state: body.error === 'not_member' ? 'not_member' : 'not_linked' };
+    const body = (await response.json().catch(() => ({}))) as {
+      error?: string;
+      code?: string;
+      detail?: string;
+    };
+    if (body.error === 'not_linked') return { state: 'not_linked' };
+    if (body.error === 'not_member') return { state: 'not_member' };
+    const code =
+      body.error ?? body.code ?? (typeof body.detail === 'string' ? body.detail : undefined);
+    return { state: 'error', status: 403, ...(code ? { code } : {}) };
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as {

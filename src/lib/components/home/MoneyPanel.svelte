@@ -26,7 +26,7 @@
       <dt class="text-slate-400">Outstanding loan</dt>
       <dd data-testid="home-loan" class="font-medium tabular-nums">
         {formatAmount(bank.loan_balance)}
-        <span class="text-xs text-slate-500">of {formatAmount(bank.max_loan)}</span>
+        <span class="text-xs text-slate-400">of {formatAmount(bank.max_loan)}</span>
       </dd>
     </div>
     <div class="h-1.5 overflow-hidden rounded-full bg-slate-800">
@@ -36,7 +36,7 @@
       <dt class="text-slate-400">Credit</dt>
       <dd data-testid="home-credit" class="font-medium">
         {bank.credit_label}
-        <span class="text-slate-500 tabular-nums">({bank.credit_score})</span>
+        <span class="text-slate-400 tabular-nums">({bank.credit_score})</span>
       </dd>
     </div>
     <div class="flex items-baseline justify-between gap-2">

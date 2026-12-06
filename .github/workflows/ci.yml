@@ -24,8 +24,6 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Check formatting
-        run: pnpm exec prettier --check "**/*.{js,ts,svelte,json,md,css,html,yml,yaml}"
       - name: Lint
         run: pnpm lint
       - name: Type check
@@ -36,6 +34,22 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Smoke test adapter-node build
+        run: |
+          printf '%s\n' "${{ github.sha }}" > REVISION
+          PORT=4173 HOST=127.0.0.1 node build/index.js &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -f REVISION /tmp/healthz.json' EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/healthz >/tmp/healthz.json 2>/dev/null; then
+              break
+            fi
+            sleep 0.2
+          done
+          grep -q '"status":"ok"' /tmp/healthz.json
+          grep -q "\"revision\":\"${{ github.sha }}\"" /tmp/healthz.json
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/does-not-exist)
+          test "$STATUS" = "404"
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:

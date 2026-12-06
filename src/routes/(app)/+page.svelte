@@ -114,7 +114,7 @@
     <StatStrip {balance} {earned} {deliveries} {activeJobs} />
 
     <div class="grid gap-4 lg:grid-cols-3">
-      <div class="space-y-4 lg:col-span-2">
+      <div class="min-w-0 space-y-4 lg:col-span-2">
         {#if data.streak?.state === 'ok'}
           <StreakSummary streak={data.streak.data} />
         {:else if data.streak}
@@ -127,7 +127,10 @@
 
         <div class="grid gap-4 sm:grid-cols-2">
           {#if data.deliveries?.state === 'ok'}
-            <RecentDeliveries deliveries={data.deliveries.data.deliveries} />
+            <RecentDeliveries
+              deliveries={data.deliveries.data.deliveries}
+              totals={data.deliveries.data.totals}
+            />
           {:else if data.deliveries}
             <FetchError
               state={data.deliveries.state === 'error' ? 'error' : data.deliveries.state}
@@ -148,7 +151,7 @@
         </div>
       </div>
 
-      <div class="space-y-4">
+      <div class="min-w-0 space-y-4">
         {#if data.bank?.state === 'ok'}
           <MoneyPanel bank={data.bank.data} />
         {:else if data.bank}
@@ -162,13 +165,13 @@
         {#if data.me?.state === 'ok'}
           <section class="card" aria-label="Your characters" data-testid="characters">
             <h2 class="card-title">Your characters</h2>
-            {#if data.me.data.characters.length === 0}
+            {#if data.characters.length === 0}
               <p class="mt-2 text-sm text-slate-400" data-testid="characters-empty">
                 No linked characters yet.
               </p>
             {:else}
               <ul class="mt-2 space-y-1 text-sm text-slate-300">
-                {#each data.me.data.characters as character (character.id)}
+                {#each data.characters as character (character.guid)}
                   <li class="flex items-baseline justify-between gap-2">
                     <span class="truncate">{character.name}</span>
                     {#if character.guid === characterGuid}
@@ -178,14 +181,14 @@
                 {/each}
               </ul>
             {/if}
-            <p class="mt-3 text-xs text-slate-500">Switch characters from the header.</p>
+            <p class="mt-3 text-xs text-slate-400">Switch characters from the header.</p>
           </section>
         {/if}
 
         <section class="card" aria-label="Shortcuts">
           <h2 class="card-title">Shortcuts</h2>
           <ul class="mt-2 flex flex-wrap gap-2 text-sm">
-            {#each [{ label: 'Login streak', href: '/streak' }, { label: 'Bank', href: '/bank' }, { label: 'Deliveries', href: '/deliveries' }, { label: 'Jobs', href: '/jobs' }, { label: 'Gov record', href: '/gov' }, { label: 'Commands', href: '/commands' }] as link (link.href)}
+            {#each [{ label: 'Login streak', href: '/streak' }, { label: 'Bank', href: '/bank' }, { label: 'Deliveries', href: '/deliveries' }, { label: 'Jobs', href: '/jobs' }, { label: 'Chat', href: '/chat' }, { label: 'Gov record', href: '/gov' }, { label: 'Commands', href: '/commands' }] as link (link.href)}
               <li>
                 <a
                   href={link.href}
@@ -197,7 +200,7 @@
             {/each}
           </ul>
           {#if data.summary?.state === 'ok'}
-            <p class="mt-3 text-xs text-slate-500 tabular-nums">
+            <p class="mt-3 text-xs text-slate-400 tabular-nums">
               {formatAmount(data.summary.data.characters)}
               linked
               {data.summary.data.characters === 1 ? 'character' : 'characters'}

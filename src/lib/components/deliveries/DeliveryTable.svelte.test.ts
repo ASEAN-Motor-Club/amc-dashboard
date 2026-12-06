@@ -4,14 +4,22 @@ import { render } from 'vitest-browser-svelte';
 import { DELIVERIES_PAYLOAD } from '../../../test/fixtures/dashboard';
 import DeliveryTable from './DeliveryTable.svelte';
 
-it('DEL-W-01 renders one row per delivery from the payload', async () => {
-  await render(DeliveryTable, { deliveries: DELIVERIES_PAYLOAD.deliveries });
+it('DEL-W-01 renders one row per delivery from the payload with route, subsidy and RP badge', async () => {
+  await render(DeliveryTable, {
+    deliveries: DELIVERIES_PAYLOAD.deliveries,
+    totals: { ...DELIVERIES_PAYLOAD.totals, count: 12 },
+  });
   expect(page.getByTestId('delivery-row').elements()).toHaveLength(
     DELIVERIES_PAYLOAD.deliveries.length,
   );
   for (const row of DELIVERIES_PAYLOAD.deliveries) {
     await expect.element(page.getByText(row.cargo, { exact: true })).toBeVisible();
   }
+  await expect.element(page.getByText('Bangkok Depot → Chiang Mai Depot')).toBeVisible();
+  await expect.element(page.getByTestId('rp-badge')).toHaveTextContent('RP');
+  await expect
+    .element(page.getByTestId('deliveries-truncated'))
+    .toHaveTextContent('Showing latest 2 of 12');
 });
 
 it('DEL-W-03 shows an empty state when the window has no deliveries', async () => {
@@ -33,8 +41,10 @@ it('A11Y-TBL-01 exposes a real header row with column scopes and a caption', asy
   expect(headers.map((header) => header.textContent?.trim())).toEqual([
     'Date',
     'Cargo',
+    'Route',
     'Quantity',
     'Payment',
+    'Subsidy',
     'Job',
   ]);
   expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true);

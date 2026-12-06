@@ -18,7 +18,7 @@ export function formatDate(value: string, withTime = false): string {
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'medium',
-    timeZone: 'UTC',
+    timeZone: 'Asia/Bangkok',
     ...(withTime ? { timeStyle: 'short' } : {}),
   }).format(date);
 }

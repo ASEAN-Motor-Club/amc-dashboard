@@ -10,5 +10,17 @@ export const handle: Handle = async ({ event, resolve }) => {
   // One loader per request: layout, page loads and actions share the same
   // in-flight promise, so the JWT-scoped /me call happens exactly once.
   event.locals.me = createMeLoader(event.locals);
-  return resolve(event);
+  const response = await resolve(event);
+
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  response.headers.set('X-Frame-Options', 'DENY');
+
+  const contentType = response.headers.get('content-type') ?? '';
+  if (contentType.toLowerCase().startsWith('text/html') && !response.headers.has('cache-control')) {
+    response.headers.set('Cache-Control', 'private, no-store');
+  }
+
+  return response;
 };

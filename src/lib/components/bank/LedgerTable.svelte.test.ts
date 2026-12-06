@@ -93,6 +93,20 @@ it('CH-B-02 an empty page renders a message but keeps the controls', async () =>
   await expect.element(page.getByTestId('ledger-empty')).toHaveTextContent('No ledger entries');
 });
 
+it('preserves seriesDays query parameter across pagination and direction links', async () => {
+  await render(LedgerTable, { ...base, page: 2, hasMore: true, total: 120, seriesDays: 90 });
+
+  expect((page.getByTestId('ledger-prev').elements()[0] as Element).getAttribute('href')).toBe(
+    '/bank?page=1&limit=50&direction=all&series=90',
+  );
+  expect((page.getByTestId('ledger-next').elements()[0] as Element).getAttribute('href')).toBe(
+    '/bank?page=3&limit=50&direction=all&series=90',
+  );
+  expect(
+    (page.getByTestId('ledger-direction-credit').elements()[0] as Element).getAttribute('href'),
+  ).toBe('/bank?page=1&limit=50&direction=credit&series=90');
+});
+
 it('A11Y-TBL-04 ledger table has a name, column scopes and a keyboard-scrollable region', async () => {
   await render(LedgerTable, base);
 

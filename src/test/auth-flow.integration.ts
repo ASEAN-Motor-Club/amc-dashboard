@@ -10,10 +10,17 @@ import { resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ME_PAYLOAD, OTHER_PLAYER_CANARY } from './fixtures/dashboard';
-import { routeDiscordAuthorization, startMockBackend, type MockBackend } from './mock-backend';
+import {
+  routeDiscordAuthorization,
+  startMockBackend,
+  type MockBackend,
+  type MockBackendOptions,
+} from './mock-backend';
 import { TEST_SECRET, signedSession } from './session-fixture';
+import { CHARACTER_COOKIE, CHARACTER_COOKIE_V2, SESSION_COOKIE } from '../lib/server/session';
 
 let backend: MockBackend;
+const backendOptions: MockBackendOptions = {};
 let app: ChildProcess;
 let browser: Browser;
 let page: Page;
@@ -43,7 +50,7 @@ async function waitForServer(url: string, timeoutMs = 30_000): Promise<void> {
 }
 
 beforeAll(async () => {
-  backend = await startMockBackend();
+  backend = await startMockBackend(backendOptions);
   const port = await freePort();
   appUrl = `http://127.0.0.1:${port}`;
 
@@ -214,6 +221,64 @@ describe('dashboard auth (browser)', () => {
       expect(metrics.scrollWidth).toBe(metrics.clientWidth);
     } finally {
       await cdp.send('Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+    }
+  });
+
+  it('serves public 404 with security headers for unknown routes even when unauthenticated', async () => {
+    const response = await fetch(`${appUrl}/does-not-exist`, { redirect: 'manual' });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(response.headers.get('permissions-policy')).toBe(
+      'camera=(), microphone=(), geolocation=()',
+    );
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+  });
+
+  it('rejects GET /auth/logout and clears session and character cookies on POST /auth/logout', async () => {
+    const getRes = await fetch(`${appUrl}/auth/logout`, { redirect: 'manual' });
+    expect(getRes.status).toBe(405);
+
+    const session = signedSession();
+    const postRes = await fetch(`${appUrl}/auth/logout`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        cookie: `${session.name}=${encodeURIComponent(session.value)}`,
+      },
+    });
+    expect(postRes.status).toBe(303);
+    expect(new URL(postRes.headers.get('location') ?? '', appUrl).pathname).toBe('/');
+    const setCookies = postRes.headers.getSetCookie();
+    for (const cookieName of [SESSION_COOKIE, CHARACTER_COOKIE_V2, CHARACTER_COOKIE]) {
+      expect(
+        setCookies.some((c) => c.startsWith(`${cookieName}=`) && c.includes('Max-Age=0')),
+        cookieName,
+      ).toBe(true);
+    }
+  });
+
+  it('clears the session cookie and redirects to login when /me returns 401', async () => {
+    const session = signedSession();
+    backendOptions.meStatus = 401;
+    try {
+      const response = await fetch(`${appUrl}/bank`, {
+        redirect: 'manual',
+        headers: {
+          cookie: `${session.name}=${encodeURIComponent(session.value)}`,
+        },
+      });
+      expect(response.status).toBe(302);
+      const location = new URL(response.headers.get('location') ?? '', appUrl);
+      expect(location.pathname).toBe('/auth/login');
+      expect(location.searchParams.get('next')).toBe('/bank');
+      const setCookies = response.headers.getSetCookie();
+      expect(
+        setCookies.some((c) => c.startsWith(`${SESSION_COOKIE}=`) && c.includes('Max-Age=0')),
+      ).toBe(true);
+    } finally {
+      delete backendOptions.meStatus;
     }
   });
 });

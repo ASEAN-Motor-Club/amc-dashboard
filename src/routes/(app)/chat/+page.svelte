@@ -44,7 +44,9 @@
   let live = $state<ChatRow[]>([]);
   let local = $state<ChatRow[]>([]);
   let status = $state<'connecting' | 'live' | 'offline'>('connecting');
+  let reconnectNonce = $state(0);
   let logEl = $state<HTMLDivElement | null>(null);
+  let nearBottom = $state(true);
 
   let draft = $state('');
   let sending = $state(false);
@@ -186,34 +188,84 @@
     }
   }
 
-  onMount(() => {
-    const source = new EventSource('/chat/stream');
-    source.onopen = () => {
-      status = 'live';
-    };
-    source.onmessage = (event) => {
-      try {
-        const message = JSON.parse(event.data) as ChatRow;
-        if (!message.text) return;
-        live = [...live.slice(-199), message];
-      } catch {
-        // Ignore malformed frames; the stream keeps running.
-      }
-    };
-    source.onerror = () => {
-      // Stop retrying a stream the server rejected; history still renders.
-      status = 'offline';
-      source.close();
-    };
+  const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 15_000] as const;
+
+  function reconnectStream() {
+    status = 'connecting';
+    reconnectNonce += 1;
+  }
+
+  function onLogScroll() {
+    if (!logEl) return;
+    nearBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 60;
+  }
+
+  function jumpToLatest() {
+    if (!logEl) return;
+    logEl.scrollTop = logEl.scrollHeight;
+    nearBottom = true;
+  }
+
+  onMount(() => () => preview.dispose());
+
+  $effect(() => {
+    // Reconnect whenever the saved language changes or the user clicks Reconnect.
+    const _activeLanguage = languageState.saved;
+    const _nonce = reconnectNonce;
+    void _activeLanguage;
+    void _nonce;
+
+    let disposed = false;
+    let attempt = 0;
+    let source: EventSource | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    function openStream() {
+      if (disposed) return;
+      status = 'connecting';
+      source = new EventSource('/chat/stream');
+      source.onopen = () => {
+        attempt = 0;
+        status = 'live';
+      };
+      source.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data) as ChatRow;
+          if (!message.text) return;
+          live = [...live.slice(-199), message];
+        } catch {
+          // Ignore malformed frames; the stream keeps running.
+        }
+      };
+      source.onerror = () => {
+        source?.close();
+        source = null;
+        if (disposed) return;
+        if (attempt < RETRY_DELAYS_MS.length) {
+          const delay = RETRY_DELAYS_MS[attempt] ?? 15_000;
+          attempt += 1;
+          status = 'connecting';
+          retryTimer = setTimeout(openStream, delay);
+        } else {
+          status = 'offline';
+        }
+      };
+    }
+
+    openStream();
+
     return () => {
-      source.close();
-      preview.dispose();
+      disposed = true;
+      if (retryTimer !== null) clearTimeout(retryTimer);
+      source?.close();
     };
   });
 
-  // Follow new messages while the reader is at the bottom of the log.
+  // Follow new messages only while the reader is near the bottom of the log.
   $effect(() => {
-    if (messages.length && logEl) logEl.scrollTop = logEl.scrollHeight;
+    if (messages.length && logEl && nearBottom) {
+      logEl.scrollTop = logEl.scrollHeight;
+    }
   });
 
   // Tick the rate-limit countdown while one is active.
@@ -268,27 +320,39 @@
       status={data.chat.state === 'error' ? data.chat.status : undefined}
     />
   {:else}
-    <p
-      class="flex items-center gap-2 text-sm text-slate-400"
-      data-testid="chat-status"
-      role="status"
-    >
-      <span
-        class="inline-block h-2 w-2 rounded-full {status === 'live'
-          ? 'bg-emerald-400'
-          : status === 'connecting'
-            ? 'bg-amber-400'
-            : 'bg-slate-600'}"
-        aria-hidden="true"
-      ></span>
-      {#if status === 'live'}
-        Live · translating to {LANGUAGE_LABELS[languageState.selected]}
-      {:else if status === 'connecting'}
-        Connecting to live chat…
-      {:else}
-        Live updates unavailable — showing recent messages
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p
+        class="flex items-center gap-2 text-sm text-slate-400"
+        data-testid="chat-status"
+        role="status"
+      >
+        <span
+          class="inline-block h-2 w-2 rounded-full {status === 'live'
+            ? 'bg-emerald-400'
+            : status === 'connecting'
+              ? 'bg-amber-400'
+              : 'bg-slate-600'}"
+          aria-hidden="true"
+        ></span>
+        {#if status === 'live'}
+          Live · translating to {LANGUAGE_LABELS[languageState.selected]}
+        {:else if status === 'connecting'}
+          Connecting to live chat…
+        {:else}
+          Live updates unavailable — showing recent messages
+        {/if}
+      </p>
+      {#if status === 'offline'}
+        <button
+          type="button"
+          data-testid="chat-reconnect"
+          onclick={reconnectStream}
+          class="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
+        >
+          Reconnect
+        </button>
       {/if}
-    </p>
+    </div>
 
     {#if messages.length === 0}
       <EmptyState
@@ -296,9 +360,21 @@
         message="No chat yet. New messages appear here as players talk in game."
       />
     {:else}
-      <div class="max-h-[65vh] overflow-y-auto pr-1" bind:this={logEl}>
+      <div class="max-h-[65vh] overflow-y-auto pr-1" bind:this={logEl} onscroll={onLogScroll}>
         <ChatFeed {messages} {targetLanguage} />
       </div>
+      {#if !nearBottom}
+        <div class="flex justify-end">
+          <button
+            type="button"
+            data-testid="chat-jump-latest"
+            onclick={jumpToLatest}
+            class="rounded-md border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-200 hover:bg-slate-800"
+          >
+            Jump to latest
+          </button>
+        </div>
+      {/if}
     {/if}
   {/if}
 

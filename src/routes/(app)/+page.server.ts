@@ -37,7 +37,18 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
     };
   }
 
-  const { selectedCharacter } = await parent();
+  const { session, selectedCharacter } = await parent();
+  if (!session) {
+    return {
+      guest: true as const,
+      me: null,
+      summary: null,
+      streak: null,
+      bank: null,
+      deliveries: null,
+      jobs: null,
+    };
+  }
   const guid = selectedCharacter?.guid ?? null;
   const scoped = (base: string) => characterPath(base, guid);
 
