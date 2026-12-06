@@ -1,7 +1,9 @@
 export { adminEndpoints } from './admin';
 export { eventsEndpoints } from './events';
+export { govEndpoints } from './gov';
 export { powerEndpoints } from './power';
 export { presenceEndpoints } from './presence';
+export { radioEndpoints } from './radio';
 export { rescueEndpoints } from './rescue';
 export { settingsEndpoints } from './settings';
 export { socialEndpoints } from './social';

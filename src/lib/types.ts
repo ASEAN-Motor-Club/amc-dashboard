@@ -119,6 +119,8 @@ export interface BankResponse {
   ledger: LedgerEntry[];
   /** Live BankPolicy fraction, never the hardcoded in-game 2.2% string. */
   interest_rate: number;
+  repayment_rate?: number;
+  reject_ubi?: boolean;
 }
 
 /** Contract of GET /api/dashboard/bank/ledger (full, paginated). */
