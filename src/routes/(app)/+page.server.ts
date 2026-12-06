@@ -1,3 +1,7 @@
+import { socialEndpoints } from '$lib/api/endpoints/social';
+import type { EventListResponse } from '$lib/api/types/events';
+import type { RadioStateResponse } from '$lib/api/types/radio';
+import type { CommunityResponse } from '$lib/api/types/social';
 import { characterPath, dashboardFetch } from '$lib/server/api';
 import {
   CHARACTER_COOKIE,
@@ -34,6 +38,9 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
       bank: null,
       deliveries: null,
       jobs: null,
+      community: null,
+      radio: null,
+      events: null,
     };
   }
 
@@ -47,22 +54,41 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
       bank: null,
       deliveries: null,
       jobs: null,
+      community: null,
+      radio: null,
+      events: null,
     };
   }
   const guid = selectedCharacter?.guid ?? null;
   const scoped = (base: string) => characterPath(base, guid);
 
-  const [me, summary, streak, bank, deliveries, jobs] = await Promise.all([
-    locals.me(),
-    dashboardFetch<SummaryResponse>(scoped('/dashboard/summary'), locals),
-    // Account-wide by contract: no character in the query string.
-    dashboardFetch<StreakResponse>('/dashboard/streak', locals),
-    dashboardFetch<BankResponse>(scoped('/dashboard/bank'), locals),
-    dashboardFetch<DeliveriesResponse>(scoped('/dashboard/deliveries?days=30&limit=6'), locals),
-    dashboardFetch<JobsResponse>(scoped('/dashboard/jobs'), locals),
-  ]);
+  const [me, summary, streak, bank, deliveries, jobs, community, radio, events] = await Promise.all(
+    [
+      locals.me(),
+      dashboardFetch<SummaryResponse>(scoped('/dashboard/summary'), locals),
+      // Account-wide by contract: no character in the query string.
+      dashboardFetch<StreakResponse>('/dashboard/streak', locals),
+      dashboardFetch<BankResponse>(scoped('/dashboard/bank'), locals),
+      dashboardFetch<DeliveriesResponse>(scoped('/dashboard/deliveries?days=30&limit=6'), locals),
+      dashboardFetch<JobsResponse>(scoped('/dashboard/jobs'), locals),
+      dashboardFetch<CommunityResponse>(socialEndpoints.community(guid), locals),
+      dashboardFetch<RadioStateResponse>('/dashboard/radio', locals),
+      dashboardFetch<EventListResponse>('/dashboard/events', locals),
+    ],
+  );
 
-  return { guest: false as const, me, summary, streak, bank, deliveries, jobs };
+  return {
+    guest: false as const,
+    me,
+    summary,
+    streak,
+    bank,
+    deliveries,
+    jobs,
+    community,
+    radio,
+    events,
+  };
 };
 
 /** Selection lives in a signed cookie; the URL is never allowed to set identity. */

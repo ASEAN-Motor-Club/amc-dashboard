@@ -1,6 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state';
   import CharacterScope from '$lib/components/CharacterScope.svelte';
+  import ClubNewsCard from '$lib/components/cockpit/ClubNewsCard.svelte';
+  import CockpitEventsCard from '$lib/components/cockpit/CockpitEventsCard.svelte';
+  import CockpitRadioCard from '$lib/components/cockpit/CockpitRadioCard.svelte';
+  import QuickActionsDeck from '$lib/components/cockpit/QuickActionsDeck.svelte';
   import FetchError from '$lib/components/FetchError.svelte';
   import ActiveJobs from '$lib/components/home/ActiveJobs.svelte';
   import MoneyPanel from '$lib/components/home/MoneyPanel.svelte';
@@ -52,13 +56,17 @@
     (data.summary?.state === 'ok' ? data.summary.data.character_name : null) ??
       (data.bank?.state === 'ok' ? data.bank.data.character_name : null),
   );
+
+  const communityData = $derived(data.community?.state === 'ok' ? data.community.data : null);
+  const radioData = $derived(data.radio?.state === 'ok' ? data.radio.data : null);
+  const eventsData = $derived(data.events?.state === 'ok' ? data.events.data : null);
 </script>
 
 <svelte:head>
   <title>AMC Player Dashboard</title>
   <meta
     name="description"
-    content="Member-only dashboard for ASEAN Motor Club players: login streak, bank, deliveries, jobs and government record."
+    content="Member-only dashboard for ASEAN Motor Club players: login streak, bank, deliveries, jobs, events, radio, and community."
   />
 </svelte:head>
 
@@ -93,7 +101,7 @@
 {:else}
   <section class="mx-auto max-w-6xl space-y-6">
     <header class="space-y-1">
-      <p class="text-xs tracking-[0.2em] text-sky-300 uppercase">Overview</p>
+      <p class="text-xs tracking-[0.2em] text-sky-300 uppercase">Club Cockpit</p>
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 class="text-2xl font-semibold tracking-tight">Overview</h1>
         <p class="text-sm text-slate-400" data-testid="home-greeting">
@@ -115,6 +123,8 @@
 
     <div class="grid gap-4 lg:grid-cols-3">
       <div class="min-w-0 space-y-4 lg:col-span-2">
+        <QuickActionsDeck />
+
         {#if data.streak?.state === 'ok'}
           <StreakSummary streak={data.streak.data} />
         {:else if data.streak}
@@ -124,6 +134,11 @@
             status={data.streak.state === 'error' ? data.streak.status : undefined}
           />
         {/if}
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <CockpitEventsCard events={eventsData} />
+          <ClubNewsCard community={communityData} />
+        </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
           {#if data.deliveries?.state === 'ok'}
@@ -161,6 +176,8 @@
             status={data.bank.state === 'error' ? data.bank.status : undefined}
           />
         {/if}
+
+        <CockpitRadioCard radio={radioData} />
 
         {#if data.me?.state === 'ok'}
           <section class="card" aria-label="Your characters" data-testid="characters">
