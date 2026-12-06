@@ -72,7 +72,8 @@
     <div class="flex items-baseline justify-between gap-2 text-sm">
       <span class="text-slate-400">Next shield day</span>
       <span data-testid="streak-next-shield" class="text-slate-300 tabular-nums">
-        {streak.next_shield_in} of {streak.shield_every_days} login days
+        {streak.shield_every_days - streak.next_shield_in} of {streak.shield_every_days} days ({streak.next_shield_in}
+        left)
       </span>
     </div>
     <div

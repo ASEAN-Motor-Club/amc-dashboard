@@ -1,6 +1,9 @@
+import { presenceEndpoints } from '$lib/api/endpoints/presence';
+import type { PresenceResponse } from '$lib/api/types/presence';
 import { parseSeriesDays } from '$lib/charts';
 import { randomUUID } from 'node:crypto';
 import { characterPath, dashboardFetch } from '$lib/server/api';
+import { selectedCharacterGuid } from '$lib/server/character';
 import { parseLedgerDirection, parseLedgerLimit, parseLedgerPage } from '$lib/ledger';
 import {
   classifyWithdrawalFailure,
@@ -9,9 +12,7 @@ import {
   shouldPreserveAttemptId,
 } from '$lib/withdrawal';
 import type { BankResponse, LedgerResponse, SeriesResponse, WithdrawalResponse } from '$lib/types';
-import { CHARACTER_COOKIE_V2, isCharacterGuid, verifyCharacter } from '$lib/server/session';
 import { fail, redirect } from '@sveltejs/kit';
-import { getEnv } from '../../../env';
 import type { Actions, PageServerLoad } from './$types';
 
 // Everything is fetched through the server-side JWT client. Pagination comes
@@ -31,18 +32,25 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
     guid,
   );
 
-  const [bank, ledger, balanceSeries] = await Promise.all([
+  const [bank, ledger, balanceSeries, cashflowSeries, presence] = await Promise.all([
     dashboardFetch<BankResponse>(characterPath('/dashboard/bank', guid), locals),
     dashboardFetch<LedgerResponse>(ledgerPath, locals),
     dashboardFetch<SeriesResponse>(
       characterPath(`/dashboard/series?metric=bank_balance&days=${seriesDays}`, guid),
       locals,
     ),
+    dashboardFetch<SeriesResponse>(
+      characterPath(`/dashboard/series?metric=bank_cashflow&days=${seriesDays}`, guid),
+      locals,
+    ),
+    dashboardFetch<PresenceResponse>(presenceEndpoints.presence(guid), locals),
   ]);
   return {
     bank,
     ledger,
     balanceSeries,
+    cashflowSeries,
+    presence,
     query,
     seriesDays,
     // One id per form attempt. The hidden field echoes it back so a retry -
@@ -86,18 +94,7 @@ export const actions = {
 
     // Actions have no parent(): resolve the signed selection against the
     // memoised /me list, exactly as the layout does. A forged GUID is ignored.
-    const me = await locals.me();
-    const cookieGuid = verifyCharacter(cookies.get(CHARACTER_COOKIE_V2), getEnv().SESSION_SECRET);
-    const knownGuids =
-      me.state === 'ok'
-        ? me.data.characters
-            .map((character) => character.guid?.toLowerCase())
-            .filter((guid): guid is string => typeof guid === 'string' && isCharacterGuid(guid))
-        : [];
-    const characterGuid =
-      cookieGuid !== null && knownGuids.includes(cookieGuid.toLowerCase())
-        ? cookieGuid
-        : (knownGuids[0] ?? null);
+    const characterGuid = await selectedCharacterGuid(locals, cookies);
 
     const response = await dashboardFetch<WithdrawalResponse>('/dashboard/bank/withdraw', locals, {
       method: 'POST',

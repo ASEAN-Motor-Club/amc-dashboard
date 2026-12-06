@@ -21,7 +21,11 @@
       characterGuid={data.deliveries.data.character_guid}
       characterName={data.deliveries.data.character_name}
     />
-    <DeliveryTotals totals={data.deliveries.data.totals} days={data.days} />
+    <DeliveryTotals
+      totals={data.deliveries.data.totals}
+      days={data.days}
+      seriesDays={data.seriesDays}
+    />
 
     {#if data.series.state === 'ok'}
       <Card testid="delivery-earnings-bars" label="Delivery earnings series">
@@ -59,7 +63,10 @@
       />
     {/if}
 
-    <DeliveryTable deliveries={data.deliveries.data.deliveries} />
+    <DeliveryTable
+      deliveries={data.deliveries.data.deliveries}
+      totals={data.deliveries.data.totals}
+    />
   {:else}
     <FetchError
       state={data.deliveries.state === 'error' ? 'error' : data.deliveries.state}

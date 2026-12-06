@@ -65,20 +65,36 @@
       />
     {/if}
 
-    <WithdrawalForm balance={data.bank.data.balance} attemptId={data.attemptId} {form} />
+    <WithdrawalForm
+      balance={data.bank.data.balance}
+      attemptId={data.attemptId}
+      presence={data.presence.state === 'ok' ? data.presence.data : null}
+      {form}
+    />
 
-    {#if data.ledger.state === 'ok'}
+    {#if data.cashflowSeries.state === 'ok' || data.ledger.state === 'ok'}
+      {@const useCashflowSeries = data.cashflowSeries.state === 'ok'}
       <Card testid="bank-cashflow-bars" label="Bank cashflow series">
-        <h2 class="card-title">Daily cashflow</h2>
+        <h2 class="card-title">
+          Daily cashflow{useCashflowSeries ? ` · ${data.seriesDays} days` : ''}
+        </h2>
         <div class="mt-4">
           <BarChart
-            points={cashflowPoints(data.ledger.data.items)}
+            points={data.cashflowSeries.state === 'ok'
+              ? data.cashflowSeries.data.points
+              : data.ledger.state === 'ok'
+                ? cashflowPoints(data.ledger.data.items)
+                : []}
             title="Daily cashflow"
-            description="Net credits minus debits each day, derived from this page of the ledger"
+            description={useCashflowSeries
+              ? 'Net daily cashflow over the selected window'
+              : 'Net credits minus debits each day, derived from this page of the ledger'}
           />
         </div>
       </Card>
+    {/if}
 
+    {#if data.ledger.state === 'ok'}
       <LedgerTable
         items={data.ledger.data.items}
         page={data.query.page}
@@ -86,6 +102,7 @@
         total={data.ledger.data.total}
         direction={data.query.direction}
         hasMore={data.ledger.data.has_more}
+        seriesDays={data.seriesDays}
       />
     {:else}
       <FetchError

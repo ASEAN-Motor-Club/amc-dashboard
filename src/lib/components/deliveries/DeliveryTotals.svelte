@@ -3,7 +3,8 @@
   import { formatAmount } from '$lib/format';
   import type { DeliveryTotals as Totals } from '$lib/types';
 
-  let { totals, days }: { totals: Totals; days: number } = $props();
+  let { totals, days, seriesDays }: { totals: Totals; days: number; seriesDays?: number } =
+    $props();
 </script>
 
 <section aria-label="Delivery totals" class="card">
@@ -12,7 +13,7 @@
     <nav aria-label="Delivery window" class="flex flex-wrap gap-2">
       {#each DELIVERY_DAY_OPTIONS as option (option)}
         <a
-          href={`/deliveries?days=${option}`}
+          href={`/deliveries?days=${option}${seriesDays !== undefined ? `&series=${seriesDays}` : ''}`}
           data-testid="range-link"
           aria-current={option === days ? 'page' : undefined}
           class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option === days

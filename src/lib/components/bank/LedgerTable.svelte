@@ -11,6 +11,7 @@
     total,
     direction,
     hasMore,
+    seriesDays,
   }: {
     items: LedgerItem[];
     page: number;
@@ -18,13 +19,14 @@
     total: number;
     direction: LedgerDirection;
     hasMore: boolean;
+    seriesDays?: number;
   } = $props();
 
   const directions: LedgerDirection[] = ['all', 'debit', 'credit'];
 
   // Explicit query parts keep Prev/Next and the filters round-trippable.
   const href = (targetPage: number, targetDirection: LedgerDirection): string =>
-    `/bank?page=${targetPage}&limit=${limit}&direction=${targetDirection}`;
+    `/bank?page=${targetPage}&limit=${limit}&direction=${targetDirection}${seriesDays !== undefined ? `&series=${seriesDays}` : ''}`;
 
   const start = $derived(total === 0 ? 0 : (page - 1) * limit + 1);
   const end = $derived(total === 0 ? 0 : Math.min(page * limit, total));

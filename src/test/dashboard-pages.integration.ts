@@ -200,8 +200,8 @@ describe('bank page (browser)', () => {
 });
 
 describe('remaining dashboard pages (browser)', () => {
-  it('DEL-W-01 renders one delivery row per payload row and preserves the range', async () => {
-    await page.goto(`${appUrl}/deliveries?days=7`, { waitUntil: 'domcontentloaded' });
+  it('DEL-W-01 renders one delivery row per payload row and preserves the range and series', async () => {
+    await page.goto(`${appUrl}/deliveries?days=7&series=90`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Deliveries' }).waitFor({ state: 'visible' });
     expect(await page.getByTestId('delivery-row').count()).toBe(
       DELIVERIES_PAYLOAD.deliveries.length,
@@ -211,6 +211,7 @@ describe('remaining dashboard pages (browser)', () => {
     );
     const seven = page.getByTestId('range-link').filter({ hasText: '7 days' });
     expect(await seven.getAttribute('aria-current')).toBe('page');
+    expect(await seven.getAttribute('href')).toBe('/deliveries?days=7&series=90');
     await noCanary();
     assertScopedCall('deliveries');
   });
@@ -330,6 +331,10 @@ describe('remaining dashboard pages (browser)', () => {
     );
     await page.getByTestId('deprecated-filter').check();
     expect(await page.getByTestId('command-row').count()).toBe(COMMANDS_PAYLOAD.commands.length);
+    await page.getByTestId('command-search').fill('balance');
+    expect(await page.getByTestId('command-row').count()).toBe(1);
+    expect(await page.getByTestId('command-row').first().textContent()).toContain('/bank');
+    await page.getByTestId('command-search').fill('');
     await noCanary();
     assertScopedCall('commands');
   });
@@ -418,7 +423,7 @@ describe('login streak page (browser)', () => {
       STREAK_PAYLOAD.name_tag as string,
     );
     expect(await page.getByTestId('streak-next-shield').textContent()).toContain(
-      `${STREAK_PAYLOAD.next_shield_in} of ${STREAK_PAYLOAD.shield_every_days}`,
+      `${STREAK_PAYLOAD.shield_every_days - STREAK_PAYLOAD.next_shield_in} of ${STREAK_PAYLOAD.shield_every_days}`,
     );
     await noCanary();
 

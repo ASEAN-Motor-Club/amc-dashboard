@@ -130,37 +130,40 @@ describe('ledger pagination (CH-B-01, CH-B-02)', () => {
         ],
       },
     };
-    backend.requests.length = 0;
-    await page.goto(`${appUrl}/bank?page=2&limit=2&direction=credit`, {
-      waitUntil: 'domcontentloaded',
-    });
-    await page.getByTestId('ledger-row').first().waitFor({ state: 'visible' });
+    try {
+      backend.requests.length = 0;
+      await page.goto(`${appUrl}/bank?page=2&limit=2&direction=credit`, {
+        waitUntil: 'domcontentloaded',
+      });
+      await page.getByTestId('ledger-row').first().waitFor({ state: 'visible' });
 
-    const ledgerCalls = callsTo('/api/dashboard/bank/ledger');
-    expect(ledgerCalls.length).toBeGreaterThan(0);
-    const query = new URLSearchParams(ledgerCalls[0]?.query ?? '');
-    expect(query.get('page')).toBe('2');
-    expect(query.get('limit')).toBe('2');
-    expect(query.get('direction')).toBe('credit');
-    expect(query.get('character_guid')).toBe(GUID_DRIVER);
-    expect(ledgerCalls.every((call) => call.authorization?.startsWith('Bearer '))).toBe(true);
-    expect(await page.getByTestId('ledger-row').count()).toBe(1);
-    expect(await page.getByTestId('ledger-position').textContent()).toContain('of 3');
+      const ledgerCalls = callsTo('/api/dashboard/bank/ledger');
+      expect(ledgerCalls.length).toBeGreaterThan(0);
+      const query = new URLSearchParams(ledgerCalls[0]?.query ?? '');
+      expect(query.get('page')).toBe('2');
+      expect(query.get('limit')).toBe('2');
+      expect(query.get('direction')).toBe('credit');
+      expect(query.get('character_guid')).toBe(GUID_DRIVER);
+      expect(ledgerCalls.every((call) => call.authorization?.startsWith('Bearer '))).toBe(true);
+      expect(await page.getByTestId('ledger-row').count()).toBe(1);
+      expect(await page.getByTestId('ledger-position').textContent()).toContain('of 3');
 
-    // Client-side Next navigation must re-run the SSR load with the JWT —
-    // there is no browser-side backend fetch.
-    backend.requests.length = 0;
-    const next = page.getByTestId('ledger-next');
-    expect(await next.count()).toBe(0); // page 2 of 3 credits is the last page
-    const prev = page.getByTestId('ledger-prev');
-    expect(await prev.count()).toBe(1);
-    await prev.click();
-    await page.waitForURL('**/bank?page=1&limit=2&direction=credit');
-    await expect.poll(async () => page.getByTestId('ledger-row').count()).toBe(2);
-    const followUps = callsTo('/api/dashboard/bank/ledger');
-    expect(followUps.length).toBeGreaterThan(0);
-    expect(followUps.every((call) => call.authorization?.startsWith('Bearer '))).toBe(true);
-    delete responses.bank;
+      // Client-side Prev navigation must re-run the SSR load with the JWT and
+      // preserve the active series window.
+      backend.requests.length = 0;
+      const next = page.getByTestId('ledger-next');
+      expect(await next.count()).toBe(0); // page 2 of 3 credits is the last page
+      const prev = page.getByTestId('ledger-prev');
+      expect(await prev.count()).toBe(1);
+      await prev.click();
+      await page.waitForURL('**/bank?page=1&limit=2&direction=credit&series=30');
+      await expect.poll(async () => page.getByTestId('ledger-row').count()).toBe(2);
+      const followUps = callsTo('/api/dashboard/bank/ledger');
+      expect(followUps.length).toBeGreaterThan(0);
+      expect(followUps.every((call) => call.authorization?.startsWith('Bearer '))).toBe(true);
+    } finally {
+      delete responses.bank;
+    }
   });
 });
 

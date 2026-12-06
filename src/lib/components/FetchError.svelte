@@ -13,7 +13,7 @@
       case 'unauthorized':
         return `Sign in to view your ${resource}.`;
       case 'not_linked':
-        return 'Your Discord account is not linked to a player yet.';
+        return 'Your Discord account is not linked to a player yet. Run /verify in Discord to link your character.';
       case 'not_member':
         return 'Dashboard access requires club membership.';
       case 'error':
@@ -22,6 +22,11 @@
   }
 </script>
 
-<p role="alert" data-testid="fetch-error" class="state-error">
-  {message()}
-</p>
+<div role="alert" data-testid="fetch-error" class="state-error">
+  <span>{message()}</span>
+  {#if state === 'unauthorized'}
+    <a href="/auth/login" data-sveltekit-reload class="ml-2 underline hover:text-white">
+      Sign in again
+    </a>
+  {/if}
+</div>

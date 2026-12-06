@@ -10,7 +10,9 @@ it('STREAK-W-01 prints the streak, banked shield and live name tag', async () =>
   await expect.element(page.getByTestId('streak-current')).toHaveTextContent('9');
   await expect.element(page.getByTestId('streak-tag')).toHaveTextContent('L9');
   await expect.element(page.getByTestId('streak-shields')).toHaveTextContent('1 available');
-  await expect.element(page.getByTestId('streak-next-shield')).toHaveTextContent('5 of 7');
+  await expect
+    .element(page.getByTestId('streak-next-shield'))
+    .toHaveTextContent('2 of 7 days (5 left)');
   await expect.element(page.getByTestId('streak-claim')).toHaveTextContent('100,000');
   await expect.element(page.getByTestId('streak-last-claim')).toHaveTextContent('29 Nov 2026');
 

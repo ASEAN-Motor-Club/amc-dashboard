@@ -45,3 +45,22 @@ it('CH-D-02 an empty bar chart shows the shared empty state', async () => {
   expect(page.getByTestId('bar').elements()).toHaveLength(0);
   await expect.element(page.getByTestId('chart-empty')).toHaveTextContent('No chart data');
 });
+
+it('renders Y/X axis labels, zero baseline line and interactive readout on focus', async () => {
+  await render(BarChart, {
+    points,
+    title: 'Daily cashflow',
+    description: 'Net credits minus debits each day',
+  });
+
+  expect(page.getByTestId('bar-zero-line').elements()).toHaveLength(1);
+  await expect.element(page.getByTestId('chart-y-axis')).toHaveTextContent('9,500');
+  await expect.element(page.getByTestId('chart-y-axis')).toHaveTextContent('-2,500');
+  await expect.element(page.getByTestId('chart-y-axis')).toHaveTextContent('0');
+  await expect.element(page.getByTestId('chart-x-axis')).toHaveTextContent('27 Nov 2026');
+  await expect.element(page.getByTestId('chart-x-axis')).toHaveTextContent('28 Nov 2026');
+
+  const bars = page.getByTestId('bar').elements();
+  (bars[0] as SVGRectElement).dispatchEvent(new FocusEvent('focus'));
+  await expect.element(page.getByTestId('chart-readout')).toHaveTextContent('27 Nov 2026: -2,500');
+});

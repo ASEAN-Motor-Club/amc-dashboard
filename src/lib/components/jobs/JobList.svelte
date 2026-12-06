@@ -1,10 +1,17 @@
 <script lang="ts">
-  import { formatAmount, formatDate, progressPercent } from '$lib/format';
+  import { formatAmount, formatCountdown, formatDate, progressPercent } from '$lib/format';
   import type { ActiveJobOut, HistoryJobOut } from '$lib/types';
   import Table from '$lib/components/ui/Table.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
   let { active, history }: { active: ActiveJobOut[]; history: HistoryJobOut[] } = $props();
+
+  function routeSummary(sources: string[], destinations: string[]): string | null {
+    if (sources.length === 0 && destinations.length === 0) return null;
+    const from = sources.length > 0 ? sources.join(', ') : 'Any';
+    const to = destinations.length > 0 ? destinations.join(', ') : 'Any';
+    return `${from} → ${to}`;
+  }
 </script>
 
 <section aria-label="Active jobs" class="space-y-4">
@@ -13,17 +20,41 @@
     <EmptyState testid="jobs-empty" message="No active jobs." />
   {:else}
     {#each active as job (job.id)}
+      {@const jobTitle = job.name ?? `Job ${job.id}`}
+      {@const route = routeSummary(job.source_points, job.destination_points)}
       <article data-testid="active-job" class="card">
-        <div class="flex items-baseline justify-between gap-3">
-          <h3 class="font-medium">{job.name ?? `Job ${job.id}`}</h3>
-          <span class="text-xs text-slate-400">×{job.bonus_multiplier} bonus</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h3 class="font-medium">{jobTitle}</h3>
+          <div class="flex flex-wrap items-baseline gap-2 text-xs text-slate-400">
+            <span>×{job.bonus_multiplier} bonus</span>
+            <span aria-hidden="true">·</span>
+            <span>{formatCountdown(job.expired_at)}</span>
+          </div>
         </div>
+        {#if job.description}
+          <p class="mt-1 text-sm text-slate-300">{job.description}</p>
+        {/if}
+        {#if job.cargos.length > 0 || route}
+          <p class="mt-1.5 text-xs text-slate-400">
+            {#if job.cargos.length > 0}
+              <span>{job.cargos.join(', ')}</span>
+            {/if}
+            {#if job.cargos.length > 0 && route}
+              <span aria-hidden="true"> · </span>
+            {/if}
+            {#if route}
+              <span>{route}</span>
+            {/if}
+          </p>
+        {/if}
         <div class="mt-3 h-2 rounded bg-slate-800">
           <div
             data-testid="job-progress"
             class="h-2 rounded bg-sky-500"
             style={`width:${progressPercent(job.quantity_fulfilled, job.quantity_requested)}%`}
             role="progressbar"
+            aria-label={`Progress for ${jobTitle}`}
+            aria-valuemin={0}
             aria-valuenow={job.quantity_fulfilled}
             aria-valuemax={job.quantity_requested}
           ></div>
@@ -49,6 +80,7 @@
           <th scope="col">Latest</th>
           <th scope="col">Fulfilled</th>
           <th scope="col">Payment</th>
+          <th scope="col">Subsidy</th>
         </tr>
       </thead>
       <tbody>
@@ -58,6 +90,7 @@
             <td>{formatDate(row.latest_timestamp)}</td>
             <td class="tabular-nums">{formatAmount(row.fulfilled)}</td>
             <td class="tabular-nums">{formatAmount(row.payment)}</td>
+            <td class="tabular-nums">{formatAmount(row.subsidy)}</td>
           </tr>
         {/each}
       </tbody>

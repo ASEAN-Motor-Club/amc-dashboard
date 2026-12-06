@@ -2,6 +2,7 @@ import {
   CHARACTER_COOKIE,
   CHARACTER_COOKIE_V2,
   CHARACTER_TTL,
+  SESSION_COOKIE,
   cookieOptions,
   isCharacterGuid,
   signCharacter,
@@ -15,6 +16,16 @@ import type { LayoutServerLoad } from './$types';
 
 type SelectableCharacter = CharacterSummary & { guid: string };
 
+function redirectToLogin(url: URL): never {
+  // Never carry a failed-auth marker into `next`: after a successful login
+  // the callback would land on it again and bounce the user straight back
+  // to the login page.
+  const nextUrl = new URL(url);
+  nextUrl.searchParams.delete('auth');
+  const next = nextUrl.pathname + nextUrl.search;
+  redirect(302, `/auth/login?next=${encodeURIComponent(next)}`);
+}
+
 export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
   const authFailed = url.searchParams.get('auth') === 'failed';
   if (!locals.session || (authFailed && url.pathname === '/')) {
@@ -23,17 +34,18 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
     if (url.pathname === '/') {
       return { session: null, characters: [], selectedCharacter: null };
     }
-    // Never carry a failed-auth marker into `next`: after a successful login
-    // the callback would land on it again and bounce the user straight back
-    // to the login page.
-    const nextUrl = new URL(url);
-    nextUrl.searchParams.delete('auth');
-    const next = nextUrl.pathname + nextUrl.search;
-    redirect(302, `/auth/login?next=${encodeURIComponent(next)}`);
+    redirectToLogin(url);
   }
 
   const env = getEnv();
   const me = await locals.me();
+  if (me.state === 'unauthorized') {
+    cookies.delete(SESSION_COOKIE, { path: '/' });
+    if (url.pathname === '/') {
+      return { session: null, characters: [], selectedCharacter: null };
+    }
+    redirectToLogin(url);
+  }
   // Characters whose GUID is null (or malformed) have no stable identity:
   // they are excluded from the selector and can never become the selection.
   const selectable: SelectableCharacter[] =

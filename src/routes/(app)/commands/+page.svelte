@@ -9,6 +9,7 @@
   let { data }: { data: PageData } = $props();
   let category = $state('All');
   let includeDeprecated = $state(false);
+  let search = $state('');
 
   const categories = $derived([
     'All',
@@ -18,7 +19,7 @@
   ]);
   const shown = $derived(
     data.commands.state === 'ok'
-      ? visibleCommands(data.commands.data.commands, category, includeDeprecated)
+      ? visibleCommands(data.commands.data.commands, category, includeDeprecated, search)
       : [],
   );
 </script>
@@ -28,12 +29,22 @@
 <section class="mx-auto max-w-5xl space-y-6">
   <PageHeader
     title="Commands"
-    description="Read-only catalogue. Anything that changes game state stays in-game."
+    description="Commands that change game state stay in-game — except bank withdrawals and chat."
   />
 
   {#if data.commands.state === 'ok'}
     <Card>
       <div class="mb-4 flex flex-wrap items-center gap-4 text-sm">
+        <label class="flex items-center gap-2">
+          Search
+          <input
+            data-testid="command-search"
+            type="search"
+            bind:value={search}
+            placeholder="Filter by name, alias, or description…"
+            class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-100 placeholder:text-slate-400"
+          />
+        </label>
         <label class="flex items-center gap-2">
           Category
           <select

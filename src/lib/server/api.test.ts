@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dashboardFetch, characterPath, type RequestLocals } from './api';
+import { dashboardFetch, dashboardRequest, characterPath, type RequestLocals } from './api';
 import { GUID_ALT } from '../../test/fixtures/dashboard';
 
 const SESSION: RequestLocals = {
@@ -69,6 +69,54 @@ describe('dashboardFetch', () => {
       state: 'unauthorized',
     });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('does not collapse non-linking 403 responses into not_linked and passes timeout signal', async () => {
+    vi.stubEnv('PUBLIC_API_BASE', 'https://api.test.invalid/api');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ error: 'muted' }, 403))
+      .mockRejectedValueOnce(new DOMException('Aborted', 'TimeoutError'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(dashboardFetch('/dashboard/chat', SESSION)).resolves.toEqual({
+      state: 'error',
+      status: 403,
+      code: 'muted',
+    });
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+
+    await expect(dashboardFetch('/dashboard/chat', SESSION)).resolves.toEqual({
+      state: 'error',
+      status: 502,
+    });
+  });
+});
+
+describe('dashboardRequest', () => {
+  it('returns 502 on malformed 2xx JSON and succeeds on 204', async () => {
+    vi.stubEnv('PUBLIC_API_BASE', 'https://api.test.invalid/api');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('<html>Bad Gateway</html>', {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(dashboardRequest('/dashboard/chat', SESSION)).resolves.toEqual({
+      state: 'error',
+      status: 502,
+    });
+    await expect(dashboardRequest('/dashboard/chat', SESSION)).resolves.toEqual({
+      state: 'ok',
+      status: 204,
+      data: undefined,
+    });
   });
 });
 

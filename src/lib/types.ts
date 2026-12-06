@@ -169,6 +169,7 @@ export interface SeriesResponse {
 
 /** Contract of GET /api/dashboard/deliveries. */
 export interface DeliveryOut {
+  id?: number;
   timestamp: string;
   character: string | null;
   cargo: string;
