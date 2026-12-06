@@ -43,6 +43,12 @@
       </dd>
     </div>
     <div>
+      <dt class="text-slate-400">Repayment rate</dt>
+      <dd data-testid="bank-repayment-rate" class="mt-0.5 font-medium tabular-nums">
+        {formatPercent(bank.repayment_rate ?? 0)}
+      </dd>
+    </div>
+    <div>
       <dt class="text-slate-400">Daily interest rate</dt>
       <dd data-testid="bank-interest-rate" class="mt-0.5 font-medium tabular-nums">
         {formatPercent(bank.interest_rate)}
