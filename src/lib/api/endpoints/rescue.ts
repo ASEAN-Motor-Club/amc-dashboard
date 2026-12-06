@@ -10,8 +10,6 @@ export const rescueEndpoints = {
     withCharacter('/dashboard/police', characterGuid),
   assistanceStatus: (characterGuid: string | null = null) =>
     withCharacter('/dashboard/assistance/status', characterGuid),
-  refuelQuote: (characterGuid: string | null = null) =>
-    withCharacter('/dashboard/assistance/refuel-quote', characterGuid),
   refuel: () => '/dashboard/assistance/refuel',
   repair: () => '/dashboard/assistance/repair',
 } as const;

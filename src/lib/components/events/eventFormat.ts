@@ -103,12 +103,14 @@ export function repairErrorMessage(code: string | undefined): string {
     case 'offline':
       return 'Your character must be online in game to request a repair.';
     case 'not_in_event':
+    case 'not_in_active_event':
     case 'forbidden':
       return 'You must be inside an active event to use in-event repair.';
     case 'no_vehicle':
       return 'No usable vehicle found to repair.';
     case 'rate_limited':
     case 'cooldown':
+    case 'repair_in_progress':
       return 'Repair is on cooldown — please wait before trying again.';
     case 'not_implemented':
       return 'Repair service is not available on this server yet.';

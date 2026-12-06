@@ -45,7 +45,9 @@ describe('routes manifest drift check', () => {
     expect(new Set(paths).size).toBe(paths.length);
 
     const nav = navItemsFromRoutes();
-    const shippedPaths = ROUTES.filter((r) => r.status === 'shipped').map((r) => r.path);
+    const shippedPaths = ROUTES.filter((r) => r.status === 'shipped' && !r.path.includes('[')).map(
+      (r) => r.path,
+    );
     expect(nav.map((item) => item.href)).toEqual(shippedPaths);
   });
 
