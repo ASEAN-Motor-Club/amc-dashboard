@@ -1,5 +1,7 @@
 export type EventLegality = 'legal' | 'illegal';
 
+export type EventControlAction = 'setup' | 'countdown' | 'grid' | 'staggered';
+
 export type EventsTabId = 'live' | 'upcoming' | 'past' | 'championships';
 
 export interface EventTTClassSummary {
@@ -216,4 +218,21 @@ export interface ChampionshipTeamStanding {
   team_id: number | null;
   team_tag: string | null;
   team_name: string | null;
+}
+
+export interface EventControlResponse {
+  status: string;
+  action: EventControlAction;
+  event_id: number;
+  event_guid: string;
+  detail: Record<string, unknown>;
+}
+
+export interface DashboardStreamSnapshot {
+  active_rescue_count: number;
+  active_event_count: number;
+  character_name: string | null;
+  character_guid: string | null;
+  timestamp: string;
+  event?: Record<string, unknown> | null;
 }

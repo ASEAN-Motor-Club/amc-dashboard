@@ -118,3 +118,26 @@ export function repairErrorMessage(code: string | undefined): string {
       return 'Could not request vehicle repair right now. Please try again.';
   }
 }
+
+export function eventControlErrorMessage(code: string | undefined): string {
+  switch (code) {
+    case 'forbidden':
+      return 'Only the event host or an admin can control this event.';
+    case 'invalid_countdown_seconds':
+      return 'Countdown duration must be between 3 and 30 seconds.';
+    case 'invalid_stagger_delay':
+      return 'Staggered delay must be between 1 and 60 seconds.';
+    case 'missing_race_setup':
+      return 'This event has no race setup configured for that action.';
+    case 'invalid_grid_order':
+      return 'Could not resolve a finished classification from that previous event ID.';
+    case 'mod_unavailable':
+      return 'Mod server control bridge is not configured on this server.';
+    case 'game_server_unavailable':
+      return 'Game server API is not configured on this server.';
+    case 'mod_request_failed':
+      return 'The game mod rejected or timed out on that control command.';
+    default:
+      return 'Could not execute event control command. Please try again.';
+  }
+}
