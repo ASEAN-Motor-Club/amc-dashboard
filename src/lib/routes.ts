@@ -97,7 +97,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Finance',
     gate: 'member',
     phase: '01b',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Government
@@ -117,7 +117,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Government',
     gate: 'member',
     phase: '02b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/supply-chain',
@@ -126,7 +126,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Government',
     gate: 'member',
     phase: '02b',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/supply-chain/[id]',
@@ -135,7 +135,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Government',
     gate: 'member',
     phase: '02b',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Work
@@ -231,7 +231,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Events',
     gate: 'member',
     phase: '06',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/events/[id]',
@@ -240,7 +240,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Events',
     gate: 'member',
     phase: '06',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/events/[id]/control',
@@ -260,7 +260,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Assistance',
     gate: 'member',
     phase: '02a',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/rescue',
@@ -278,7 +278,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Assistance',
     gate: 'police_or_admin',
     phase: '05',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Community
@@ -289,7 +289,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Community',
     gate: 'member',
     phase: '01d',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/chat',

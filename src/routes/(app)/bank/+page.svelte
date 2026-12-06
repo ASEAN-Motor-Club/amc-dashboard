@@ -1,7 +1,8 @@
 <script lang="ts">
   import BankSummary from '$lib/components/bank/BankSummary.svelte';
   import LedgerTable from '$lib/components/bank/LedgerTable.svelte';
-  import WithdrawalForm from '$lib/components/bank/WithdrawalForm.svelte';
+  import MoneyDesk from '$lib/components/bank/MoneyDesk.svelte';
+  import RatesCard from '$lib/components/bank/RatesCard.svelte';
   import BarChart from '$lib/components/charts/BarChart.svelte';
   import LineChart from '$lib/components/charts/LineChart.svelte';
   import CharacterScope from '$lib/components/CharacterScope.svelte';
@@ -65,8 +66,14 @@
       />
     {/if}
 
-    <WithdrawalForm
-      balance={data.bank.data.balance}
+    <RatesCard
+      savingRate={data.bank.data.saving_rate}
+      repaymentRate={data.bank.data.repayment_rate ?? 0}
+      {form}
+    />
+
+    <MoneyDesk
+      bank={data.bank.data}
       attemptId={data.attemptId}
       presence={data.presence.state === 'ok' ? data.presence.data : null}
       {form}

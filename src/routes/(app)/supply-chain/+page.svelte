@@ -1,6 +1,9 @@
 <script lang="ts">
-  import Card from '$lib/components/ui/Card.svelte';
+  import FetchError from '$lib/components/FetchError.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
+  import { formatCountdown, formatDate } from '$lib/format';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -9,8 +12,44 @@
 <svelte:head><title>Supply chain · AMC Player Dashboard</title></svelte:head>
 
 <section class="mx-auto max-w-5xl space-y-6">
-  <PageHeader title="Supply chain" description="Active and past supply-chain events." />
-  <Card>
-    <p class="text-sm text-slate-400">Ships in phase {data.phase}.</p>
-  </Card>
+  <PageHeader
+    title="Supply chain"
+    description="Active and upcoming club-wide supply-chain mobilization events."
+  />
+
+  {#if data.events.state === 'ok'}
+    {#if data.events.data.length === 0}
+      <EmptyState
+        testid="supply-chain-empty"
+        message="No active or upcoming supply-chain events right now."
+      />
+    {:else}
+      <div class="grid gap-4 md:grid-cols-2" data-testid="supply-chain-list">
+        {#each data.events.data as event (event.id)}
+          <a
+            href={`/supply-chain/${event.id}`}
+            data-testid="supply-chain-card"
+            class="card block space-y-3 transition hover:border-slate-700 hover:bg-slate-900"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <h2 class="card-title text-slate-100">{event.name}</h2>
+              <StatusBadge
+                tone={event.is_active ? 'ok' : 'info'}
+                label={event.is_active ? 'Active' : 'Upcoming'}
+              />
+            </div>
+            <p class="text-xs text-slate-400">
+              {formatDate(event.start_at, true)} – {formatDate(event.end_at, true)}
+            </p>
+            <div class="flex items-center justify-between text-xs text-sky-300">
+              <span>{formatCountdown(event.end_at)}</span>
+              <span>View objectives &amp; leaderboard →</span>
+            </div>
+          </a>
+        {/each}
+      </div>
+    {/if}
+  {:else}
+    <FetchError state="error" status={data.events.status} resource="supply-chain events" />
+  {/if}
 </section>
