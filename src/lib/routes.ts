@@ -249,7 +249,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Events',
     gate: 'event_staff',
     phase: '08',
-    status: 'stub',
+    status: 'shipped',
   },
 
   // Assistance
@@ -365,7 +365,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Ops',
     gate: 'admin',
     phase: '07',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/admin/players',
@@ -374,7 +374,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Ops',
     gate: 'admin',
     phase: '07',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/admin/world',
@@ -383,7 +383,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Ops',
     gate: 'admin',
     phase: '07',
-    status: 'stub',
+    status: 'shipped',
   },
   {
     path: '/admin/economy',
@@ -392,7 +392,7 @@ export const ROUTES: readonly RouteEntry[] = [
     group: 'Ops',
     gate: 'admin',
     phase: '07',
-    status: 'stub',
+    status: 'shipped',
   },
 ];
 

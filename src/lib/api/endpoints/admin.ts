@@ -1,3 +1,9 @@
+export interface AdminAuditQueryOptions {
+  limit?: number;
+  action?: string;
+  outcome?: string;
+}
+
 export const adminEndpoints = {
   summary: () => '/dashboard/admin/summary',
   players: (q?: string) =>
@@ -15,5 +21,15 @@ export const adminEndpoints = {
   worldSpawn: () => '/dashboard/admin/world/spawn',
   worldRemove: () => '/dashboard/admin/world/remove',
   economy: () => '/dashboard/admin/economy',
-  audit: (limit = 50) => `/dashboard/admin/audit?limit=${limit}`,
+  audit: (opts: number | AdminAuditQueryOptions = 50) => {
+    const params = new URLSearchParams();
+    if (typeof opts === 'number') {
+      params.set('limit', String(opts));
+    } else {
+      params.set('limit', String(opts.limit ?? 50));
+      if (opts.action?.trim()) params.set('action', opts.action.trim());
+      if (opts.outcome?.trim()) params.set('outcome', opts.outcome.trim());
+    }
+    return `/dashboard/admin/audit?${params.toString()}`;
+  },
 } as const;

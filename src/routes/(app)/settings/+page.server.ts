@@ -1,8 +1,11 @@
 import { settingsEndpoints } from '$lib/api/endpoints';
 import type { PlayerAccountResponse } from '$lib/api/types/settings';
+import { LOCALE_COOKIE, normalizeLocale } from '$lib/i18n';
 import { dashboardFetch, dashboardRequest } from '$lib/server/api';
+import { CHARACTER_TTL, cookieOptions } from '$lib/server/session';
 import type { SettingsResponse } from '$lib/types';
 import { fail, redirect } from '@sveltejs/kit';
+import { getEnv, isSecureOrigin } from '../../../env';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -12,7 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions = {
-  language: async ({ locals, request }) => {
+  language: async ({ cookies, locals, request }) => {
     if (!locals.session) redirect(302, '/auth/login');
     const formData = await request.formData();
     const raw = formData.get('language');
@@ -36,6 +39,14 @@ export const actions = {
       return fail(status >= 400 ? status : 400, {
         action: 'language' as const,
         error: response.state === 'error' ? (response.code ?? 'language_failed') : 'unauthorized',
+      });
+    }
+
+    if (cookies) {
+      const env = getEnv();
+      cookies.set(LOCALE_COOKIE, normalizeLocale(response.data.language), {
+        ...cookieOptions(isSecureOrigin(env.DASHBOARD_PUBLIC_URL), CHARACTER_TTL),
+        httpOnly: false,
       });
     }
 
