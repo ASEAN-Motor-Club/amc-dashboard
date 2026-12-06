@@ -1,17 +1,22 @@
 <script lang="ts">
+  import { groupLabelKey, normalizeLocale, t } from '$lib/i18n';
   import type { NavGroup } from '$lib/routes';
 
   let {
     groups,
     current = '',
     collapsed = false,
+    locale = 'en',
     onToggleCollapse,
   }: {
     groups: NavGroup[];
     current?: string;
     collapsed?: boolean;
+    locale?: string | null;
     onToggleCollapse?: () => void;
   } = $props();
+
+  const activeLocale = $derived(normalizeLocale(locale));
 
   /** `/` is exact; every other section also owns its child routes. */
   function isActive(href: string): boolean {
@@ -38,7 +43,11 @@
       type="button"
       onclick={onToggleCollapse}
       aria-expanded={!collapsed}
-      aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      aria-label={t(
+        activeLocale,
+        collapsed ? 'shell.expandSidebar' : 'shell.collapseSidebar',
+        collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+      )}
       class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-slate-800 hover:text-slate-100"
     >
       <svg
@@ -55,12 +64,13 @@
   </div>
 
   <nav
-    aria-label="Dashboard sections"
+    aria-label={t(activeLocale, 'shell.dashboardSections', 'Dashboard sections')}
     data-testid="dashboard-nav"
     class="flex-1 space-y-5 overflow-y-auto px-2.5 py-4 text-sm"
   >
     {#each groups as group (group.group)}
       {@const headingId = `sidebar-group-${group.group.toLowerCase()}`}
+      {@const groupLabel = t(activeLocale, groupLabelKey(group.group), group.group)}
       <div role="group" aria-labelledby={headingId}>
         <p
           id={headingId}
@@ -68,17 +78,18 @@
             ? 'sr-only'
             : 'mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase'}
         >
-          {group.group}
+          {groupLabel}
         </p>
         <ul class="space-y-1">
           {#each group.items as item (item.path)}
             {@const active = isActive(item.path)}
+            {@const itemLabel = t(activeLocale, item.labelKey, item.label)}
             <li>
               <a
                 href={item.path}
                 aria-current={active ? 'page' : undefined}
                 data-testid="nav-link"
-                title={collapsed ? item.label : undefined}
+                title={collapsed ? itemLabel : undefined}
                 class="flex items-center gap-2.5 rounded-md px-2.5 py-2 font-medium transition {active
                   ? 'bg-sky-400 text-sky-950'
                   : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-100'} {collapsed
@@ -92,11 +103,11 @@
                       ? 'bg-sky-950/15 text-sky-950'
                       : 'bg-slate-800 text-slate-300'}"
                   >
-                    {badgeText(item.label)}
+                    {badgeText(itemLabel)}
                   </span>
-                  <span class="sr-only">{item.label}</span>
+                  <span class="sr-only">{itemLabel}</span>
                 {:else}
-                  <span class="truncate">{item.label}</span>
+                  <span class="truncate">{itemLabel}</span>
                 {/if}
               </a>
             </li>
