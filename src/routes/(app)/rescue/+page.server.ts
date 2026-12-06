@@ -1,8 +1,6 @@
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
-  return {
-    stub: true as const,
-    phase: '05',
-  };
+  redirect(301, '/assistance');
 };
