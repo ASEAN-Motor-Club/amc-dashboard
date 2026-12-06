@@ -58,3 +58,63 @@ it('A11Y-TBL-02 the command catalogue has real column headers with scopes', asyn
   ]);
   expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true);
 });
+
+it('renders overloaded commands with duplicate names and leading slashes without crashing', async () => {
+  const overloaded = [
+    {
+      command: '/bank',
+      aliases: ['/bank', '/balance'],
+      description: 'Access your bank account',
+      category: 'Finance',
+      deprecated: false,
+      webPanel: '/bank',
+    },
+    {
+      command: '/teleport',
+      aliases: ['/teleport', '/tp'],
+      description: 'Teleport to a location',
+      category: 'Teleportation',
+      deprecated: false,
+      webPanel: null,
+    },
+    {
+      command: '/teleport',
+      aliases: ['/teleport', '/tp'],
+      description: 'Teleport to coordinates (Admin Only)',
+      category: 'Teleportation',
+      deprecated: false,
+      webPanel: null,
+    },
+    {
+      command: '/power setup',
+      aliases: ['/power setup'],
+      description: 'Dyno an exact engine + intake + turbo build',
+      category: 'Vehicle Management',
+      deprecated: false,
+      webPanel: null,
+    },
+    {
+      command: '/power setup',
+      aliases: ['/power setup'],
+      description: 'Dyno an exact engine + intake + turbo build',
+      category: 'Vehicle Management',
+      deprecated: false,
+      webPanel: null,
+    },
+  ];
+
+  await render(CommandTable, { commands: overloaded });
+
+  const rows = page.getByTestId('command-row').elements();
+  expect(rows).toHaveLength(overloaded.length);
+  const firstCell = rows[0]!.querySelector('td')?.textContent ?? '';
+  expect(firstCell).toContain('/bank');
+  expect(firstCell).toContain('/balance');
+  expect(firstCell).not.toContain('//');
+  expect(
+    page
+      .getByTestId('web-badge')
+      .elements()
+      .map((b) => b.getAttribute('href')),
+  ).toEqual(['/bank']);
+});
