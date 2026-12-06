@@ -105,7 +105,7 @@
       {#if gov.recent.length === 0}
         <EmptyState testid="gov-recent-empty" message="No recent contribution events." />
       {:else}
-        {#each gov.recent as event (event.timestamp)}
+        {#each gov.recent as event, index (`${event.timestamp}:${index}`)}
           <p data-testid="gov-event" class="mt-2 text-sm text-slate-400">
             {formatDate(event.timestamp, true)} · {formatAmount(event.contribution)}
           </p>

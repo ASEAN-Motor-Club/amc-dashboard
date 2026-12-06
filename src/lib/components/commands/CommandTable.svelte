@@ -12,6 +12,18 @@
       : webPanel;
     return path.startsWith('/') ? path : `/${path}`;
   }
+
+  /** Backend command names already carry a leading slash (e.g. "/bank"). */
+  function formatCommandName(name: string): string {
+    return name.startsWith('/') ? name : `/${name}`;
+  }
+
+  function extraAliases(command: DashboardCommand): string[] {
+    const primary = formatCommandName(command.command).toLowerCase();
+    return command.aliases
+      .map(formatCommandName)
+      .filter((alias) => alias.toLowerCase() !== primary);
+  }
 </script>
 
 {#if commands.length === 0}
@@ -27,9 +39,17 @@
       </tr>
     </thead>
     <tbody>
-      {#each commands as command (command.command)}
+      {#each commands as command, index (`${command.command}:${index}`)}
+        {@const aliases = extraAliases(command)}
         <tr data-testid="command-row">
-          <td class="font-medium">/{command.command}</td>
+          <td class="font-medium">
+            {formatCommandName(command.command)}
+            {#if aliases.length > 0}
+              <span class="block text-xs font-normal text-slate-400">
+                Aliases: {aliases.join(', ')}
+              </span>
+            {/if}
+          </td>
           <td class="text-slate-400">{command.category}</td>
           <td>{command.description}</td>
           <td>

@@ -111,7 +111,7 @@
         </tr>
       </thead>
       <tbody>
-        {#each points as point (point.date)}
+        {#each points as point, index (`${point.date}:${index}`)}
           <tr>
             <td>{point.date}</td>
             <td>{point.value}</td>
