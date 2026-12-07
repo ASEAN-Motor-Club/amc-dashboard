@@ -203,6 +203,11 @@ export interface DeliveriesResponse {
   deliveries: DeliveryOut[];
 }
 
+export interface JobContributorOut {
+  character_name: string;
+  quantity: number;
+}
+
 /** Contract of GET /api/dashboard/jobs. */
 export interface ActiveJobOut {
   id: number;
@@ -217,6 +222,13 @@ export interface ActiveJobOut {
   source_points: string[];
   destination_points: string[];
   description: string | null;
+  rp_mode?: boolean;
+  template_id?: number | null;
+  template_name?: string | null;
+  escrowed_amount?: number;
+  active_workers?: string[];
+  in_transit_count?: number;
+  contributors?: JobContributorOut[];
 }
 
 export interface HistoryJobOut {

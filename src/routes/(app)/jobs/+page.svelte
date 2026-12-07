@@ -35,13 +35,6 @@
     {@const treasuryEq = jobsData.treasury_equilibrium ?? 0}
     {@const subsidies = jobsData.subsidies ?? []}
     {@const templates = jobsData.templates ?? []}
-    {@const crewJobs = jobsData.active.filter(
-      (j) =>
-        (j.active_workers?.length ?? 0) > 0 ||
-        j.rp_mode ||
-        j.template_name ||
-        (j.escrowed_amount ?? 0) > 0,
-    )}
 
     <CharacterScope
       characterGuid={jobsData.character_guid}
@@ -84,36 +77,6 @@
     </Card>
 
     <JobList active={jobsData.active} history={jobsData.history} />
-
-    {#if crewJobs.length > 0}
-      <Card title="Active Crew & Job Flags" testid="jobs-crew-card">
-        <div class="grid gap-3 sm:grid-cols-2">
-          {#each crewJobs as job (job.id)}
-            <div class="border-accent bg-panel border-l-2 p-3 text-sm">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-fg font-medium">{job.name ?? `Job ${job.id}`}</span>
-                <div class="flex flex-wrap gap-1">
-                  {#if job.rp_mode}
-                    <StatusBadge tone="info">RP Mode</StatusBadge>
-                  {/if}
-                  {#if (job.escrowed_amount ?? 0) > 0}
-                    <StatusBadge tone="ok">Ministry Funded</StatusBadge>
-                  {/if}
-                </div>
-              </div>
-              {#if job.template_name}
-                <p class="text-fg-muted mt-1 text-xs">Template: {job.template_name}</p>
-              {/if}
-              {#if (job.active_workers?.length ?? 0) > 0}
-                <p class="text-info mt-1 font-mono text-xs tabular-nums">
-                  Working: {job.active_workers?.join(', ')} ({job.in_transit_count ?? 0} in transit)
-                </p>
-              {/if}
-            </div>
-          {/each}
-        </div>
-      </Card>
-    {/if}
 
     <!-- Active Cargo Subsidies -->
     <Card title="Active Cargo Subsidies" testid="jobs-subsidies-card">

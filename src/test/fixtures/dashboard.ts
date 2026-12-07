@@ -218,6 +218,14 @@ export const JOBS_PAYLOAD: JobsResponse = {
       source_points: ['Bangkok Depot'],
       destination_points: ['Chiang Mai Depot'],
       description: 'Run supplies up to the airport.',
+      rp_mode: true,
+      escrowed_amount: 10_000,
+      active_workers: ['TestDriver', 'SecondAlt'],
+      in_transit_count: 3,
+      contributors: [
+        { character_name: 'TestDriver', quantity: 25 },
+        { character_name: 'SecondAlt', quantity: 15 },
+      ],
     },
     {
       id: 22,
@@ -232,6 +240,7 @@ export const JOBS_PAYLOAD: JobsResponse = {
       source_points: ['Phuket Depot'],
       destination_points: ['Bangkok Depot'],
       description: null,
+      contributors: [{ character_name: 'IslandHauler', quantity: 30 }],
     },
   ],
   history: [
