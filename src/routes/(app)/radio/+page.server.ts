@@ -10,6 +10,7 @@ import { selectedCharacterGuid } from '$lib/server/character';
 import type { Actions, PageServerLoad } from './$types';
 
 const MAX_QUERY_LENGTH = 200;
+const RADIO_QUEUE_TIMEOUT_MS = 55_000;
 
 export const load: PageServerLoad = async ({ locals, parent }) => {
   const { selectedCharacter, capabilities } = await parent();
@@ -76,6 +77,7 @@ export const actions = {
     const characterGuid = await selectedCharacterGuid(locals, cookies);
     const result = await dashboardRequest<RadioActionResponse>(radioEndpoints.request(), locals, {
       method: 'POST',
+      timeoutMs: RADIO_QUEUE_TIMEOUT_MS,
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         character_guid: characterGuid,
@@ -149,6 +151,7 @@ export const actions = {
       locals,
       {
         method: 'POST',
+        timeoutMs: RADIO_QUEUE_TIMEOUT_MS,
       },
     );
     if (result.state !== 'ok') {
