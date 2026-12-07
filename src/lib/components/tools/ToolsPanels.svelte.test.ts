@@ -1,5 +1,5 @@
 import { page } from '@vitest/browser/context';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { PowerPartsResponse, PowerSetupResponse, PowerVehicle } from '$lib/api/types/power';
 import type { TravelPointsResponse } from '$lib/api/types/travel';
@@ -111,6 +111,10 @@ const INITIAL_SETUP: PowerSetupResponse = {
   ],
 };
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('Tools UI components', () => {
   it('renders PowerCalculator dyno output and disables induction for EV', async () => {
     await render(PowerCalculator, {
@@ -195,5 +199,58 @@ describe('Tools UI components', () => {
     await expect.element(page.getByTestId('status-roster-table')).toBeVisible();
     await page.getByTestId('status-roster-search').fill('Alice');
     await expect.element(page.getByTestId('status-roster-table')).toHaveTextContent('Alice');
+  });
+
+  it('switches StatusTelemetry window via /status/history without preload storms', async () => {
+    const seen: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        seen.push(url);
+        return new Response(
+          JSON.stringify([
+            {
+              timestamp: '2026-12-07T00:00:00Z',
+              num_players: 12,
+              fps: 28,
+              used_memory: 3 * 1024 ** 3,
+              fd_total: 420,
+              fd_max_num: 340,
+            },
+          ]),
+          { status: 200 },
+        );
+      }),
+    );
+
+    await render(StatusTelemetry, {
+      hours: 24,
+      latestStatus: { state: 'empty' },
+      history: {
+        state: 'ok',
+        data: [
+          {
+            timestamp: '2026-12-06T12:00:00Z',
+            num_players: 2,
+            fps: 30,
+            used_memory: 2 * 1024 ** 3,
+            fd_total: 400,
+            fd_max_num: 320,
+          },
+        ],
+      },
+      players: { state: 'ok', data: [] },
+      activeEvents: { state: 'ok', data: [] },
+    });
+
+    const link72 = page.getByRole('link', { name: '72h' });
+    await expect.element(link72).toHaveAttribute('data-sveltekit-preload-data', 'off');
+    await link72.click();
+
+    await expect.element(page.getByTestId('status-players-chart-card')).toHaveTextContent('(72h)');
+    await expect.element(page.getByTestId('status-history-table')).toHaveTextContent('12');
+    expect(seen).toEqual(['/status/history?hours=72']);
   });
 });

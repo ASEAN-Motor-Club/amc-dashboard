@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { invalidateAll } from '$app/navigation';
+  import { invalidateAll, replaceState } from '$app/navigation';
   import FetchError from '$lib/components/FetchError.svelte';
   import LineChart from '$lib/components/charts/LineChart.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -46,9 +46,23 @@
 
   let playerQuery = $state('');
   let refreshing = $state(false);
+  // svelte-ignore state_referenced_locally
+  let activeHours = $state<StatusWindowHours>(hours);
+  // svelte-ignore state_referenced_locally
+  let activeHistory = $state<FetchOutcome<ServerStatusSample[]>>(history);
+  let windowAbort: AbortController | null = null;
 
-  const playerSeries = $derived(history.state === 'ok' ? statusToPlayerSeries(history.data) : []);
-  const fpsSeries = $derived(history.state === 'ok' ? statusToFpsSeries(history.data) : []);
+  $effect(() => {
+    activeHours = hours;
+    activeHistory = history;
+  });
+
+  const playerSeries = $derived(
+    activeHistory.state === 'ok' ? statusToPlayerSeries(activeHistory.data) : [],
+  );
+  const fpsSeries = $derived(
+    activeHistory.state === 'ok' ? statusToFpsSeries(activeHistory.data) : [],
+  );
 
   const filteredPlayers = $derived.by(() => {
     if (players.state !== 'ok') return [];
@@ -76,6 +90,55 @@
       refreshing = false;
     }
   }
+
+  async function selectWindow(event: MouseEvent, option: StatusWindowHours) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+
+    if (option === activeHours && activeHistory.state === 'ok' && !windowAbort) {
+      return;
+    }
+
+    windowAbort?.abort();
+    const controller = new AbortController();
+    windowAbort = controller;
+
+    activeHours = option;
+    try {
+      replaceState(`/status?hours=${option}`, {});
+    } catch {
+      // Ignore outside SvelteKit router (e.g. isolated component tests).
+    }
+
+    try {
+      const response = await fetch(`/status/history?hours=${option}`, {
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+
+      if (response.status === 204) {
+        activeHistory = { state: 'ok', data: [] };
+        return;
+      }
+      if (!response.ok) {
+        activeHistory = { state: 'error', status: response.status };
+        return;
+      }
+
+      const data = (await response.json()) as ServerStatusSample[];
+      if (controller.signal.aborted) return;
+      activeHistory = { state: 'ok', data: Array.isArray(data) ? data : [] };
+    } catch {
+      if (controller.signal.aborted) return;
+      activeHistory = { state: 'error', status: 502 };
+    } finally {
+      if (windowAbort === controller) {
+        windowAbort = null;
+      }
+    }
+  }
 </script>
 
 <div class="space-y-6" data-testid="status-telemetry">
@@ -85,9 +148,11 @@
       {#each STATUS_WINDOW_OPTIONS as option (option)}
         <a
           href={`/status?hours=${option}`}
-          aria-current={option === hours ? 'page' : undefined}
+          data-sveltekit-preload-data="off"
+          aria-current={option === activeHours ? 'page' : undefined}
+          onclick={(event) => void selectWindow(event, option)}
           class="rounded-[2px] border px-2.5 py-1 font-mono text-xs font-medium transition {option ===
-          hours
+          activeHours
             ? 'border-accent bg-accent-soft text-accent'
             : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
         >
@@ -192,34 +257,34 @@
 
   <!-- History Charts -->
   <div class="grid gap-6 lg:grid-cols-2">
-    <Card title={`Player Count (${hours}h)`} testid="status-players-chart-card">
-      {#if history.state === 'ok'}
+    <Card title={`Player Count (${activeHours}h)`} testid="status-players-chart-card">
+      {#if activeHistory.state === 'ok'}
         <div class="mt-3">
           <LineChart
             points={playerSeries}
-            title={`Players online over last ${hours} hours`}
+            title={`Players online over last ${activeHours} hours`}
             description="Historical player count sampled from server telemetry."
           />
         </div>
-      {:else if history.state === 'error'}
+      {:else if activeHistory.state === 'error'}
         <div class="mt-3">
-          <FetchError state="error" status={history.status} resource="player count history" />
+          <FetchError state="error" status={activeHistory.status} resource="player count history" />
         </div>
       {/if}
     </Card>
 
-    <Card title={`Server FPS (${hours}h)`} testid="status-fps-chart-card">
-      {#if history.state === 'ok'}
+    <Card title={`Server FPS (${activeHours}h)`} testid="status-fps-chart-card">
+      {#if activeHistory.state === 'ok'}
         <div class="mt-3">
           <LineChart
             points={fpsSeries}
-            title={`Server FPS over last ${hours} hours`}
+            title={`Server FPS over last ${activeHours} hours`}
             description="Historical server tick rate sampled from server telemetry."
           />
         </div>
-      {:else if history.state === 'error'}
+      {:else if activeHistory.state === 'error'}
         <div class="mt-3">
-          <FetchError state="error" status={history.status} resource="FPS history" />
+          <FetchError state="error" status={activeHistory.status} resource="FPS history" />
         </div>
       {/if}
     </Card>
@@ -332,7 +397,7 @@
   </div>
 
   <!-- Recent Telemetry Samples Table -->
-  {#if history.state === 'ok' && history.data.length > 0}
+  {#if activeHistory.state === 'ok' && activeHistory.data.length > 0}
     <Card title="Recent Telemetry Samples" testid="status-history-table-card">
       <div class="mt-4">
         <Table caption="Recent server telemetry samples" testid="status-history-table">
@@ -346,7 +411,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each history.data.slice(0, 15) as row (row.timestamp)}
+            {#each activeHistory.data.slice(0, 15) as row (row.timestamp)}
               <tr>
                 <td class="text-fg-secondary font-mono tabular-nums"
                   >{formatStatusTime(row.timestamp)}</td
