@@ -414,7 +414,7 @@
 <section class="mx-auto flex max-w-5xl flex-col gap-3">
   <PageHeader
     title="Chat"
-    description="Public in-game chat with live translation and outgoing composer."
+    description="Live in-game &amp; Discord translation-channel chat with outgoing composer."
   />
 
   {#if languageState.error}

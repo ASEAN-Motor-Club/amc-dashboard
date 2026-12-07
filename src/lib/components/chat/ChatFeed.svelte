@@ -89,6 +89,14 @@
         <div class="mb-0.5 flex flex-wrap items-baseline justify-between gap-2">
           <span class="flex flex-wrap items-baseline gap-2">
             <span class="text-fg text-sm font-semibold">{message.character_name}</span>
+            {#if message.source === 'discord'}
+              <span
+                class="border-rule-strong bg-sunk text-fg-secondary rounded-[2px] border px-1.5 py-0 text-[11px] font-medium"
+                data-testid="chat-source-discord"
+              >
+                Discord
+              </span>
+            {/if}
             {#if message.own}
               <span
                 class="border-accent/40 bg-panel text-fg rounded-[2px] border px-1.5 py-0 text-[11px] font-medium"
