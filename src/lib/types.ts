@@ -37,7 +37,7 @@ export interface ChatMessage {
 }
 
 export interface ChatHistoryResponse {
-  /** Source locale the backend translated into (en / id / zh-hans). */
+  /** Target locale the backend translated into (10 supported chat target codes). */
   target_language: string;
   messages: ChatMessage[];
 }
@@ -82,6 +82,8 @@ export interface ChatRow extends ChatMessage {
   pending?: boolean;
   delivered_as?: 'player' | 'announce';
   roster_stale?: boolean;
+  /** Outgoing target language code used when sending from the dashboard. */
+  sent_target?: string | null;
 }
 
 export interface NavItem {

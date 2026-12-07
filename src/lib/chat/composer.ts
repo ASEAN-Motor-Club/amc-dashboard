@@ -3,54 +3,179 @@
  *
  * Everything here is framework-free: the page wires runes to these helpers,
  * and the unit suite exercises the rules (debounce/abort, disabled matrix,
- * submission identity, optimistic reconciliation, language revert) without a
- * DOM. UI chrome stays English; only chat content is translated.
+ * submission identity, optimistic reconciliation, language revert, grouping)
+ * without a DOM. UI chrome stays English; only chat content is translated.
  */
 
+import { formatDate } from '$lib/format';
 import type { ChatMessage, ChatRow, ChatSendResponse } from '$lib/types';
 
 /** Backend MAX_TEXT_LENGTH (dashboard_chat_routes.py). */
 export const MAX_CHAT_LENGTH = 200;
 /** Idle delay before the composer asks for a translation preview. */
 export const PREVIEW_DEBOUNCE_MS = 400;
+/** Two minutes: consecutive messages by the same author within this window group together. */
+export const AUTHOR_GROUP_WINDOW_MS = 120_000;
+
+export const CHAT_TARGET_COOKIE = 'amc_chat_target';
+export const CHAT_TARGET_STORAGE_KEY = 'amc_chat_target';
+export const CHAT_OUTGOING_STORAGE_KEY = 'amc_chat_outgoing_target';
 
 // --- language ---------------------------------------------------------------
 
-export type LanguageCode = 'en' | 'id' | 'zh-hans';
+export type ChatTargetCode =
+  'off' | 'en' | 'id' | 'zh-hans' | 'ms' | 'th' | 'vi' | 'tl' | 'ja' | 'ko';
+
+/** Alias kept for existing callers/tests; covers all 10 chat target codes. */
+export type LanguageCode = ChatTargetCode;
+
+export type PlayerLanguageCode = 'en' | 'id' | 'zh-hans';
+
+export const PLAYER_LANGUAGE_CODES: readonly PlayerLanguageCode[] = [
+  'en',
+  'id',
+  'zh-hans',
+] as const;
 
 export interface LanguageOption {
-  value: LanguageCode;
+  value: ChatTargetCode;
   label: string;
+  short: string;
 }
 
-/** The three locales the in-game `/language` command and the feed support. */
-export const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
-  { value: 'en', label: 'English' },
-  { value: 'id', label: 'Bahasa Indonesia' },
-  { value: 'zh-hans', label: '简体中文' },
-];
+/** All 10 read-feed target languages supported by `/dashboard/chat`. */
+export const CHAT_LANGUAGES: readonly LanguageOption[] = [
+  { value: 'off', label: 'Original (no translation)', short: 'ORIG' },
+  { value: 'en', label: 'English', short: 'EN' },
+  { value: 'id', label: 'Bahasa Indonesia', short: 'ID' },
+  { value: 'zh-hans', label: '简体中文', short: 'ZH' },
+  { value: 'ms', label: 'Bahasa Melayu', short: 'MS' },
+  { value: 'th', label: 'ภาษาไทย', short: 'TH' },
+  { value: 'vi', label: 'Tiếng Việt', short: 'VI' },
+  { value: 'tl', label: 'Tagalog', short: 'TL' },
+  { value: 'ja', label: '日本語', short: 'JA' },
+  { value: 'ko', label: '한국어', short: 'KO' },
+] as const;
 
-export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
+/** Outgoing composer translation options (relabels `off` for clarity). */
+export const OUTGOING_LANGUAGES: readonly LanguageOption[] = CHAT_LANGUAGES.map((option) =>
+  option.value === 'off' ? { ...option, label: 'As typed (no translation)' } : option,
+);
+
+/** Alias kept for backward compatibility. */
+export const LANGUAGE_OPTIONS: readonly LanguageOption[] = CHAT_LANGUAGES;
+
+export const LANGUAGE_LABELS: Record<ChatTargetCode, string> = {
+  off: 'Original (no translation)',
   en: 'English',
   id: 'Bahasa Indonesia',
   'zh-hans': '简体中文',
+  ms: 'Bahasa Melayu',
+  th: 'ภาษาไทย',
+  vi: 'Tiếng Việt',
+  tl: 'Tagalog',
+  ja: '日本語',
+  ko: '한국어',
 };
+
+export const OUTGOING_LANGUAGE_LABELS: Record<ChatTargetCode, string> = {
+  ...LANGUAGE_LABELS,
+  off: 'As typed (no translation)',
+};
+
+const SHORT_CODES: Record<ChatTargetCode, string> = {
+  off: 'ORIG',
+  en: 'EN',
+  id: 'ID',
+  'zh-hans': 'ZH',
+  ms: 'MS',
+  th: 'TH',
+  vi: 'VI',
+  tl: 'TL',
+  ja: 'JA',
+  ko: 'KO',
+};
+
+const PLAYER_LANGUAGE_SET = new Set<string>(PLAYER_LANGUAGE_CODES);
+
+/** True if the code is one of the 3 backend-persisted `Player.language` values. */
+export function isPlayerLanguage(code: string | null | undefined): code is PlayerLanguageCode {
+  return typeof code === 'string' && PLAYER_LANGUAGE_SET.has(code);
+}
+
+/**
+ * Parse any stored locale/alias into one of the 10 valid `ChatTargetCode` values,
+ * returning `null` if the input does not match a known language.
+ */
+export function parseChatTarget(raw: string | null | undefined): ChatTargetCode | null {
+  const value = (raw ?? '').trim().toLowerCase().replaceAll('_', '-');
+  if (!value) return null;
+
+  if (value === 'off' || value === 'original' || value === 'none') return 'off';
+  if (value === 'en' || value === 'eng' || value.startsWith('en-') || value === 'english') {
+    return 'en';
+  }
+  if (
+    value === 'id' ||
+    value === 'ind' ||
+    value.startsWith('id-') ||
+    value === 'indonesia' ||
+    value === 'indonesian'
+  ) {
+    return 'id';
+  }
+  if (
+    value === 'zh' ||
+    value === 'cn' ||
+    value === 'zh-hans' ||
+    value === 'zh-cn' ||
+    value === 'zh-sg' ||
+    value.startsWith('zh-hans-') ||
+    value === 'chinese'
+  ) {
+    return 'zh-hans';
+  }
+  if (value === 'ms' || value === 'msa' || value === 'may' || value === 'malay') return 'ms';
+  if (value === 'th' || value === 'tha' || value === 'thai') return 'th';
+  if (value === 'vi' || value === 'vie' || value === 'vietnamese') return 'vi';
+  if (value === 'tl' || value === 'tgl' || value === 'fil' || value === 'tagalog') return 'tl';
+  if (value === 'ja' || value === 'jp' || value === 'jpn' || value === 'japanese') return 'ja';
+  if (value === 'ko' || value === 'kr' || value === 'kor' || value === 'korean') return 'ko';
+  return null;
+}
 
 /**
  * Normalise any stored locale/alias the backend may return into the selector
  * value. The backend stores `en-gb` while the selector uses `en`.
  */
-export function normalizeLanguage(stored: string | null | undefined): LanguageCode {
-  const value = (stored ?? '').trim().toLowerCase();
-  if (value === 'id' || value === 'indonesia' || value === 'indonesian') return 'id';
-  if (value === 'zh' || value === 'cn' || value === 'zh-hans' || value === 'chinese') {
-    return 'zh-hans';
-  }
-  return 'en';
+export function normalizeLanguage(stored: string | null | undefined): ChatTargetCode {
+  return parseChatTarget(stored) ?? 'en';
 }
 
-/** Placeholder names the active language, e.g. `Message in Bahasa Indonesia…`. */
-export function composerPlaceholder(language: LanguageCode): string {
+/** Compact monospace code for badges (`ID`, `EN`, `ZH`, `MS`, `TH`, `VI`, `TL`, `JA`, `KO`). */
+export function languageShortCode(code: string | null | undefined): string {
+  const parsed = parseChatTarget(code);
+  if (parsed) return SHORT_CODES[parsed];
+  const cleaned = (code ?? '').trim();
+  if (!cleaned) return '??';
+  return cleaned.split(/[-_]/)[0]!.slice(0, 4).toUpperCase();
+}
+
+/** Compact translation badge label, e.g. `ID → EN` or `[EN]`. */
+export function translationTag(
+  detectedLanguage: string | null | undefined,
+  targetLanguage: string | null | undefined,
+): string {
+  const targetShort = languageShortCode(targetLanguage);
+  if (!detectedLanguage) return `[${targetShort}]`;
+  const sourceShort = languageShortCode(detectedLanguage);
+  if (sourceShort === targetShort) return `[${targetShort}]`;
+  return `${sourceShort} → ${targetShort}`;
+}
+
+/** Placeholder names the active outgoing language, e.g. `Message in Bahasa Indonesia…`. */
+export function composerPlaceholder(language: ChatTargetCode): string {
+  if (language === 'off') return 'Message as typed…';
   return `Message in ${LANGUAGE_LABELS[language]}…`;
 }
 
@@ -69,6 +194,7 @@ export function normalizeDraft(text: string): string {
 export type ComposerBlock =
   | 'signed_out'
   | 'not_member'
+  | 'no_character'
   | 'muted'
   | 'rate_limited'
   | 'sending'
@@ -80,6 +206,8 @@ export type ComposerBlock =
 export interface ComposerGate {
   signedIn: boolean;
   member: boolean;
+  /** False when no character is selected; defaults to true when omitted. */
+  hasCharacter?: boolean;
   muted: boolean;
   /** Seconds still to wait from a 429, 0 when not rate limited. */
   retryAfterS: number;
@@ -91,6 +219,7 @@ export interface ComposerGate {
 export function composerBlock(gate: ComposerGate): ComposerBlock {
   if (!gate.signedIn) return 'signed_out';
   if (!gate.member) return 'not_member';
+  if (gate.hasCharacter === false) return 'no_character';
   if (gate.muted) return 'muted';
   if (gate.retryAfterS > 0) return 'rate_limited';
   if (gate.sending) return 'sending';
@@ -107,6 +236,8 @@ export function composerBlockMessage(block: ComposerBlock, retryAfterS = 0): str
       return 'Sign in to chat.';
     case 'not_member':
       return 'Only club members can chat from the dashboard.';
+    case 'no_character':
+      return 'Select a character to chat from the dashboard.';
     case 'muted':
       return 'Chat is unavailable while you are muted.';
     case 'rate_limited':
@@ -141,6 +272,8 @@ export function chatSendErrorMessage(code: string | undefined, retryAfterS = 0):
       return `Messages are limited to ${MAX_CHAT_LENGTH} characters.`;
     case 'invalid_character':
       return 'No character is available to send as. Pick a character and try again.';
+    case 'invalid_language':
+      return 'That translation language is not supported.';
     case 'invalid_client_id':
     case 'invalid_idempotency_key':
       return 'The message could not be submitted. Reload the page and try again.';
@@ -276,11 +409,23 @@ export function createPreviewController(options: {
   return { schedule, cancel, dispose };
 }
 
-/** `Sends as: <english>`; null until a preview for the current draft exists. */
-export function previewLine(snapshot: PreviewSnapshot): string | null {
+/**
+ * Formatted preview line for the composer footer.
+ * When `target` is passed, renders `Sends as (<LANG>): <text>` or `Sends as typed`.
+ * Without `target`, renders `Sends as: <text>`.
+ */
+export function previewLine(snapshot: PreviewSnapshot, target?: ChatTargetCode): string | null {
   if (snapshot.status !== 'ready' || snapshot.result === null) return null;
+  const resolvedTarget = target ?? parseChatTarget(snapshot.result.target);
+  if (resolvedTarget === 'off' || snapshot.result.target === 'off') {
+    return 'Sends as typed';
+  }
   const text = snapshot.result.translated_text || snapshot.result.text;
-  return text ? `Sends as: ${text}` : null;
+  if (!text) return null;
+  if (target !== undefined) {
+    return `Sends as (${languageShortCode(target)}): ${text}`;
+  }
+  return `Sends as: ${text}`;
 }
 
 // --- submission identity ----------------------------------------------------
@@ -314,12 +459,81 @@ export function createSubmissionTracker(newId: () => string): SubmissionTracker 
   };
 }
 
-// --- feed rows --------------------------------------------------------------
+// --- feed rows & grouping ---------------------------------------------------
 
 export function rowKey(row: ChatRow): string {
   if (typeof row.id === 'number') return `id:${row.id}`;
   if (row.client_id) return `client:${row.client_id}`;
   return `raw:${row.timestamp}|${row.character_name}|${row.text}`;
+}
+
+const bangkokDayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Bangkok',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+const bangkokTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Bangkok',
+  timeStyle: 'short',
+});
+
+/** Canonical `YYYY-MM-DD` day key in Asia/Bangkok. */
+export function feedDayKey(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return '';
+  return bangkokDayFormatter.format(date);
+}
+
+/** Human day divider label (`Today`, `Yesterday`, or formatted date). */
+export function formatFeedDay(
+  timestamp: string,
+  now: Date = new Date(),
+): { dayKey: string; label: string } {
+  const dayKey = feedDayKey(timestamp);
+  if (!dayKey) return { dayKey: '', label: '' };
+  const todayKey = bangkokDayFormatter.format(now);
+  if (dayKey === todayKey) return { dayKey, label: 'Today' };
+  const yesterday = new Date(now.getTime() - 86_400_000);
+  if (dayKey === bangkokDayFormatter.format(yesterday)) {
+    return { dayKey, label: 'Yesterday' };
+  }
+  return { dayKey, label: formatDate(timestamp, false) };
+}
+
+/** Compact `HH:MM` timestamp in Asia/Bangkok for message rows. */
+export function formatChatTime(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return timestamp;
+  return bangkokTimeFormatter.format(date);
+}
+
+/**
+ * Consecutive messages from the same author within 2 minutes on the same day
+ * collapse the repeated author header.
+ */
+export function shouldGroupWithPrevious(prev: ChatRow | null, curr: ChatRow): boolean {
+  if (!prev) return false;
+  if (prev.character_name !== curr.character_name) return false;
+  if (Boolean(prev.own) !== Boolean(curr.own)) return false;
+  const prevDay = feedDayKey(prev.timestamp);
+  const currDay = feedDayKey(curr.timestamp);
+  if (!prevDay || prevDay !== currDay) return false;
+  const diff = new Date(curr.timestamp).getTime() - new Date(prev.timestamp).getTime();
+  return Number.isFinite(diff) && diff >= 0 && diff <= AUTHOR_GROUP_WINDOW_MS;
+}
+
+/** Client-side filter matching author, original text, or translated text. */
+export function filterChatMessages(messages: ChatRow[], query: string): ChatRow[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return messages;
+  return messages.filter(
+    (msg) =>
+      msg.character_name.toLowerCase().includes(needle) ||
+      msg.text.toLowerCase().includes(needle) ||
+      (msg.translated_text ?? '').toLowerCase().includes(needle),
+  );
 }
 
 function contentMatches(a: ChatRow, b: ChatRow): boolean {
@@ -335,6 +549,7 @@ export interface OptimisticInput {
   characterName: string;
   timestamp: string;
   translatedText?: string | null;
+  sentTarget?: string | null;
 }
 
 /** Row shown immediately on send, before the backend has accepted it. */
@@ -349,6 +564,7 @@ export function optimisticRow(input: OptimisticInput): ChatRow {
     client_id: input.clientId,
     own: true,
     pending: true,
+    ...(input.sentTarget !== undefined ? { sent_target: input.sentTarget } : {}),
   };
 }
 
@@ -364,6 +580,7 @@ export function reconcileSend(
   response: ChatSendResponse,
   clientId: string,
   timestamp?: string,
+  sentTarget?: string | null,
 ): ChatRow[] {
   const message = response.message;
   const confirmed: ChatRow = {
@@ -374,6 +591,7 @@ export function reconcileSend(
     pending: false,
     delivered_as: response.delivered_as,
     roster_stale: response.roster_stale,
+    ...(sentTarget !== undefined ? { sent_target: sentTarget } : {}),
   };
 
   const kept = rows.filter((row) => {
@@ -444,29 +662,34 @@ export function buildFeed(
 // --- language persist -------------------------------------------------------
 
 export interface LanguageSnapshot {
-  selected: LanguageCode;
-  saved: LanguageCode;
+  selected: ChatTargetCode;
+  saved: ChatTargetCode;
   saving: boolean;
   error: string | null;
 }
 
 export interface LanguageController {
   readonly state: LanguageSnapshot;
-  select(next: LanguageCode): Promise<void>;
+  select(next: ChatTargetCode): Promise<void>;
+  /** Sync from reactive server/prop data when no manual override is pending. */
+  sync(external: string | null | undefined): void;
 }
 
 /**
- * Optimistic language switch: the selection moves at once, reverts with a
- * visible error if the PATCH fails, and reloads the feed only after the save
- * succeeded (so the server re-resolves the translation target).
+ * Optimistic language switch: the selection moves at once, keeps `saving` true
+ * through both the preference save AND feed reload (so 5-6s backend translation
+ * remains visible), reverts with a visible error if the save fails, and tracks
+ * reactive prop updates unless manually overridden.
  */
 export function createLanguageController(options: {
   initial: string | null | undefined;
-  save: (language: LanguageCode) => Promise<boolean>;
-  reload: () => Promise<void>;
+  save: (language: ChatTargetCode) => Promise<boolean>;
+  reload: (language: ChatTargetCode) => Promise<void>;
   onChange?: (snapshot: LanguageSnapshot) => void;
 }): LanguageController {
   const initial = normalizeLanguage(options.initial);
+  let lastExternal = initial;
+  let manualOverride = false;
   let state: LanguageSnapshot = {
     selected: initial,
     saved: initial,
@@ -482,9 +705,25 @@ export function createLanguageController(options: {
     get state() {
       return { ...state };
     },
-    async select(next: LanguageCode) {
+    sync(external: string | null | undefined) {
+      const normalized = normalizeLanguage(external);
+      if (state.saving) return;
+      if (normalized === lastExternal && manualOverride) return;
+      lastExternal = normalized;
+      manualOverride = false;
+      if (normalized === state.selected && normalized === state.saved) return;
+      state = {
+        ...state,
+        selected: normalized,
+        saved: normalized,
+        error: null,
+      };
+      publish();
+    },
+    async select(next: ChatTargetCode) {
       if (state.saving || next === state.selected) return;
       const previous = state.saved;
+      manualOverride = true;
       state = { ...state, selected: next, saving: true, error: null };
       publish();
 
@@ -496,6 +735,7 @@ export function createLanguageController(options: {
       }
 
       if (!ok) {
+        manualOverride = false;
         state = {
           selected: previous,
           saved: previous,
@@ -506,13 +746,18 @@ export function createLanguageController(options: {
         return;
       }
 
-      state = { selected: next, saved: next, saving: false, error: null };
+      // Publish the confirmed target so the SSE effect can reconnect while
+      // keeping `saving: true` until `reload()` finishes fetching history.
+      state = { selected: next, saved: next, saving: true, error: null };
       publish();
       try {
-        await options.reload();
+        await options.reload(next);
       } catch {
         // The save is authoritative; a failed reload only leaves the old feed
         // until the next navigation.
+      } finally {
+        state = { ...state, saving: false };
+        publish();
       }
     },
   };

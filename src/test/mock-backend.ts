@@ -8,9 +8,11 @@
 import { createServer, type Server } from 'node:http';
 import type { Page } from 'playwright';
 import {
+  CHAT_PAYLOAD,
   DASHBOARD_PAYLOADS,
   DISCORD_CONFIG,
   ME_PAYLOAD,
+  PRESENCE_PAYLOAD,
   SYNTHETIC_DISCORD_ID,
   makeBackendJwt,
   seriesPayload,
@@ -255,11 +257,27 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
         if (!req.headers.authorization?.startsWith('Bearer ')) {
           return json(401, { detail: 'missing credentials' });
         }
-        const text = (parsedBody as { text?: string } | undefined)?.text ?? '';
+        const bodyObj = (parsedBody as { text?: string; language?: string } | undefined) ?? {};
+        const text = bodyObj.text ?? '';
+        const language = bodyObj.language ?? 'en';
+        if (language === 'off') {
+          return json(200, {
+            text,
+            translated_text: text,
+            target: 'off',
+            translated: false,
+          });
+        }
+        const translatedText =
+          language === 'id'
+            ? 'Halo semua, ada kerjaan?'
+            : language === 'ja'
+              ? 'こんにちは、仕事はありますか？'
+              : 'Hello there, is there a job?';
         return json(200, {
           text,
-          translated_text: 'Hello there, is there a job?',
-          target: 'en',
+          translated_text: translatedText,
+          target: language,
           translated: true,
         });
       }
@@ -271,21 +289,91 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
         if (!req.headers['idempotency-key']) {
           return json(400, { error: 'invalid_client_id' });
         }
-        const text = (parsedBody as { text?: string } | undefined)?.text ?? '';
+        const bodyObj =
+          (parsedBody as { text?: string; target_language?: string } | undefined) ?? {};
+        const text = bodyObj.text ?? '';
+        const targetLanguage = bodyObj.target_language ?? 'en';
+        const isOff = targetLanguage === 'off';
+        const translatedText = isOff
+          ? null
+          : targetLanguage === 'id'
+            ? 'Halo semua, ada kerjaan?'
+            : 'Hello there, is there a job?';
         return json(200, {
           message: {
             id: 5001,
             timestamp: '2026-12-05T10:00:00Z',
             character_name: 'TestDriver',
             text,
-            translated_text: 'Hello there, is there a job?',
+            translated_text: translatedText,
             detected_language: 'id',
           },
           delivered_as: 'player',
-          translated: true,
+          translated: !isOff,
           latency_ms: 12,
           roster_stale: false,
         });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/dashboard/chat') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        const override = options.dashboardResponses?.chat;
+        if (override?.status && override.status !== 200) {
+          return json(override.status, override.body ?? { error: override.error ?? 'forbidden' });
+        }
+        if (override?.body) return json(200, override.body);
+        const target = url.searchParams.get('target') ?? 'en';
+        if (target === 'off') {
+          return json(200, {
+            target_language: 'off',
+            messages: CHAT_PAYLOAD.messages.map((msg) => ({ ...msg, translated_text: null })),
+          });
+        }
+        if (target === 'id') {
+          return json(200, {
+            target_language: 'id',
+            messages: CHAT_PAYLOAD.messages.map((msg) =>
+              msg.detected_language === 'id'
+                ? { ...msg, translated_text: null }
+                : { ...msg, translated_text: 'Ketemu di depo lima menit lagi.' },
+            ),
+          });
+        }
+        if (target !== 'en') {
+          return json(200, {
+            target_language: target,
+            messages: CHAT_PAYLOAD.messages.map((msg) => ({
+              ...msg,
+              translated_text: `[${target}] ${msg.text}`,
+            })),
+          });
+        }
+        return json(200, CHAT_PAYLOAD);
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/dashboard/presence') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        return json(200, PRESENCE_PAYLOAD);
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/dashboard/chat/stream') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        res.writeHead(200, {
+          'content-type': 'text/event-stream',
+          'cache-control': 'no-cache, no-transform',
+          connection: 'keep-alive',
+        });
+        res.write(`: connected target=${url.searchParams.get('target') ?? 'default'}\n\n`);
+        req.on('close', () => {
+          res.end();
+        });
+        return;
       }
 
       if (req.method === 'POST' && url.pathname === '/api/dashboard/bank/withdraw') {

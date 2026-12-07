@@ -5,6 +5,7 @@
  * must never render for the signed-in member.
  */
 
+import type { PresenceResponse } from '../../lib/api/types';
 import type {
   BankResponse,
   ChatHistoryResponse,
@@ -606,6 +607,15 @@ export const CHAT_PAYLOAD: ChatHistoryResponse = {
 export const CHAT_EMPTY_PAYLOAD: ChatHistoryResponse = {
   target_language: 'en',
   messages: [],
+};
+
+export const PRESENCE_PAYLOAD: PresenceResponse = {
+  online: true,
+  character_guid_present: true,
+  vehicle_present: true,
+  on_duty: false,
+  afk: false,
+  checked_at: '2026-12-06T18:00:00Z',
 };
 
 export const DASHBOARD_PAYLOADS = {

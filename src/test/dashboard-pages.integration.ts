@@ -473,12 +473,17 @@ describe('live chat page (browser)', () => {
 
   it('CHAT-W-04 the composer previews, sends with an idempotency key, and echoes once', async () => {
     await page.goto(`${appUrl}/chat`, { waitUntil: 'networkidle' });
+    const presenceStrip = page.getByTestId('chat-composer-presence');
+    await presenceStrip.waitFor({ state: 'visible' });
+    expect(await presenceStrip.textContent()).toContain('TestDriver');
+    expect(await presenceStrip.textContent()).toContain('In game — character chat');
+
     const input = page.getByTestId('chat-input');
     await input.fill('Halo semua');
     // Debounced preview reaches the action and names what will be sent.
     await expect
       .poll(() => page.getByTestId('chat-sends-as').textContent(), { timeout: 5000 })
-      .toContain('Sends as:');
+      .toContain('Sends as (EN):');
 
     await page.getByTestId('chat-send').click();
     await page.getByTestId('chat-own').waitFor({ state: 'visible' });
@@ -497,6 +502,10 @@ describe('live chat page (browser)', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].idempotencyKey).toBeTruthy();
     expect((calls[0].body as { client_id?: string }).client_id).toBe(calls[0].idempotencyKey);
+    expect((calls[0].body as { idempotency_key?: string }).idempotency_key).toBe(
+      calls[0].idempotencyKey,
+    );
+    expect((calls[0].body as { target_language?: string }).target_language).toBe('en');
   });
 
   it('CHAT-W-05 the language selector PATCHes and reloads the history', async () => {
@@ -521,6 +530,94 @@ describe('live chat page (browser)', () => {
     // A successful save reloads the feed so it re-renders in the new language.
     await expect.poll(chatLoads).toBeGreaterThan(before);
     expect(await page.getByTestId('chat-language').inputValue()).toBe('id');
+  });
+
+  it('CHAT-W-06 extended read languages (ja/off) skip PATCH settings, forward ?target=, and persist across reload', async () => {
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'networkidle' });
+    const patchCountBefore = backend.requests.filter(
+      (request) =>
+        request.method === 'PATCH' && request.path === '/api/dashboard/settings/language',
+    ).length;
+
+    await page.getByTestId('chat-language').selectOption('ja');
+    await expect
+      .poll(() =>
+        backend.requests.some(
+          (request) =>
+            request.method === 'GET' &&
+            request.path === '/api/dashboard/chat' &&
+            new URLSearchParams(request.query).get('target') === 'ja',
+        ),
+      )
+      .toBe(true);
+    await expect
+      .poll(() =>
+        backend.requests.some(
+          (request) =>
+            request.method === 'GET' &&
+            request.path === '/api/dashboard/chat/stream' &&
+            new URLSearchParams(request.query).get('target') === 'ja',
+        ),
+      )
+      .toBe(true);
+
+    const patchCountAfter = backend.requests.filter(
+      (request) =>
+        request.method === 'PATCH' && request.path === '/api/dashboard/settings/language',
+    ).length;
+    expect(patchCountAfter).toBe(patchCountBefore);
+
+    // Reloading remembers 'ja' via amc_chat_target cookie on SSR.
+    await page.reload({ waitUntil: 'networkidle' });
+    expect(await page.getByTestId('chat-language').inputValue()).toBe('ja');
+
+    // Reset back to 'en' so subsequent tests start cleanly.
+    await page.getByTestId('chat-language').selectOption('en');
+    await expect.poll(() => page.getByTestId('chat-language').inputValue()).toBe('en');
+  });
+
+  it('CHAT-W-07 outgoing language selector updates preview, sends target_language, and filters work', async () => {
+    await page.goto(`${appUrl}/chat`, { waitUntil: 'networkidle' });
+
+    // Global Show originals toggle reveals source text without clicking row toggles.
+    await page.getByTestId('chat-show-originals').click();
+    expect(await page.getByTestId('chat-log').textContent()).toContain(
+      'Halo semua, ada job ke Pelabuhan?',
+    );
+    await page.getByTestId('chat-show-originals').click();
+
+    // Filter narrows rows and clears cleanly.
+    await page.getByTestId('chat-filter').fill('depot');
+    expect(await page.getByTestId('chat-message').count()).toBe(1);
+    expect(await page.getByTestId('chat-filter-count').textContent()).toContain('1/2');
+    await page.getByTestId('chat-filter-clear').click();
+    expect(await page.getByTestId('chat-message').count()).toBe(2);
+
+    // Outgoing language selector updates debounced preview and POST body.
+    const outgoingSelect = page.getByTestId('chat-outgoing-language');
+    expect(await outgoingSelect.inputValue()).toBe('en');
+    const input = page.getByTestId('chat-input');
+    await input.fill('Hello everyone');
+    await outgoingSelect.selectOption('id');
+    await expect
+      .poll(() => page.getByTestId('chat-sends-as').textContent(), { timeout: 5000 })
+      .toContain('Sends as (ID):');
+
+    await page.getByTestId('chat-send').click();
+    await page.getByTestId('chat-own').waitFor({ state: 'visible' });
+
+    const sendCalls = backend.requests.filter(
+      (request) => request.method === 'POST' && request.path === '/api/dashboard/chat',
+    );
+    const latestSend = sendCalls.at(-1);
+    expect((latestSend?.body as { target_language?: string }).target_language).toBe('id');
+
+    // Reset outgoing target to 'off' and verify 'Sends as typed' preview.
+    await outgoingSelect.selectOption('off');
+    await input.fill('Raw text');
+    await expect
+      .poll(() => page.getByTestId('chat-sends-as').textContent(), { timeout: 5000 })
+      .toContain('Sends as typed');
   });
 
   it('CHAT-W-02 an empty feed renders the empty state, not a blank panel', async () => {

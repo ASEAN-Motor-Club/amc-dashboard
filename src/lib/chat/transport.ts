@@ -1,11 +1,10 @@
 /**
  * Browser transport for the `/chat` page.
  *
- * Mutations go through SvelteKit form actions on the existing route (no extra
- * routes): the action attaches the server-side JWT and forwards to the
- * backend. Form actions only accept form-encoded bodies; the
- * `x-sveltekit-action` header asks for the JSON envelope, which is decoded
- * with SvelteKit's own `deserialize` (the data is devalue-encoded).
+ * Mutations go through SvelteKit form actions on the existing route: the action
+ * attaches the server-side JWT and forwards to the backend. Form actions only
+ * accept form-encoded bodies; the `x-sveltekit-action` header asks for the
+ * JSON envelope, which is decoded with SvelteKit's own `deserialize`.
  */
 
 import { deserialize } from '$app/forms';
@@ -77,9 +76,17 @@ export async function postChatAction<T>(
   return { ok: false, status: 500, code: 'unexpected_response' };
 }
 
-export async function requestPreview(text: string, signal: AbortSignal): Promise<PreviewOutcome> {
+export async function fetchPreview(
+  text: string,
+  language: LanguageCode,
+  signal: AbortSignal,
+): Promise<PreviewOutcome> {
   try {
-    const outcome = await postChatAction<ChatPreviewResponse>('preview', { text }, signal);
+    const outcome = await postChatAction<ChatPreviewResponse>(
+      'preview',
+      { text, language },
+      signal,
+    );
     if (outcome.ok) return { kind: 'ok', result: outcome.data };
     return { kind: 'error', code: outcome.code, retryAfterS: outcome.retryAfterS };
   } catch {
@@ -87,11 +94,32 @@ export async function requestPreview(text: string, signal: AbortSignal): Promise
   }
 }
 
+export async function requestPreview(
+  text: string,
+  signal: AbortSignal,
+  language: LanguageCode = 'en',
+): Promise<PreviewOutcome> {
+  return fetchPreview(text, language, signal);
+}
+
+export async function sendMessage(
+  text: string,
+  clientId: string,
+  targetLanguage: LanguageCode = 'en',
+): Promise<ActionOutcome<ChatSendResponse>> {
+  return postChatAction<ChatSendResponse>('send', {
+    text,
+    client_id: clientId,
+    target_language: targetLanguage,
+  });
+}
+
 export async function postChatSend(
   text: string,
   clientId: string,
+  targetLanguage: LanguageCode = 'en',
 ): Promise<ActionOutcome<ChatSendResponse>> {
-  return postChatAction<ChatSendResponse>('send', { text, client_id: clientId });
+  return sendMessage(text, clientId, targetLanguage);
 }
 
 export async function patchLanguage(
