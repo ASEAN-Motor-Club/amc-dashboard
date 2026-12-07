@@ -62,3 +62,49 @@ export interface RadioUserRequestsResponse {
   online: boolean;
   requests: RadioUserRequest[];
 }
+
+export interface RadioPlaylistSummary {
+  id: number;
+  discord_id?: string | null;
+  name: string;
+  song_count: number;
+  created_at?: string | null;
+}
+
+export interface RadioPlaylistsListResponse {
+  online: boolean;
+  my_playlists: RadioPlaylistSummary[];
+  community_playlists: RadioPlaylistSummary[];
+  play_cap: number;
+}
+
+export interface RadioPlaylistSong {
+  id: number;
+  playlist_id: number;
+  song_query: string;
+  song_title: string;
+  position: number;
+  added_at?: string | null;
+}
+
+export interface RadioPlaylistDetailResponse {
+  playlist: RadioPlaylistSummary;
+  songs: RadioPlaylistSong[];
+  is_owner: boolean;
+  play_cap: number;
+}
+
+export interface RadioPlaylistPlayResponse {
+  ok: boolean;
+  playlist: string;
+  total: number;
+  queued: number;
+}
+
+export interface RadioPlaylistMutationResponse {
+  ok: boolean;
+  playlist?: RadioPlaylistSummary | null;
+  song?: RadioPlaylistSong | null;
+  songs?: RadioPlaylistSong[] | null;
+  removed?: number | null;
+}

@@ -357,6 +357,12 @@ const WAVE_MOCKS: Record<string, unknown> = {
       },
     ],
   },
+  '/api/dashboard/radio/playlists': {
+    online: true,
+    my_playlists: [],
+    community_playlists: [],
+    play_cap: 10,
+  },
   '/api/dashboard/assistance/status': {
     character_guid: GUID_DRIVER,
     character_name: 'TestDriver',

@@ -1,8 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { RadioStateResponse, RadioUserRequestsResponse } from '$lib/api/types/radio';
+  import type {
+    RadioPlaylistsListResponse,
+    RadioStateResponse,
+    RadioUserRequestsResponse,
+  } from '$lib/api/types/radio';
   import FetchError from '$lib/components/FetchError.svelte';
   import MyRequestsList from '$lib/components/radio/MyRequestsList.svelte';
+  import PlaylistsPanel from '$lib/components/radio/PlaylistsPanel.svelte';
   import QueuedSongsList from '$lib/components/radio/QueuedSongsList.svelte';
   import RequestHistory from '$lib/components/radio/RequestHistory.svelte';
   import SongRequestForm from '$lib/components/radio/SongRequestForm.svelte';
@@ -24,6 +29,11 @@
   const activeMyRequests = $derived(
     polledMyRequests?.requests ??
       (data.myRequests?.state === 'ok' ? data.myRequests.data.requests : []),
+  );
+  const activePlaylists = $derived<RadioPlaylistsListResponse>(
+    data.playlists?.state === 'ok'
+      ? data.playlists.data
+      : { online: false, my_playlists: [], community_playlists: [], play_cap: 10 },
   );
 
   function syncPlayerMetadata(state: RadioStateResponse | null): void {
@@ -106,6 +116,8 @@
       selectedCharacter={data.selectedCharacter}
       onRequested={refreshRadioStatus}
     />
+
+    <PlaylistsPanel playlists={activePlaylists} onPlayed={refreshRadioStatus} />
 
     <div class="grid gap-6 lg:grid-cols-2">
       <RequestHistory requests={activeRadio.recent_requests} />
