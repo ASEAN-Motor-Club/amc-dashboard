@@ -185,7 +185,7 @@
         legality = payload.race_legality;
         feedback = {
           ok: true,
-          message: `Event marked as ${payload.race_legality.toUpperCase()}${
+          message: `Event marked as ${payload.race_legality === 'illegal' ? 'illegal' : 'legal'}${
             payload.announced ? ' and announced in game.' : '.'
           }`,
         };
@@ -213,10 +213,12 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-3 text-sm">
       {#if data.eventId}
-        <a href={`/events/${data.eventId}`} class="text-sky-300 hover:underline">← Event Detail</a>
-        <span class="text-slate-600">/</span>
+        <a href={`/events/${data.eventId}`} class="text-accent font-medium hover:underline"
+          >← Event Detail</a
+        >
+        <span class="text-fg-muted">/</span>
       {/if}
-      <a href="/events" class="text-slate-400 hover:text-slate-200 hover:underline">All Events</a>
+      <a href="/events" class="text-fg-muted hover:text-fg hover:underline">All Events</a>
     </div>
     <CharacterScope
       characterGuid={data.selectedCharacter?.guid ?? null}
@@ -243,17 +245,14 @@
       description="Only the event host or race staff can access live controls."
     />
     <Card testid="control-forbidden">
-      <div class="space-y-3 text-sm text-slate-300">
-        <p class="font-medium text-rose-300">403 — Permission denied</p>
-        <p class="text-xs text-slate-400">
+      <div class="text-fg-secondary space-y-3 text-sm">
+        <p class="text-danger font-semibold">403 — Permission denied</p>
+        <p class="text-fg-muted text-xs">
           Your active character is neither the host of this event nor an administrator. Switch to
           the host character or return to the event standings page.
         </p>
         {#if data.eventId}
-          <a
-            href={`/events/${data.eventId}`}
-            class="inline-block rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
-          >
+          <a href={`/events/${data.eventId}`} class="btn-secondary text-xs">
             Back to Event Standings
           </a>
         {/if}
@@ -290,22 +289,22 @@
     />
 
     <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-      <h2 class="text-lg font-semibold text-slate-100">Live Standings Preview</h2>
+      <h2 class="font-display text-fg text-lg font-semibold">Live Standings Preview</h2>
 
       <div class="flex flex-wrap items-center gap-3">
         {#if lastPolledAt}
-          <span class="text-xs text-slate-400 tabular-nums" role="status">
+          <span class="text-fg-muted font-mono text-xs tabular-nums" role="status">
             Updated {formatLocalDateTime(lastPolledAt)}
           </span>
         {/if}
 
         {#if isLive}
-          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+          <label class="text-fg-secondary inline-flex cursor-pointer items-center gap-2 text-xs">
             <input
               type="checkbox"
               data-testid="control-autorefresh-toggle"
               bind:checked={autoRefresh}
-              class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-sky-500"
+              class="border-rule-strong bg-sunk accent-accent h-4 w-4 rounded-[2px] border"
             />
             Auto-refresh (5s)
           </label>
@@ -316,7 +315,7 @@
           data-testid="control-standings-refresh-btn"
           disabled={polling}
           onclick={() => void refreshStandings()}
-          class="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+          class="btn-secondary text-xs"
         >
           {polling ? 'Refreshing…' : 'Refresh'}
         </button>
@@ -324,7 +323,7 @@
     </div>
 
     {#if pollError}
-      <p class="text-xs text-amber-300" role="alert" data-testid="control-poll-error">
+      <p class="state-warning text-xs" role="alert" data-testid="control-poll-error">
         {pollError}
       </p>
     {/if}

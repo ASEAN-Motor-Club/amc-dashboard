@@ -1,9 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="%amc.theme%">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#020617" />
+    <meta name="theme-color" content="%amc.themeColor%" />
+    <script>
+      (function () {
+        var el = document.documentElement;
+        if (el.getAttribute('data-theme') === 'system' && window.matchMedia) {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute(
+              'content',
+              window.matchMedia('(prefers-color-scheme: dark)').matches ? '#141413' : '#F6F4EF',
+            );
+          }
+        }
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

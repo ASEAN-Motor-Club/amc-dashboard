@@ -35,28 +35,26 @@
     <tbody>
       {#each results as row (row.participant_id)}
         <tr data-testid="event-result-row">
-          <td class="font-semibold text-slate-200 tabular-nums">#{row.position}</td>
+          <td class="text-fg-secondary font-mono font-semibold tabular-nums">#{row.position}</td>
           <td>
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-medium text-slate-100">{row.character_name}</span>
+              <span class="text-fg font-medium">{row.character_name}</span>
               {#if row.team}
-                <span
-                  class="rounded border border-slate-700 px-1.5 py-0.5 text-[11px] text-slate-300"
-                >
+                <span class="badge font-mono text-[11px]">
                   [{row.team.tag}]
                 </span>
               {/if}
             </div>
           </td>
-          <td class="text-slate-300">{row.vehicle_name ?? row.vehicle_key ?? '—'}</td>
-          <td class="text-slate-300 tabular-nums">{row.laps}</td>
-          <td class="font-mono text-slate-100 tabular-nums">
+          <td class="text-fg-secondary">{row.vehicle_name ?? row.vehicle_key ?? '—'}</td>
+          <td class="text-fg-secondary font-mono tabular-nums">{row.laps}</td>
+          <td class="text-fg font-mono font-medium tabular-nums">
             {formatRaceTime(row.total_time ?? row.net_time)}
           </td>
-          <td class="font-mono text-slate-300 tabular-nums">
+          <td class="text-fg-secondary font-mono tabular-nums">
             {formatRaceTime(row.best_lap ?? row.best_lap_time)}
           </td>
-          <td class="font-mono text-slate-400 tabular-nums">
+          <td class="text-fg-muted font-mono tabular-nums">
             {formatGapMs(row.gap_ms, row.position)}
           </td>
           <td>

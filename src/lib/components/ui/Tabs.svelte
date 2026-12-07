@@ -63,7 +63,7 @@
   }
 </script>
 
-<div role="tablist" aria-label={label} class="flex flex-wrap gap-1 border-b border-slate-800 pb-1">
+<div role="tablist" aria-label={label} class="border-rule flex flex-wrap gap-1 border-b">
   {#each tabs as tab, index (tab.id)}
     {@const selected = activeTab === tab.id}
     <button
@@ -77,19 +77,13 @@
       tabindex={selected ? 0 : -1}
       onclick={() => !tab.disabled && selectTab(tab.id)}
       onkeydown={(event) => handleKeydown(event, index)}
-      class="relative rounded-md px-3 py-1.5 text-sm font-medium transition {selected
-        ? 'bg-sky-500/15 text-sky-300'
-        : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'} {tab.disabled
+      class="relative px-3.5 py-2 text-sm transition {selected
+        ? 'border-accent text-fg border-b-2 font-semibold'
+        : 'text-fg-muted hover:bg-hover hover:text-fg border-b-2 border-transparent font-medium'} {tab.disabled
         ? 'cursor-not-allowed opacity-50'
         : ''}"
     >
       {tab.label}
-      {#if selected}
-        <span
-          aria-hidden="true"
-          class="absolute inset-x-2 -bottom-1.5 h-0.5 rounded-full bg-sky-400"
-        ></span>
-      {/if}
     </button>
   {/each}
 </div>

@@ -88,7 +88,7 @@
         {/if}
       </div>
 
-      <span class="text-xs text-slate-400">
+      <span class="text-fg-muted font-mono text-xs tabular-nums">
         {travel.points.length} public destination{travel.points.length === 1 ? '' : 's'}
       </span>
     </div>
@@ -107,13 +107,13 @@
       <p
         role="status"
         data-testid="travel-success"
-        class="mt-3 rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok mt-3 border-l-3 px-3 py-2 text-sm"
       >
         Teleported to <span class="font-semibold">{form.point_name}</span>.
       </p>
     {/if}
 
-    <p class="mt-3 text-xs text-slate-400">
+    <p class="text-fg-muted mt-3 text-xs">
       Public fast-travel moves your character on foot (cargo and trailers are reset).
     </p>
   </Card>
@@ -129,10 +129,10 @@
           data-testid="travel-search-input"
           bind:value={searchQuery}
           placeholder="Search destinations..."
-          class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+          class="input-field placeholder:text-fg-muted w-full text-sm"
         />
       </div>
-      <span class="text-xs text-slate-400 tabular-nums">
+      <span class="text-fg-muted font-mono text-xs tabular-nums">
         Showing {filteredPoints.length} of {travel.points.length}
       </span>
     </div>
@@ -162,7 +162,7 @@
               {@const disabled =
                 !effectiveState.can_teleport || point.restricted || teleportingPoint !== null}
               <tr data-testid={`travel-row-${point.name}`}>
-                <td class="font-medium text-slate-100">
+                <td class="text-fg font-medium">
                   <div class="flex flex-wrap items-center gap-2">
                     <span>{point.name}</span>
                     {#if point.restricted}
@@ -170,12 +170,12 @@
                     {/if}
                   </div>
                 </td>
-                <td class="font-mono text-xs text-slate-400 tabular-nums">
+                <td class="text-fg-muted font-mono text-xs tabular-nums">
                   {formatCoordinate(point.x)}, {formatCoordinate(point.y)}, {formatCoordinate(
                     point.z,
                   )}
                 </td>
-                <td class="text-slate-300 tabular-nums">
+                <td class="text-fg-secondary font-mono tabular-nums">
                   {point.distance_km !== null ? `${point.distance_km.toFixed(1)} km` : '—'}
                 </td>
                 <td class="text-right">
@@ -193,7 +193,7 @@
                         (point.restricted
                           ? 'Restricted on police duty'
                           : `Teleport to ${point.name}`)}
-                      class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+                      class="btn-primary"
                     >
                       {teleportingPoint === point.name ? 'Teleporting...' : 'Teleport'}
                     </button>

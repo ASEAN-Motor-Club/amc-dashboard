@@ -28,20 +28,20 @@
   <div class="space-y-2">
     <p
       data-testid="chart-readout"
-      class="min-h-4 text-xs text-slate-300 tabular-nums"
+      class="text-fg-secondary min-h-4 font-mono text-xs tabular-nums"
       aria-live="polite"
     >
       {#if activeBar}
         {formatDate(activeBar.date)}: {formatAmount(activeBar.value)}
       {:else}
-        <span class="text-slate-400">Hover or focus a bar to inspect values</span>
+        <span class="text-fg-muted font-sans">Hover or focus a bar to inspect values</span>
       {/if}
     </p>
 
     <div class="flex gap-2">
       <div
         data-testid="chart-y-axis"
-        class="relative flex h-32 shrink-0 flex-col justify-between text-right text-[11px] text-slate-400 tabular-nums"
+        class="text-fg-muted relative flex h-32 shrink-0 flex-col justify-between text-right font-mono text-[11px] tabular-nums"
         aria-hidden="true"
       >
         <span>{formatAmount(yMax)}</span>
@@ -68,10 +68,9 @@
             y1={baselineY}
             x2="320"
             y2={baselineY}
-            stroke="currentColor"
+            stroke="var(--rule-strong)"
             stroke-width="1"
             vector-effect="non-scaling-stroke"
-            class="text-slate-600"
           />
           {#each bars as bar, index (`${bar.date}:${index}`)}
             <rect
@@ -84,8 +83,8 @@
               role="button"
               aria-label={`${formatDate(bar.date)}: ${formatAmount(bar.value)}`}
               class="cursor-pointer focus:outline-none {bar.value < 0
-                ? 'fill-rose-400 hover:fill-rose-300 focus:fill-rose-300'
-                : 'fill-emerald-500 hover:fill-emerald-400 focus:fill-emerald-400'}"
+                ? 'chart-bar-neg'
+                : 'chart-bar-pos'}"
               onmouseenter={() => (activeIndex = index)}
               onmouseleave={() => (activeIndex = null)}
               onfocus={() => (activeIndex = index)}
@@ -97,7 +96,7 @@
         </svg>
         <div
           data-testid="chart-x-axis"
-          class="mt-1 flex justify-between text-[11px] text-slate-400 tabular-nums"
+          class="text-fg-muted mt-1 flex justify-between font-mono text-[11px] tabular-nums"
           aria-hidden="true"
         >
           <span>{formatDate(points[0]!.date)}</span>
@@ -128,3 +127,31 @@
     </table>
   </div>
 {/if}
+
+<style>
+  .chart-bar-pos {
+    fill: var(--ok);
+    opacity: 0.85;
+  }
+
+  .chart-bar-pos:hover,
+  .chart-bar-pos:focus {
+    opacity: 1;
+    stroke: var(--fg);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .chart-bar-neg {
+    fill: var(--danger);
+    opacity: 0.85;
+  }
+
+  .chart-bar-neg:hover,
+  .chart-bar-neg:focus {
+    opacity: 1;
+    stroke: var(--fg);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

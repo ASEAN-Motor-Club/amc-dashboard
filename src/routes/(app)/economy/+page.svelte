@@ -33,37 +33,43 @@
 
   {#if data.overview.state === 'ok'}
     {@const ov = data.overview.data}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-testid="economy-overview-grid">
-      <Card label="Treasury balance">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Treasury</p>
-        <p data-testid="economy-treasury-balance" class="mt-2 text-xl font-semibold tabular-nums">
+    <div
+      class="metric-strip divide-rule divide-y sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0"
+      data-testid="economy-overview-grid"
+    >
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Treasury</p>
+        <p
+          data-testid="economy-treasury-balance"
+          class="text-fg mt-1.5 font-mono text-xl font-semibold tabular-nums"
+        >
           {formatAmount(ov.treasury_balance)}
         </p>
-      </Card>
-      <Card label="All-time donations">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">All-Time Donations</p>
-        <p class="mt-2 text-xl font-semibold tabular-nums">
+      </div>
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">All-time donations</p>
+        <p class="text-fg mt-1.5 font-mono text-xl font-semibold tabular-nums">
           {formatAmount(ov.total_donations_all_time)}
         </p>
-      </Card>
-      <Card label="All-time subsidies">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">All-Time Subsidies</p>
-        <p class="mt-2 text-xl font-semibold tabular-nums">
+      </div>
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">All-time subsidies</p>
+        <p class="text-fg mt-1.5 font-mono text-xl font-semibold tabular-nums">
           {formatAmount(ov.total_subsidy_spend_all_time)}
         </p>
-      </Card>
-      <Card label="Active loans">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Active Loans</p>
-        <p class="mt-2 text-xl font-semibold tabular-nums">
+      </div>
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Active loans</p>
+        <p class="text-fg mt-1.5 font-mono text-xl font-semibold tabular-nums">
           {formatAmount(ov.active_loan_count)}
         </p>
-      </Card>
-      <Card label="Non-performing loans">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">NPL Count</p>
-        <p class="mt-2 text-xl font-semibold tabular-nums">
+      </div>
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">NPL count</p>
+        <p class="text-fg mt-1.5 font-mono text-xl font-semibold tabular-nums">
           {formatAmount(ov.npl_count)}
         </p>
-      </Card>
+      </div>
     </div>
   {:else}
     <FetchError state="error" status={data.overview.status} resource="economy overview" />
@@ -84,18 +90,20 @@
             {@const fillPct = sector.fill !== null ? Math.round(sector.fill * 100) : null}
             <div
               data-testid="economy-sector-card"
-              class="space-y-2 rounded-lg border border-slate-800 bg-slate-950/60 p-4"
+              class="bg-panel space-y-2 border-l-2 p-4 {sector.starved_sites > 0
+                ? 'border-warn'
+                : 'border-ok'}"
             >
               <div class="flex items-center justify-between gap-2">
-                <h3 class="font-medium capitalize">{sector.sector}</h3>
+                <h3 class="font-display text-fg font-medium capitalize">{sector.sector}</h3>
                 <StatusBadge
                   tone={sectorTone(sector.fill, sector.starved_sites)}
                   label={sector.starved_sites > 0 ? `${sector.starved_sites} starved` : 'Healthy'}
                 />
               </div>
-              <div class="h-2 rounded bg-slate-800">
+              <div class="bg-sunk h-2">
                 <div
-                  class="h-2 rounded {sector.starved_sites > 0 ? 'bg-amber-400' : 'bg-emerald-500'}"
+                  class="h-2 {sector.starved_sites > 0 ? 'bg-warn' : 'bg-ok'}"
                   style={`width:${progressPercent(sector.amount, sector.capacity)}%`}
                   role="progressbar"
                   aria-label={`${sector.sector} fill ratio`}
@@ -104,7 +112,7 @@
                   aria-valuemax={sector.capacity}
                 ></div>
               </div>
-              <p class="text-xs text-slate-400 tabular-nums">
+              <p class="text-fg-muted font-mono text-xs tabular-nums">
                 {formatAmount(sector.amount)} / {formatAmount(sector.capacity)} units
                 {#if fillPct !== null}
                   ({fillPct}%)
@@ -124,8 +132,8 @@
   <Card testid="economy-contributors-card" label="Top economy contributors">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="card-title">Supply Contributors ({data.days}d)</h2>
-        <p class="mt-0.5 text-xs text-slate-400">
+        <h2 class="card-title mb-0">Supply Contributors ({data.days}d)</h2>
+        <p class="text-fg-muted mt-0.5 text-xs">
           Ranked by starvation-weighted delivery impact score.
         </p>
       </div>
@@ -134,10 +142,10 @@
           <a
             href={`/economy?days=${option}`}
             aria-current={option === data.days ? 'page' : undefined}
-            class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===
+            class="rounded-[2px] border px-2.5 py-1 font-mono text-xs font-medium tabular-nums transition {option ===
             data.days
-              ? 'bg-slate-700 text-slate-50'
-              : 'text-slate-300 hover:bg-slate-800'}"
+              ? 'border-accent bg-accent-soft text-accent'
+              : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
           >
             {option}d
           </a>
@@ -171,11 +179,11 @@
             <tbody>
               {#each data.contributors.data as contributor, index (contributor.character_id)}
                 <tr data-testid="economy-contributor-row">
-                  <td class="tabular-nums">#{index + 1}</td>
-                  <td>{contributor.name}</td>
-                  <td class="tabular-nums">{contributor.score.toFixed(1)}</td>
-                  <td class="tabular-nums">{formatAmount(contributor.units)}</td>
-                  <td class="tabular-nums">{formatAmount(contributor.payment)}</td>
+                  <td class="text-fg-secondary font-mono tabular-nums">#{index + 1}</td>
+                  <td class="text-fg font-medium">{contributor.name}</td>
+                  <td class="font-mono tabular-nums">{contributor.score.toFixed(1)}</td>
+                  <td class="font-mono tabular-nums">{formatAmount(contributor.units)}</td>
+                  <td class="font-mono tabular-nums">{formatAmount(contributor.payment)}</td>
                 </tr>
               {/each}
             </tbody>
@@ -200,23 +208,23 @@
           {#each data.depots.data as depot (depot.guid)}
             <article
               data-testid="economy-depot-card"
-              class="space-y-2.5 rounded-lg border border-slate-800 bg-slate-950/60 p-4"
+              class="border-rule-strong bg-panel space-y-2.5 border-l-2 p-4"
             >
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="font-medium">{depot.name}</h3>
-                <span class="text-xs text-slate-400 tabular-nums">
+                <h3 class="font-display text-fg font-medium">{depot.name}</h3>
+                <span class="text-fg-muted font-mono text-xs tabular-nums">
                   24h: {formatAmount(depot.units_24h)}u ({depot.deliveries_24h}) · 7d:
                   {formatAmount(depot.units_7d)}u ({depot.deliveries_7d})
                 </span>
               </div>
               {#if depot.storages.length === 0}
-                <p class="text-xs text-slate-400">No storage slots reported.</p>
+                <p class="text-fg-muted text-xs">No storage slots reported.</p>
               {:else}
-                <ul class="space-y-1 text-xs text-slate-300">
+                <ul class="divide-rule text-fg-secondary divide-y text-xs">
                   {#each depot.storages as storage, index (`${storage.cargo}:${storage.kind}:${index}`)}
-                    <li class="flex justify-between gap-2 tabular-nums">
+                    <li class="flex justify-between gap-2 py-1 tabular-nums">
                       <span>{storage.cargo} ({storage.kind})</span>
-                      <span>
+                      <span class="text-fg font-mono">
                         {formatAmount(storage.amount)}
                         {#if storage.capacity !== null}
                           / {formatAmount(storage.capacity)}
@@ -258,11 +266,13 @@
             <tbody>
               {#each data.npl.data as loan (loan.character_id)}
                 <tr data-testid="economy-npl-row">
-                  <td>{loan.character_name}</td>
-                  <td class="tabular-nums">{formatAmount(loan.loan_balance)}</td>
-                  <td class="tabular-nums">{formatAmount(loan.total_repaid_in_period)}</td>
-                  <td class="tabular-nums">{formatAmount(loan.min_required_repayment)}</td>
-                  <td class="tabular-nums">{loan.repayment_period_days}d</td>
+                  <td class="text-fg font-medium">{loan.character_name}</td>
+                  <td class="font-mono tabular-nums">{formatAmount(loan.loan_balance)}</td>
+                  <td class="font-mono tabular-nums">{formatAmount(loan.total_repaid_in_period)}</td
+                  >
+                  <td class="font-mono tabular-nums">{formatAmount(loan.min_required_repayment)}</td
+                  >
+                  <td class="font-mono tabular-nums">{loan.repayment_period_days}d</td>
                 </tr>
               {/each}
             </tbody>

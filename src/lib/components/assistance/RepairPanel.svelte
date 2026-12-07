@@ -60,7 +60,7 @@
       {/if}
     </div>
 
-    <p class="text-sm text-slate-300">
+    <p class="text-fg-secondary text-sm">
       Field repair fixes damaged vehicle parts while you are competing in an active race or club
       event. Outside of events, visit a garage or request a rescue.
     </p>
@@ -80,7 +80,7 @@
       <p
         role="status"
         data-testid="repair-success"
-        class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
       >
         Repair countdown started ({form?.countdown_seconds ?? 5}s). Hold still in-game!
       </p>
@@ -92,7 +92,7 @@
         data-testid="repair-trigger-submit"
         disabled={!canRepair}
         aria-busy={submitting}
-        class="rounded-md bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn-primary"
       >
         {#if submitting}
           Starting…

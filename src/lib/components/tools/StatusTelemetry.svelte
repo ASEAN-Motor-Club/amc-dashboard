@@ -86,10 +86,10 @@
         <a
           href={`/status?hours=${option}`}
           aria-current={option === hours ? 'page' : undefined}
-          class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===
+          class="rounded-[2px] border px-2.5 py-1 font-mono text-xs font-medium transition {option ===
           hours
-            ? 'bg-slate-700 text-slate-50'
-            : 'text-slate-300 hover:bg-slate-800'}"
+            ? 'border-accent bg-accent-soft text-accent'
+            : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
         >
           {option}h
         </a>
@@ -98,7 +98,7 @@
 
     <div class="flex items-center gap-3">
       {#if latestStatus.state === 'ok'}
-        <span data-testid="status-last-sample" class="text-xs text-slate-400">
+        <span data-testid="status-last-sample" class="text-fg-muted font-mono text-xs">
           Last sample: {formatDate(latestStatus.data.timestamp, true)}
         </span>
       {/if}
@@ -107,7 +107,7 @@
         data-testid="status-refresh-btn"
         disabled={refreshing}
         onclick={refreshAll}
-        class="rounded-md border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+        class="btn-secondary"
       >
         {refreshing ? 'Refreshing...' : 'Refresh'}
       </button>
@@ -119,50 +119,65 @@
     {@const s = latestStatus.data}
     {@const fpsState = fpsHealth(s.fps)}
     {@const fdState = fdHealth(s.fd_max_num)}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="status-metrics-grid">
-      <Card label="Players online">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Players Online</p>
-        <p data-testid="status-player-count" class="mt-2 text-2xl font-semibold tabular-nums">
+    <div
+      class="metric-strip divide-rule divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+      data-testid="status-metrics-grid"
+    >
+      <div class="p-4" aria-label="Players online">
+        <p class="text-fg-muted text-xs">Players online</p>
+        <p
+          data-testid="status-player-count"
+          class="text-fg mt-2 font-mono text-2xl font-semibold tabular-nums"
+        >
           {livePlayerCount !== null ? formatAmount(livePlayerCount) : formatAmount(s.num_players)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 text-xs">
           {players.state === 'ok' ? 'Live server roster' : 'Latest telemetry sample'}
         </p>
-      </Card>
+      </div>
 
-      <Card label="Server FPS">
+      <div class="p-4" aria-label="Server FPS">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Server FPS</p>
+          <p class="text-fg-muted text-xs">Server FPS</p>
           <StatusBadge tone={fpsState.tone} label={fpsState.label} />
         </div>
-        <p data-testid="status-fps" class="mt-2 text-2xl font-semibold tabular-nums">
-          {formatAmount(s.fps)} <span class="text-sm font-normal text-slate-400">fps</span>
+        <p
+          data-testid="status-fps"
+          class="text-fg mt-2 font-mono text-2xl font-semibold tabular-nums"
+        >
+          {formatAmount(s.fps)} <span class="text-fg-muted text-sm font-normal">fps</span>
         </p>
-        <p class="mt-1 text-xs text-slate-400">Target ≥ 22 fps</p>
-      </Card>
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">Target ≥ 22 fps</p>
+      </div>
 
-      <Card label="Memory usage">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Host Memory</p>
-        <p data-testid="status-memory" class="mt-2 text-2xl font-semibold tabular-nums">
+      <div class="p-4" aria-label="Memory usage">
+        <p class="text-fg-muted text-xs">Host memory</p>
+        <p
+          data-testid="status-memory"
+          class="text-fg mt-2 font-mono text-2xl font-semibold tabular-nums"
+        >
           {formatBytes(s.used_memory)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">System memory in use</p>
-      </Card>
+        <p class="text-fg-muted mt-1 text-xs">System memory in use</p>
+      </div>
 
-      <Card label="File descriptors">
+      <div class="p-4" aria-label="File descriptors">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Max FD</p>
+          <p class="text-fg-muted text-xs">Max FD</p>
           <StatusBadge tone={fdState.tone} label={fdState.label} />
         </div>
-        <p data-testid="status-fd" class="mt-2 text-2xl font-semibold tabular-nums">
+        <p
+          data-testid="status-fd"
+          class="text-fg mt-2 font-mono text-2xl font-semibold tabular-nums"
+        >
           {s.fd_max_num !== null ? `${s.fd_max_num} / ${FD_SETSIZE}` : '—'}
         </p>
-        <p class="mt-1 text-xs text-slate-400 tabular-nums">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           {s.fd_total !== null
             ? `${formatAmount(s.fd_total)} total open FDs`
             : 'FD monitor inactive'}
         </p>
-      </Card>
+      </div>
     </div>
   {:else if latestStatus.state === 'empty'}
     <Card label="Latest server status">
@@ -221,9 +236,9 @@
             data-testid="status-roster-search"
             bind:value={playerQuery}
             placeholder="Filter by player name or Steam ID..."
-            class="w-full max-w-xs rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+            class="input-field placeholder:text-fg-muted w-full max-w-xs text-sm"
           />
-          <span class="text-xs text-slate-400 tabular-nums">
+          <span class="text-fg-muted font-mono text-xs tabular-nums">
             {filteredPlayers.length} / {players.data.length} online
           </span>
         </div>
@@ -249,9 +264,8 @@
               <tbody>
                 {#each filteredPlayers as player (player.unique_id)}
                   <tr>
-                    <td class="font-medium text-slate-100">{player.name}</td>
-                    <td class="font-mono text-xs text-slate-400 tabular-nums">{player.unique_id}</td
-                    >
+                    <td class="text-fg font-medium">{player.name}</td>
+                    <td class="text-fg-muted font-mono text-xs tabular-nums">{player.unique_id}</td>
                   </tr>
                 {/each}
               </tbody>
@@ -269,15 +283,11 @@
       <div class="mt-3 space-y-4">
         {#if liveEvents.length > 0}
           <div class="space-y-2">
-            <p class="text-xs font-medium tracking-wide text-slate-400 uppercase">
-              Active Race Events
-            </p>
-            <ul class="space-y-2">
+            <p class="text-fg-muted text-xs font-medium">Active race events</p>
+            <ul class="divide-rule border-rule divide-y border-t border-b">
               {#each liveEvents as ev (ev.id)}
-                <li
-                  class="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm"
-                >
-                  <a href={`/events/${ev.id}`} class="font-medium text-sky-300 hover:underline">
+                <li class="flex items-center justify-between gap-2 py-2.5 text-sm">
+                  <a href={`/events/${ev.id}`} class="text-accent font-medium hover:underline">
                     {ev.name}
                   </a>
                   <StatusBadge tone="info" label={ev.state_label} />
@@ -288,9 +298,7 @@
         {/if}
 
         <div class="space-y-2">
-          <p class="text-xs font-medium tracking-wide text-slate-400 uppercase">
-            Live Telemetry Events
-          </p>
+          <p class="text-fg-muted text-xs font-medium">Live telemetry events</p>
           {#if activeEvents.state === 'ok'}
             {#if activeEvents.data.length === 0}
               <EmptyState
@@ -298,14 +306,14 @@
                 message="No active world events reported right now."
               />
             {:else}
-              <ul class="space-y-2">
+              <ul class="divide-rule border-rule divide-y border-t border-b">
                 {#each activeEvents.data as ev, idx (ev.event_guid ?? idx)}
-                  <li class="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm">
-                    <p class="font-medium text-slate-100">
+                  <li class="py-2.5 text-sm">
+                    <p class="text-fg font-medium">
                       {ev.name || ev.race_setup?.name || 'Active World Event'}
                     </p>
                     {#if Array.isArray(ev.participants)}
-                      <p class="text-xs text-slate-400 tabular-nums">
+                      <p class="text-fg-muted font-mono text-xs tabular-nums">
                         {ev.participants.length} participant{ev.participants.length === 1
                           ? ''
                           : 's'}
@@ -340,11 +348,13 @@
           <tbody>
             {#each history.data.slice(0, 15) as row (row.timestamp)}
               <tr>
-                <td class="text-slate-300 tabular-nums">{formatStatusTime(row.timestamp)}</td>
-                <td class="tabular-nums">{formatAmount(row.num_players)}</td>
-                <td class="tabular-nums">{formatAmount(row.fps)}</td>
-                <td class="tabular-nums">{formatBytes(row.used_memory)}</td>
-                <td class="tabular-nums">
+                <td class="text-fg-secondary font-mono tabular-nums"
+                  >{formatStatusTime(row.timestamp)}</td
+                >
+                <td class="font-mono tabular-nums">{formatAmount(row.num_players)}</td>
+                <td class="font-mono tabular-nums">{formatAmount(row.fps)}</td>
+                <td class="font-mono tabular-nums">{formatBytes(row.used_memory)}</td>
+                <td class="font-mono tabular-nums">
                   {row.fd_max_num !== null ? `${row.fd_max_num}/${FD_SETSIZE}` : '—'}
                 </td>
               </tr>

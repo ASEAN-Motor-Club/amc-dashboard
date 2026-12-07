@@ -40,19 +40,14 @@
       <a
         href="/community/criminals"
         data-testid="community-criminals-link"
-        class="inline-flex items-center gap-2 rounded-lg border border-rose-800/80 bg-rose-950/40 px-3 py-2 text-sm font-medium text-rose-200 transition hover:border-rose-600 hover:bg-rose-950/70"
+        class="border-danger bg-danger-soft text-danger inline-flex items-center gap-2 rounded-[2px] border-l-2 px-3 py-2 text-sm font-medium transition hover:opacity-85"
       >
         <span>Criminal Board</span>
         {#if community && community.active_bounties_count > 0}
           <StatusBadge tone="danger">{community.active_bounties_count} wanted</StatusBadge>
         {/if}
       </a>
-      <a
-        href="/credits"
-        class="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 transition hover:border-slate-500 hover:text-white"
-      >
-        Credits
-      </a>
+      <a href="/credits" class="btn-secondary"> Credits </a>
     </div>
   </div>
 
@@ -76,36 +71,43 @@
       status={data.community.state === 'error' ? data.community.status : undefined}
     />
   {:else}
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="community-stats">
-      <Card>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Thanks received</p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums" data-testid="thanks-received-30d">
+    <div
+      class="metric-strip divide-rule grid-cols-2 divide-x divide-y sm:grid-cols-4 sm:divide-y-0"
+      data-testid="community-stats"
+    >
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Thanks received</p>
+        <p
+          class="font-display text-fg mt-1 text-2xl font-semibold tabular-nums"
+          data-testid="thanks-received-30d"
+        >
           {formatAmount(received30d)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">last 30 days</p>
-      </Card>
-      <Card>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Thanks given</p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums" data-testid="thanks-given-30d">
+        <p class="text-fg-muted mt-1 text-xs">last 30 days</p>
+      </div>
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Thanks given</p>
+        <p
+          class="font-display text-fg mt-1 text-2xl font-semibold tabular-nums"
+          data-testid="thanks-given-30d"
+        >
           {formatAmount(given30d)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">last 30 days</p>
-      </Card>
-      <Card>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Online now</p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums">
+        <p class="text-fg-muted mt-1 text-xs">last 30 days</p>
+      </div>
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Online now</p>
+        <p class="font-display text-fg mt-1 text-2xl font-semibold tabular-nums">
           {community ? formatAmount(community.online_count) : '—'}
         </p>
-        <p class="mt-1 text-xs text-slate-400">drivers in game</p>
-      </Card>
-      <a href="/community/criminals" class="block">
-        <Card className="h-full transition hover:border-slate-600">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Active bounties</p>
-          <p class="mt-2 text-2xl font-semibold text-rose-300 tabular-nums">
-            {community ? formatAmount(community.active_bounties_count) : '—'}
-          </p>
-          <p class="mt-1 text-xs text-sky-300">Open criminal board →</p>
-        </Card>
+        <p class="text-fg-muted mt-1 text-xs">drivers in game</p>
+      </div>
+      <a href="/community/criminals" class="hover:bg-hover block p-4 transition">
+        <p class="text-fg-muted text-xs">Active bounties</p>
+        <p class="font-display text-danger mt-1 text-2xl font-semibold tabular-nums">
+          {community ? formatAmount(community.active_bounties_count) : '—'}
+        </p>
+        <p class="text-accent mt-1 text-xs">Open criminal board →</p>
       </a>
     </div>
 
@@ -123,7 +125,7 @@
     <div class="grid gap-6 lg:grid-cols-2">
       <Card title="Server news" label="Server news" testid="community-news">
         {#if !community}
-          <p class="mt-3 text-sm text-slate-400">News feed unavailable.</p>
+          <p class="text-fg-muted mt-3 text-sm">News feed unavailable.</p>
         {:else if community.news.length === 0}
           <div class="mt-3">
             <EmptyState
@@ -132,15 +134,17 @@
             />
           </div>
         {:else}
-          <ul class="mt-3 divide-y divide-slate-800">
+          <ul class="divide-rule mt-3 divide-y">
             {#each community.news as item (item.id)}
               <li class="py-3 first:pt-0 last:pb-0" data-testid="community-news-item">
                 <div class="flex items-baseline justify-between gap-2">
-                  <h3 class="text-sm font-semibold text-slate-100">{item.title}</h3>
-                  <span class="shrink-0 text-xs text-slate-400">{formatDate(item.created_at)}</span>
+                  <h3 class="text-fg text-sm font-semibold">{item.title}</h3>
+                  <span class="text-fg-muted shrink-0 font-mono text-xs"
+                    >{formatDate(item.created_at)}</span
+                  >
                 </div>
                 {#if item.body}
-                  <p class="mt-1 text-sm whitespace-pre-line text-slate-300">{item.body}</p>
+                  <p class="text-fg-secondary mt-1 text-sm whitespace-pre-line">{item.body}</p>
                 {/if}
               </li>
             {/each}
@@ -154,7 +158,7 @@
         testid="community-recent-thanks"
       >
         {#if thanks && thanks.recent.length > 0}
-          <ul class="mt-3 divide-y divide-slate-800">
+          <ul class="divide-rule mt-3 divide-y">
             {#each thanks.recent.slice(0, 10) as row (row.id)}
               <li
                 class="flex items-center justify-between gap-3 py-2.5 text-sm"
@@ -165,28 +169,28 @@
                     <StatusBadge tone={row.direction === 'received' ? 'ok' : 'info'}>
                       {row.direction === 'received' ? 'Received' : 'Given'}
                     </StatusBadge>
-                    <span class="truncate text-slate-200">
+                    <span class="text-fg-secondary truncate">
                       {row.direction === 'received'
                         ? `From ${row.sender_name}`
                         : `To ${row.recipient_name}`}
                     </span>
                   </div>
                 </div>
-                <span class="shrink-0 text-xs text-slate-400">
+                <span class="text-fg-muted shrink-0 font-mono text-xs">
                   {formatDate(row.timestamp, true)}
                 </span>
               </li>
             {/each}
           </ul>
         {:else if community && community.recent_thanks.length > 0}
-          <ul class="mt-3 divide-y divide-slate-800">
+          <ul class="divide-rule mt-3 divide-y">
             {#each community.recent_thanks as row (row.id)}
               <li class="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span class="truncate text-slate-200">
-                  <span class="font-medium text-slate-100">{row.sender_name}</span> thanked
-                  <span class="font-medium text-sky-300">{row.recipient_name}</span>
+                <span class="text-fg-secondary truncate">
+                  <span class="text-fg font-medium">{row.sender_name}</span> thanked
+                  <span class="text-accent font-medium">{row.recipient_name}</span>
                 </span>
-                <span class="shrink-0 text-xs text-slate-400">
+                <span class="text-fg-muted shrink-0 font-mono text-xs">
                   {formatDate(row.timestamp, true)}
                 </span>
               </li>

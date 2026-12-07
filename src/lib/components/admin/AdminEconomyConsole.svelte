@@ -69,7 +69,7 @@
     <div
       role="status"
       data-testid="admin-economy-success"
-      class="rounded-md border border-emerald-900 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+      class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
     >
       {actionResult.message}
     </div>
@@ -90,26 +90,22 @@
             {#each ECONOMY_FIELD_META.filter((m) => m.section === section.id) as field (field.key)}
               {@const val = currentValue(cfg, field.section, field.key)}
               {#if field.type === 'bool'}
-                <label
-                  class="flex items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/60 p-3"
-                >
+                <label class="border-rule-strong bg-panel flex items-start gap-2.5 border-l-2 p-3">
                   <input type="hidden" name={`has_${field.key}`} value="1" />
                   <input
                     type="checkbox"
                     name={field.key}
                     checked={Boolean(val)}
-                    class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500"
+                    class="border-rule-strong accent-accent mt-0.5 h-4 w-4 rounded-[2px]"
                   />
                   <span class="space-y-0.5">
-                    <span class="block text-sm font-medium text-slate-100">{field.label}</span>
-                    <span class="block text-xs text-slate-400">{field.description}</span>
+                    <span class="text-fg block text-sm font-medium">{field.label}</span>
+                    <span class="text-fg-muted block text-xs">{field.description}</span>
                   </span>
                 </label>
               {:else}
-                <label
-                  class="block space-y-1 rounded-lg border border-slate-800 bg-slate-950/60 p-3"
-                >
-                  <span class="block text-sm font-medium text-slate-100">{field.label}</span>
+                <label class="border-rule-strong bg-panel block space-y-1 border-l-2 p-3">
+                  <span class="text-fg block text-sm font-medium">{field.label}</span>
                   <input
                     type="number"
                     name={field.key}
@@ -118,9 +114,9 @@
                     max={field.max}
                     step={field.step ?? 'any'}
                     required
-                    class="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 tabular-nums"
+                    class="input-field w-full font-mono text-sm tabular-nums"
                   />
-                  <span class="block text-xs text-slate-400">{field.description}</span>
+                  <span class="text-fg-muted block text-xs">{field.description}</span>
                 </label>
               {/if}
             {/each}
@@ -134,7 +130,7 @@
           disabled={busy}
           data-testid="admin-economy-save-btn"
           onclick={() => (confirmOpen = true)}
-          class="rounded-md bg-sky-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+          class="btn-primary px-5 py-2"
         >
           {busy ? 'Saving…' : 'Save Economy Settings'}
         </button>

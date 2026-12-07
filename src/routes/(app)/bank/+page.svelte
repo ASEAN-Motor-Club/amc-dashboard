@@ -33,17 +33,17 @@
     {#if data.balanceSeries.state === 'ok'}
       <Card testid="bank-balance-sparkline" label="Bank balance series">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="card-title">Balance over {data.seriesDays} days</h2>
-          <nav aria-label="Balance series window" class="flex flex-wrap gap-2">
+          <h2 class="card-title mb-0">Balance over {data.seriesDays} days</h2>
+          <nav aria-label="Balance series window" class="flex flex-wrap gap-1.5">
             {#each SERIES_DAYS as option (option)}
               <a
                 href={`/bank?page=${data.query.page}&limit=${data.query.limit}&direction=${data.query.direction}&series=${option}`}
                 data-testid={`balance-series-${option}`}
                 aria-current={option === data.seriesDays ? 'page' : undefined}
-                class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===
+                class="rounded-[2px] px-2.5 py-1 text-xs font-medium transition {option ===
                 data.seriesDays
-                  ? 'bg-slate-700 text-slate-50'
-                  : 'text-slate-300 hover:bg-slate-800'}"
+                  ? 'bg-accent text-on-accent'
+                  : 'bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
               >
                 {option} days
               </a>

@@ -73,12 +73,7 @@
       title="Saved Decals & Liveries"
       description="Liveries saved via /save_decal in game. Apply with /apply_decal or clean up old designs."
     />
-    <a
-      href="/vehicles"
-      class="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
-    >
-      ← Garage
-    </a>
+    <a href="/vehicles" class="btn-secondary">← Garage</a>
   </div>
 
   {#if form?.error}
@@ -89,7 +84,7 @@
     <p
       role="status"
       data-testid="decals-action-success"
-      class="rounded-md border border-emerald-900 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+      class="border-ok bg-ok-soft text-ok border-l-3 px-4 py-2.5 text-sm"
     >
       Deleted decal #{form.decalId}.
     </p>
@@ -103,7 +98,7 @@
     />
   {:else}
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <p class="text-xs text-slate-400 tabular-nums">
+      <p class="text-fg-muted font-mono text-xs tabular-nums">
         {allDecals.length} saved decal{allDecals.length === 1 ? '' : 's'}
       </p>
 
@@ -114,7 +109,7 @@
           bind:value={searchQuery}
           placeholder="Search name, hash, vehicle..."
           data-testid="decals-search"
-          class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+          class="input-field placeholder:text-fg-muted w-full text-sm"
         />
       </label>
     </div>
@@ -134,8 +129,8 @@
               <div class="space-y-2.5">
                 <div class="flex items-start justify-between gap-3">
                   <div>
-                    <h2 class="text-lg font-semibold text-slate-100">{decal.name}</h2>
-                    <p class="text-xs text-slate-400">
+                    <h2 class="font-display text-fg text-lg font-semibold">{decal.name}</h2>
+                    <p class="text-fg-muted text-xs">
                       {decal.vehicle_label ?? decal.vehicle_key ?? 'Any vehicle'}
                       {#if decal.layers_count !== undefined}
                         · {decal.layers_count} layer{decal.layers_count === 1 ? '' : 's'}
@@ -144,7 +139,9 @@
                   </div>
 
                   {#if decal.hash}
-                    <span class="rounded bg-slate-950 px-2 py-0.5 font-mono text-xs text-slate-400">
+                    <span
+                      class="border-rule bg-panel text-fg-muted rounded-[2px] border px-2 py-0.5 font-mono text-xs"
+                    >
                       #{decal.hash.slice(0, 8)}
                     </span>
                   {/if}
@@ -166,14 +163,14 @@
                 </div>
 
                 {#if decal.preview_colors && decal.preview_colors.length > 0}
-                  <div class="flex items-center gap-2 pt-1 text-xs text-slate-400">
+                  <div class="text-fg-muted flex items-center gap-2 pt-1 text-xs">
                     <span>Palette:</span>
                     <div class="flex items-center gap-1.5">
                       {#each decal.preview_colors as hex, idx (`${hex}-${idx}`)}
                         <span
                           aria-label={`Color ${hex}`}
                           title={hex}
-                          class="inline-block h-4 w-4 rounded-full border border-slate-600"
+                          class="border-rule inline-block h-4 w-4 rounded-[2px] border"
                           style:background-color={safeHexColor(hex)}
                         ></span>
                       {/each}
@@ -183,13 +180,13 @@
               </div>
 
               <div
-                class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3"
+                class="border-rule flex flex-wrap items-center justify-between gap-2 border-t pt-3"
               >
                 <button
                   type="button"
                   data-testid={`decal-copy-${decal.id}`}
                   onclick={() => void copyApplyCommand(decal)}
-                  class="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                  class="btn-secondary"
                 >
                   {copiedId === decal.id ? 'Copied /apply_decal!' : 'Copy /apply_decal'}
                 </button>
@@ -199,7 +196,7 @@
                   data-testid={`decal-delete-${decal.id}`}
                   disabled={busyId !== null}
                   onclick={() => promptDelete(decal)}
-                  class="rounded-md border border-rose-800/70 bg-rose-950/50 px-2.5 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-900/60 disabled:opacity-50"
+                  class="border-danger-line bg-danger-soft text-danger hover:bg-hover rounded-[2px] border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50"
                 >
                   Delete
                 </button>

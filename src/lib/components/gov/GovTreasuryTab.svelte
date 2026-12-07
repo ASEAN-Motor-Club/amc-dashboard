@@ -54,30 +54,40 @@
       message="Treasury breakdown data is not available right now."
     />
   {:else}
-    <div class="grid gap-4 sm:grid-cols-3">
-      <Card label="Operating Treasury" testid="treasury-operating-card">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Operating Treasury</p>
-        <p data-testid="treasury-balance" class="mt-2 text-2xl font-semibold tabular-nums">
+    <div class="metric-strip divide-rule divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <section aria-label="Operating Treasury" data-testid="treasury-operating-card" class="p-4">
+        <p class="text-fg-muted text-xs">Operating treasury</p>
+        <p
+          data-testid="treasury-balance"
+          class="text-fg mt-2 font-mono text-2xl font-semibold tabular-nums"
+        >
           {formatAmount(treasury.treasury_balance)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           NIRC dividend: {formatAmount(treasury.nirc_amount)}
         </p>
-      </Card>
+      </section>
 
-      <Card label="Sovereign Reserves" testid="treasury-reserves-card">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Sovereign Reserves</p>
-        <p data-testid="reserves-balance" class="mt-2 text-2xl font-semibold tabular-nums">
+      <section aria-label="Sovereign Reserves" data-testid="treasury-reserves-card" class="p-4">
+        <p class="text-fg-muted text-xs">Sovereign reserves</p>
+        <p
+          data-testid="reserves-balance"
+          class="text-fg mt-2 font-mono text-2xl font-semibold tabular-nums"
+        >
           {formatAmount(treasury.reserves_balance)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           Wealth tax collected: {formatAmount(treasury.wealth_tax_collected)}
         </p>
-      </Card>
+      </section>
 
-      <Card label="Daily Surplus or Deficit" testid="treasury-surplus-card">
+      <section
+        aria-label="Daily Surplus or Deficit"
+        data-testid="treasury-surplus-card"
+        class="p-4"
+      >
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Daily Surplus / Deficit</p>
+          <p class="text-fg-muted text-xs">Daily surplus / deficit</p>
           <StatusBadge
             tone={treasury.surplus >= 0 ? 'ok' : 'danger'}
             label={treasury.surplus >= 0 ? 'Surplus' : 'Deficit'}
@@ -85,29 +95,29 @@
         </div>
         <p
           data-testid="treasury-surplus"
-          class="mt-2 text-2xl font-semibold tabular-nums {treasury.surplus >= 0
-            ? 'text-emerald-300'
-            : 'text-rose-300'}"
+          class="mt-2 font-mono text-2xl font-semibold tabular-nums {treasury.surplus >= 0
+            ? 'text-ok'
+            : 'text-danger'}"
         >
           {formatSignedAmount(treasury.surplus)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           In {formatAmount(treasury.total_income)} · Out {formatAmount(treasury.total_expenses)}
         </p>
-      </Card>
+      </section>
     </div>
 
     <Card label="Treasury report date selector" testid="treasury-date-card">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="card-title">Report for {formatDate(treasury.date_end)}</h2>
+            <h2 class="card-title mb-0">Report for {formatDate(treasury.date_end)}</h2>
             <StatusBadge
               tone={treasury.is_snapshot ? 'info' : 'neutral'}
               label={treasury.is_snapshot ? 'Archived snapshot' : 'Live ledger'}
             />
           </div>
-          <p class="mt-1 text-xs text-slate-400">
+          <p class="text-fg-muted mt-1 text-xs">
             Select a historical day to inspect archived treasury snapshots.
           </p>
         </div>
@@ -120,22 +130,13 @@
             name="target_date"
             type="date"
             value={targetDate ?? treasury.date_end}
-            class="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+            class="input-field font-mono text-xs tabular-nums"
           />
-          <button
-            type="submit"
-            data-testid="treasury-date-submit"
-            class="rounded-md bg-slate-700 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-600"
-          >
+          <button type="submit" data-testid="treasury-date-submit" class="btn-secondary text-xs">
             Load date
           </button>
           {#if targetDate}
-            <a
-              href="/gov?tab=treasury"
-              class="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
-            >
-              Latest
-            </a>
+            <a href="/gov?tab=treasury" class="btn-secondary text-xs"> Latest </a>
           {/if}
         </form>
       </div>
@@ -147,9 +148,9 @@
             <a
               href={`/gov?tab=treasury&target_date=${encodeURIComponent(snap.date)}`}
               aria-current={active ? 'page' : undefined}
-              class="rounded border px-2 py-1 text-xs tabular-nums {active
-                ? 'border-sky-700 bg-sky-950/60 text-sky-200'
-                : 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200'}"
+              class="rounded-[2px] border px-2 py-1 font-mono text-xs tabular-nums transition {active
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-rule bg-panel text-fg-muted hover:bg-hover hover:text-fg'}"
             >
               {snap.date}
             </a>
@@ -178,7 +179,7 @@
                 {#each incomeRows as row (row.key)}
                   <tr data-testid="treasury-income-row">
                     <td>{row.emoji} {row.label}</td>
-                    <td class="tabular-nums">{formatAmount(row.amount)}</td>
+                    <td class="font-mono tabular-nums">{formatAmount(row.amount)}</td>
                   </tr>
                 {/each}
               </tbody>
@@ -212,7 +213,7 @@
                 {#each expenseRows as row (row.key)}
                   <tr data-testid="treasury-expense-row">
                     <td>{row.emoji} {row.label}</td>
-                    <td class="tabular-nums">{formatAmount(row.amount)}</td>
+                    <td class="font-mono tabular-nums">{formatAmount(row.amount)}</td>
                   </tr>
                 {/each}
               </tbody>
@@ -247,16 +248,12 @@
     <Card testid="treasury-donors-card" label="Top treasury donors">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="card-title">Top Treasury Donors</h2>
-          <p class="mt-0.5 text-xs text-slate-400">
+          <h2 class="card-title mb-0">Top Treasury Donors</h2>
+          <p class="text-fg-muted mt-0.5 text-xs">
             Lifetime donations supporting public jobs, UBI, and club infrastructure.
           </p>
         </div>
-        <a
-          href="/bank?tab=donate"
-          data-testid="treasury-donate-cta"
-          class="rounded-md bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-500"
-        >
+        <a href="/bank?tab=donate" data-testid="treasury-donate-cta" class="btn-primary text-xs">
           Donate to Treasury
         </a>
       </div>
@@ -281,9 +278,9 @@
             <tbody>
               {#each treasury.top_donors as donor (donor.rank)}
                 <tr data-testid="treasury-donor-row">
-                  <td class="tabular-nums">#{donor.rank}</td>
-                  <td>{donor.name}</td>
-                  <td class="tabular-nums">{formatAmount(donor.total_donations)}</td>
+                  <td class="text-fg-secondary font-mono tabular-nums">#{donor.rank}</td>
+                  <td class="text-fg font-medium">{donor.name}</td>
+                  <td class="font-mono tabular-nums">{formatAmount(donor.total_donations)}</td>
                 </tr>
               {/each}
             </tbody>

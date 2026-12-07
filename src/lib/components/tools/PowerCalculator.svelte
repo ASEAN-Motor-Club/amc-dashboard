@@ -195,16 +195,16 @@
 <div class="space-y-6" data-testid="power-calculator">
   <!-- Provenance & Mode Bar -->
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <div role="tablist" aria-label="Power calculator mode" class="flex gap-2">
+    <div role="tablist" aria-label="Power calculator mode" class="border-rule flex gap-1 border-b">
       <button
         type="button"
         role="tab"
         data-testid="power-tab-setup"
         aria-selected={activeTab === 'setup'}
         onclick={() => (activeTab = 'setup')}
-        class="rounded-md border px-3.5 py-1.5 text-sm font-medium {activeTab === 'setup'
-          ? 'border-sky-500 bg-sky-500/20 text-sky-200'
-          : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'}"
+        class="border-b-2 px-3.5 py-2 text-sm transition {activeTab === 'setup'
+          ? 'border-accent text-fg font-semibold'
+          : 'text-fg-muted hover:bg-hover hover:text-fg border-transparent font-medium'}"
       >
         Setup Dyno
       </button>
@@ -214,9 +214,9 @@
         data-testid="power-tab-recommend"
         aria-selected={activeTab === 'recommend'}
         onclick={() => (activeTab = 'recommend')}
-        class="rounded-md border px-3.5 py-1.5 text-sm font-medium {activeTab === 'recommend'
-          ? 'border-sky-500 bg-sky-500/20 text-sky-200'
-          : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'}"
+        class="border-b-2 px-3.5 py-2 text-sm transition {activeTab === 'recommend'
+          ? 'border-accent text-fg font-semibold'
+          : 'text-fg-muted hover:bg-hover hover:text-fg border-transparent font-medium'}"
       >
         Build Recommender
       </button>
@@ -231,7 +231,7 @@
           type="button"
           data-testid="power-provenance-toggle"
           onclick={() => (showProvenance = !showProvenance)}
-          class="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+          class="btn-secondary"
         >
           {showProvenance ? 'Hide validation' : 'Dyno validation'}
         </button>
@@ -241,20 +241,20 @@
 
   {#if showProvenance && version}
     <Card title="Snapshot Provenance & Dyno Validation" testid="power-provenance-card">
-      <div class="mt-3 grid gap-4 text-xs text-slate-300 sm:grid-cols-2">
+      <div class="text-fg-secondary mt-3 grid gap-4 text-xs sm:grid-cols-2">
         {#if version.validation?.in_game}
-          <div class="space-y-1 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-            <p class="font-semibold text-slate-100">
+          <div class="border-ok bg-panel space-y-1 border-l-2 p-3.5">
+            <p class="text-fg font-semibold">
               {version.validation.case ?? 'Validation Case'}
             </p>
-            <p class="text-slate-400">{version.validation.method ?? 'In-game dyno comparison'}</p>
-            <p class="tabular-nums">
+            <p class="text-fg-muted">{version.validation.method ?? 'In-game dyno comparison'}</p>
+            <p class="font-mono tabular-nums">
               In-game: {version.validation.in_game.peak_power_hp} hp @
               {version.validation.in_game.peak_power_rpm} rpm ·
               {version.validation.in_game.peak_torque_nm} Nm
             </p>
             {#if version.validation.model}
-              <p class="text-emerald-300 tabular-nums">
+              <p class="text-ok font-mono tabular-nums">
                 Model: {version.validation.model.peak_power_hp} hp @
                 {version.validation.model.peak_power_rpm} rpm ·
                 {version.validation.model.peak_torque_nm} Nm
@@ -262,14 +262,14 @@
             {/if}
           </div>
         {/if}
-        <div class="space-y-1 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-          <p class="font-semibold text-slate-100">Snapshot Metadata</p>
-          <p class="text-slate-400">
+        <div class="border-rule-strong bg-panel space-y-1 border-l-2 p-3.5">
+          <p class="text-fg font-semibold">Snapshot Metadata</p>
+          <p class="text-fg-muted font-mono tabular-nums">
             Generated: {version.generated || 'Unknown'} · Model {version.model_version} · Data
             {version.data_version}
           </p>
           {#if Object.keys(version.sources).length > 0}
-            <p class="text-slate-400">
+            <p class="text-fg-muted">
               Sources: {Object.keys(version.sources).join(', ')}
             </p>
           {/if}
@@ -290,7 +290,7 @@
           use:enhance={onSetupSubmit}
         >
           <div class="space-y-1.5">
-            <label for="power-vehicle-search" class="block text-xs font-medium text-slate-300">
+            <label for="power-vehicle-search" class="text-fg-secondary block text-xs font-medium">
               Vehicle (optional chassis & default engine)
             </label>
             <input
@@ -298,7 +298,7 @@
               type="search"
               bind:value={vehicleSearch}
               placeholder="Filter vehicles..."
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+              class="input-field placeholder:text-fg-muted w-full text-sm"
             />
             <select
               id="power-vehicle"
@@ -306,7 +306,7 @@
               data-testid="power-vehicle-select"
               value={selectedVehicle}
               onchange={(e) => handleVehicleChange(e.currentTarget.value)}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              class="input-select w-full text-sm"
             >
               <option value="">Custom / Engine only (no chassis)</option>
               {#each filteredVehicles as v (v.id)}
@@ -319,13 +319,13 @@
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <label for="power-engine" class="block text-xs font-medium text-slate-300">
+              <label for="power-engine" class="text-fg-secondary block text-xs font-medium">
                 Engine
               </label>
               <select
                 aria-label="Filter engines by category"
                 bind:value={engineCategory}
-                class="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-slate-300"
+                class="input-select text-fg-secondary px-2 py-0.5 text-xs"
               >
                 <option value="all">All types</option>
                 <option value="car">Car</option>
@@ -340,7 +340,7 @@
               data-testid="power-engine-select"
               value={selectedEngine}
               onchange={(e) => handleEngineChange(e.currentTarget.value)}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              class="input-select w-full text-sm"
             >
               {#each filteredEngines as eng (eng.id)}
                 <option value={eng.id}>
@@ -353,7 +353,7 @@
           </div>
 
           <div class="space-y-1.5">
-            <label for="power-intake" class="block text-xs font-medium text-slate-300">
+            <label for="power-intake" class="text-fg-secondary block text-xs font-medium">
               Intake
             </label>
             <select
@@ -363,7 +363,7 @@
               disabled={isEvSelected}
               value={isEvSelected ? '' : selectedIntake}
               onchange={(e) => (selectedIntakeOverride = e.currentTarget.value)}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              class="input-select w-full text-sm"
             >
               <option value="">Stock intake</option>
               {#each parts.intakes as intake (intake.id)}
@@ -375,7 +375,7 @@
           </div>
 
           <div class="space-y-1.5">
-            <label for="power-turbo" class="block text-xs font-medium text-slate-300">
+            <label for="power-turbo" class="text-fg-secondary block text-xs font-medium">
               Turbocharger
             </label>
             <select
@@ -385,7 +385,7 @@
               disabled={isEvSelected}
               value={isEvSelected ? '' : selectedTurbo}
               onchange={(e) => (selectedTurboOverride = e.currentTarget.value)}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              class="input-select w-full text-sm"
             >
               <option value="">Naturally aspirated (none)</option>
               {#each parts.turbochargers as turbo (turbo.id)}
@@ -397,9 +397,7 @@
           </div>
 
           {#if isEvSelected}
-            <p
-              class="rounded-md border border-sky-900 bg-sky-950/40 px-3 py-2 text-xs text-sky-200"
-            >
+            <p class="border-info bg-info-soft text-info border-l-3 px-3 py-2 text-xs">
               Electric motor selected — intake and turbocharger slots are disabled.
             </p>
           {/if}
@@ -414,7 +412,7 @@
             type="submit"
             data-testid="power-setup-submit"
             disabled={submittingSetup || !selectedEngine}
-            class="w-full rounded-md bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-primary w-full"
           >
             {submittingSetup ? 'Computing...' : 'Compute Dyno Output'}
           </button>
@@ -432,16 +430,18 @@
               {/if}
             </div>
 
-            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                <p class="text-xs text-slate-400 uppercase">Peak Power</p>
+            <div
+              class="metric-strip divide-rule mt-4 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+            >
+              <div class="px-4 py-3">
+                <p class="text-fg-muted text-xs">Peak power</p>
                 <p
                   data-testid="power-result-hp"
-                  class="mt-1 text-2xl font-semibold text-emerald-300 tabular-nums"
+                  class="text-ok mt-1 font-mono text-2xl font-semibold tabular-nums"
                 >
                   {activeSetup.hp !== null ? `${activeSetup.hp.toFixed(1)} hp` : '—'}
                 </p>
-                <p class="text-xs text-slate-400 tabular-nums">
+                <p class="text-fg-muted font-mono text-xs tabular-nums">
                   {#if activeSetup.is_ev}
                     Fixed EV motor rating
                   {:else if activeSetup.peak_power_rpm}
@@ -450,11 +450,11 @@
                 </p>
               </div>
 
-              <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                <p class="text-xs text-slate-400 uppercase">Peak Torque</p>
+              <div class="px-4 py-3">
+                <p class="text-fg-muted text-xs">Peak torque</p>
                 <p
                   data-testid="power-result-torque"
-                  class="mt-1 text-2xl font-semibold text-sky-300 tabular-nums"
+                  class="text-info mt-1 font-mono text-2xl font-semibold tabular-nums"
                 >
                   {activeSetup.is_ev
                     ? 'EV'
@@ -462,7 +462,7 @@
                       ? `${activeSetup.peak_torque_nm.toFixed(1)} Nm`
                       : '—'}
                 </p>
-                <p class="text-xs text-slate-400 tabular-nums">
+                <p class="text-fg-muted font-mono text-xs tabular-nums">
                   {#if !activeSetup.is_ev && activeSetup.peak_torque_rpm}
                     @ {formatAmount(activeSetup.peak_torque_rpm)} rpm
                   {:else if activeSetup.is_ev}
@@ -471,17 +471,17 @@
                 </p>
               </div>
 
-              <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                <p class="text-xs text-slate-400 uppercase">Weight & PWR</p>
+              <div class="px-4 py-3">
+                <p class="text-fg-muted text-xs">Weight & PWR</p>
                 <p
                   data-testid="power-result-weight"
-                  class="mt-1 text-xl font-semibold tabular-nums"
+                  class="text-fg mt-1 font-mono text-xl font-semibold tabular-nums"
                 >
                   {activeSetup.weight_kg !== null
                     ? `${formatAmount(activeSetup.weight_kg)} kg`
                     : '—'}
                 </p>
-                <p class="text-xs text-slate-400 tabular-nums">
+                <p class="text-fg-muted font-mono text-xs tabular-nums">
                   {#if activeSetup.power_to_weight !== null}
                     {activeSetup.power_to_weight.toFixed(1)} hp/t
                   {:else if activeSetup.engine_mass_kg !== null}
@@ -493,18 +493,22 @@
               </div>
             </div>
 
-            <dl class="mt-4 grid gap-2 text-xs text-slate-300 sm:grid-cols-3">
+            <dl
+              class="border-rule text-fg-secondary mt-4 grid gap-3 border-t pt-3 text-xs sm:grid-cols-3"
+            >
               <div>
-                <dt class="text-slate-400">Intake</dt>
-                <dd class="font-medium">{activeSetup.intake_part ?? 'Stock'}</dd>
+                <dt class="text-fg-muted">Intake</dt>
+                <dd class="text-fg font-mono font-medium">{activeSetup.intake_part ?? 'Stock'}</dd>
               </div>
               <div>
-                <dt class="text-slate-400">Induction</dt>
-                <dd class="font-medium">{activeSetup.turbo_part ?? 'Naturally aspirated'}</dd>
+                <dt class="text-fg-muted">Induction</dt>
+                <dd class="text-fg font-mono font-medium">
+                  {activeSetup.turbo_part ?? 'Naturally aspirated'}
+                </dd>
               </div>
               <div>
-                <dt class="text-slate-400">Part Cost</dt>
-                <dd class="font-medium tabular-nums">
+                <dt class="text-fg-muted">Part cost</dt>
+                <dd class="text-fg font-mono font-medium tabular-nums">
                   {activeSetup.cost !== null ? `$${formatAmount(activeSetup.cost)}` : '—'}
                 </dd>
               </div>
@@ -516,14 +520,16 @@
               <div class="mt-3 grid gap-4 sm:grid-cols-2">
                 <div>
                   <div class="mb-1 flex items-center justify-between text-xs">
-                    <span class="font-medium text-amber-300">Power (hp)</span>
-                    <span class="text-slate-400 tabular-nums">Peak {powerCurve.max} hp</span>
+                    <span class="text-warn font-medium">Power (hp)</span>
+                    <span class="text-fg-muted font-mono tabular-nums"
+                      >Peak {powerCurve.max} hp</span
+                    >
                   </div>
                   <svg
                     role="img"
                     aria-label="Power curve in horsepower across RPM"
                     viewBox="0 0 320 110"
-                    class="h-28 w-full rounded border border-slate-800 bg-slate-950/70"
+                    class="border-rule bg-sunk h-28 w-full border"
                     preserveAspectRatio="none"
                   >
                     <polyline
@@ -532,10 +538,12 @@
                       stroke="currentColor"
                       stroke-width="2"
                       vector-effect="non-scaling-stroke"
-                      class="text-amber-400"
+                      class="text-warn"
                     />
                   </svg>
-                  <div class="mt-1 flex justify-between text-[11px] text-slate-400 tabular-nums">
+                  <div
+                    class="text-fg-muted mt-1 flex justify-between font-mono text-[11px] tabular-nums"
+                  >
                     <span>0 rpm</span>
                     <span>{formatAmount(powerCurve.maxRpm)} rpm</span>
                   </div>
@@ -543,14 +551,16 @@
 
                 <div>
                   <div class="mb-1 flex items-center justify-between text-xs">
-                    <span class="font-medium text-sky-300">Torque (Nm)</span>
-                    <span class="text-slate-400 tabular-nums">Peak {torqueCurve.max} Nm</span>
+                    <span class="text-info font-medium">Torque (Nm)</span>
+                    <span class="text-fg-muted font-mono tabular-nums"
+                      >Peak {torqueCurve.max} Nm</span
+                    >
                   </div>
                   <svg
                     role="img"
                     aria-label="Torque curve in Newton-meters across RPM"
                     viewBox="0 0 320 110"
-                    class="h-28 w-full rounded border border-slate-800 bg-slate-950/70"
+                    class="border-rule bg-sunk h-28 w-full border"
                     preserveAspectRatio="none"
                   >
                     <polyline
@@ -559,10 +569,12 @@
                       stroke="currentColor"
                       stroke-width="2"
                       vector-effect="non-scaling-stroke"
-                      class="text-sky-400"
+                      class="text-info"
                     />
                   </svg>
-                  <div class="mt-1 flex justify-between text-[11px] text-slate-400 tabular-nums">
+                  <div
+                    class="text-fg-muted mt-1 flex justify-between font-mono text-[11px] tabular-nums"
+                  >
                     <span>0 rpm</span>
                     <span>{formatAmount(torqueCurve.maxRpm)} rpm</span>
                   </div>
@@ -594,12 +606,12 @@
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label for="rec-target" class="text-xs font-medium text-slate-300">Target</label>
+              <label for="rec-target" class="text-fg-secondary text-xs font-medium">Target</label>
               {#if classes.length > 0}
                 <button
                   type="button"
                   onclick={() => (targetMode = targetMode === 'hp' ? 'class' : 'hp')}
-                  class="text-xs text-sky-400 hover:underline"
+                  class="text-accent text-xs hover:underline"
                 >
                   {targetMode === 'hp' ? 'Use TT Class' : 'Use Custom HP'}
                 </button>
@@ -611,7 +623,7 @@
                 name="target_class"
                 data-testid="power-rec-class"
                 bind:value={targetClass}
-                class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+                class="input-select w-full text-sm"
               >
                 <option value="">Select TT Class...</option>
                 {#each classes as cls (cls.id)}
@@ -629,20 +641,20 @@
                 data-testid="power-rec-hp"
                 bind:value={targetHp}
                 placeholder="e.g. 300"
-                class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums"
+                class="input-field w-full font-mono text-sm tabular-nums"
               />
             {/if}
           </div>
 
           <div class="space-y-1.5">
-            <label for="rec-branch" class="block text-xs font-medium text-slate-300">
-              Induction Branch
+            <label for="rec-branch" class="text-fg-secondary block text-xs font-medium">
+              Induction branch
             </label>
             <select
               id="rec-branch"
               name="branch"
               bind:value={branch}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              class="input-select w-full text-sm"
             >
               <option value="all">Any induction</option>
               <option value="na">Naturally Aspirated (NA)</option>
@@ -653,14 +665,14 @@
           </div>
 
           <div class="space-y-1.5">
-            <label for="rec-category" class="block text-xs font-medium text-slate-300">
-              Engine Category
+            <label for="rec-category" class="text-fg-secondary block text-xs font-medium">
+              Engine category
             </label>
             <select
               id="rec-category"
               name="category"
               bind:value={recCategory}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              class="input-select w-full text-sm"
             >
               <option value="">All categories</option>
               <option value="car">Car</option>
@@ -671,8 +683,8 @@
           </div>
 
           <div class="space-y-1.5">
-            <label for="rec-min-mass" class="block text-xs font-medium text-slate-300">
-              Min Engine Mass (kg)
+            <label for="rec-min-mass" class="text-fg-secondary block text-xs font-medium">
+              Min engine mass (kg)
             </label>
             <input
               id="rec-min-mass"
@@ -681,13 +693,13 @@
               min="0"
               bind:value={minMass}
               placeholder="Optional"
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums"
+              class="input-field placeholder:text-fg-muted w-full font-mono text-sm tabular-nums"
             />
           </div>
 
           <div class="space-y-1.5">
-            <label for="rec-max-mass" class="block text-xs font-medium text-slate-300">
-              Max Engine Mass (kg)
+            <label for="rec-max-mass" class="text-fg-secondary block text-xs font-medium">
+              Max engine mass (kg)
             </label>
             <input
               id="rec-max-mass"
@@ -696,18 +708,19 @@
               min="0"
               bind:value={maxMass}
               placeholder="Optional"
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums"
+              class="input-field placeholder:text-fg-muted w-full font-mono text-sm tabular-nums"
             />
           </div>
 
           <div class="space-y-1.5">
-            <label for="rec-sort" class="block text-xs font-medium text-slate-300">Sort By</label>
+            <label for="rec-sort" class="text-fg-secondary block text-xs font-medium">Sort by</label
+            >
             <div class="flex gap-2">
               <select
                 id="rec-sort"
                 name="sort"
                 bind:value={sortBy}
-                class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+                class="input-select w-full text-sm"
               >
                 <option value="closeness">Closest HP</option>
                 <option value="torque">Highest Torque</option>
@@ -717,7 +730,7 @@
                 type="submit"
                 data-testid="power-rec-submit"
                 disabled={submittingRecommend}
-                class="shrink-0 rounded-md bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+                class="btn-primary shrink-0"
               >
                 {submittingRecommend ? 'Searching...' : 'Find'}
               </button>
@@ -766,20 +779,24 @@
                 <tbody>
                   {#each activeRecommend.results as hit, idx (`${hit.engine_part}-${hit.intake_part}-${hit.turbo_part}-${idx}`)}
                     <tr>
-                      <td class="font-medium text-slate-100">{hit.engine_part}</td>
-                      <td class="text-slate-300">{hit.intake_part ?? 'Stock'}</td>
-                      <td class="text-slate-300">{hit.turbo_part ?? 'NA'}</td>
-                      <td class="text-emerald-300 tabular-nums">
+                      <td class="text-fg font-mono font-medium">{hit.engine_part}</td>
+                      <td class="text-fg-secondary font-mono">{hit.intake_part ?? 'Stock'}</td>
+                      <td class="text-fg-secondary font-mono">{hit.turbo_part ?? 'NA'}</td>
+                      <td class="text-ok font-mono tabular-nums">
                         {hit.peak_power_hp.toFixed(1)} hp
                       </td>
-                      <td class="text-sky-300 tabular-nums">{hit.peak_torque_nm.toFixed(0)} Nm</td>
-                      <td class="text-slate-300 tabular-nums">{hit.mass_kg} kg</td>
-                      <td class="text-slate-300 tabular-nums">${formatAmount(hit.cost)}</td>
+                      <td class="text-info font-mono tabular-nums"
+                        >{hit.peak_torque_nm.toFixed(0)} Nm</td
+                      >
+                      <td class="text-fg-secondary font-mono tabular-nums">{hit.mass_kg} kg</td>
+                      <td class="text-fg-secondary font-mono tabular-nums"
+                        >${formatAmount(hit.cost)}</td
+                      >
                       <td class="text-right">
                         <button
                           type="button"
                           onclick={() => loadBuildIntoDyno(hit)}
-                          class="rounded border border-slate-700 px-2.5 py-1 text-xs font-medium text-sky-300 hover:bg-slate-800"
+                          class="btn-secondary"
                         >
                           Load in Dyno
                         </button>

@@ -53,7 +53,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-sm font-semibold text-slate-100">Treasury Funding Status</h2>
+            <h2 class="text-fg text-sm font-semibold">Treasury Funding Status</h2>
             <StatusBadge
               tone={treasuryMult >= 1 ? 'ok' : 'warn'}
               testid="treasury-multiplier-badge"
@@ -68,23 +68,18 @@
               </StatusBadge>
             {/if}
           </div>
-          <p class="text-xs text-slate-400">
-            Treasury balance: <span class="font-medium text-slate-200 tabular-nums"
+          <p class="text-fg-muted text-xs">
+            Treasury balance: <span class="text-fg font-mono font-medium tabular-nums"
               >{formatAmount(treasuryBal)}</span
             >
             {#if treasuryEq > 0}
-              · Target equilibrium: <span class="font-medium text-slate-200 tabular-nums"
+              · Target equilibrium: <span class="text-fg font-mono font-medium tabular-nums"
                 >{formatAmount(treasuryEq)}</span
               >
             {/if}
           </p>
         </div>
-        <a
-          href="/gov?tab=treasury"
-          class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-        >
-          View Treasury →
-        </a>
+        <a href="/gov?tab=treasury" class="btn-secondary">View Treasury →</a>
       </div>
     </Card>
 
@@ -94,9 +89,9 @@
       <Card title="Active Crew & Job Flags" testid="jobs-crew-card">
         <div class="grid gap-3 sm:grid-cols-2">
           {#each crewJobs as job (job.id)}
-            <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-sm">
+            <div class="border-accent bg-panel border-l-2 p-3 text-sm">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-medium text-slate-100">{job.name ?? `Job ${job.id}`}</span>
+                <span class="text-fg font-medium">{job.name ?? `Job ${job.id}`}</span>
                 <div class="flex flex-wrap gap-1">
                   {#if job.rp_mode}
                     <StatusBadge tone="info">RP Mode</StatusBadge>
@@ -107,10 +102,10 @@
                 </div>
               </div>
               {#if job.template_name}
-                <p class="mt-1 text-xs text-slate-400">Template: {job.template_name}</p>
+                <p class="text-fg-muted mt-1 text-xs">Template: {job.template_name}</p>
               {/if}
               {#if (job.active_workers?.length ?? 0) > 0}
-                <p class="mt-1 text-xs text-sky-300">
+                <p class="text-info mt-1 font-mono text-xs tabular-nums">
                   Working: {job.active_workers?.join(', ')} ({job.in_transit_count ?? 0} in transit)
                 </p>
               {/if}
@@ -138,14 +133,14 @@
           <tbody>
             {#each subsidies as rule (rule.id)}
               <tr data-testid="subsidy-row">
-                <td class="font-medium text-slate-100">{rule.name}</td>
-                <td class="font-semibold text-emerald-300 tabular-nums">
+                <td class="text-fg font-medium">{rule.name}</td>
+                <td class="text-ok font-mono font-semibold tabular-nums">
                   {subsidyRewardLabel(rule.reward_type, rule.reward_value)}
                 </td>
-                <td class="text-slate-300">
+                <td class="text-fg-secondary">
                   {rule.cargos.length > 0 ? rule.cargos.join(', ') : 'Any cargo'}
                 </td>
-                <td class="text-xs text-slate-400">
+                <td class="text-fg-muted text-xs">
                   {rule.sources.length > 0 ? rule.sources.join(', ') : 'Any'} →
                   {rule.destinations.length > 0 ? rule.destinations.join(', ') : 'Any'}
                 </td>
@@ -158,7 +153,7 @@
                       <StatusBadge tone="info">Damage-scaled</StatusBadge>
                     {/if}
                     {#if !rule.requires_on_time && !rule.scales_with_damage}
-                      <span class="text-xs text-slate-500">Standard</span>
+                      <span class="text-fg-muted text-xs">Standard</span>
                     {/if}
                   </div>
                 </td>
@@ -189,18 +184,18 @@
           <tbody>
             {#each templates as tpl (tpl.id)}
               <tr data-testid="template-row">
-                <td class="font-medium text-slate-100">
+                <td class="text-fg font-medium">
                   {tpl.name}
                   {#if tpl.rp_mode}
                     <StatusBadge tone="info" className="ml-1.5">RP</StatusBadge>
                   {/if}
                 </td>
-                <td class="tabular-nums">{formatAmount(tpl.default_quantity)}</td>
-                <td class="tabular-nums">×{tpl.bonus_multiplier}</td>
-                <td class="tabular-nums">{formatAmount(tpl.completion_bonus)}</td>
-                <td class="tabular-nums">{tpl.duration_hours}h</td>
-                <td class="tabular-nums">{tpl.success_score.toFixed(2)}</td>
-                <td class="text-slate-400 tabular-nums">
+                <td class="font-mono tabular-nums">{formatAmount(tpl.default_quantity)}</td>
+                <td class="font-mono tabular-nums">×{tpl.bonus_multiplier}</td>
+                <td class="font-mono tabular-nums">{formatAmount(tpl.completion_bonus)}</td>
+                <td class="font-mono tabular-nums">{tpl.duration_hours}h</td>
+                <td class="font-mono tabular-nums">{tpl.success_score.toFixed(2)}</td>
+                <td class="text-fg-muted font-mono tabular-nums">
                   {formatAmount(tpl.lifetime_completions)} / {formatAmount(
                     tpl.lifetime_expirations,
                   )}

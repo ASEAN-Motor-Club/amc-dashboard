@@ -22,28 +22,30 @@
         {/if}
       {/if}
     </div>
-    <a href="/community" class="text-sm text-sky-300 hover:text-sky-200">Community</a>
+    <a href="/community" class="text-accent hover:text-accent-hover text-sm">Community</a>
   </div>
 
   {#if !community}
-    <p class="mt-3 text-sm text-slate-400">
-      Check <a href="/community" class="text-sky-300 hover:text-sky-200">Community</a> for server news,
-      driver appreciation, and bounties.
+    <p class="text-fg-muted mt-3 text-sm">
+      Check <a href="/community" class="text-accent hover:text-accent-hover">Community</a> for server
+      news, driver appreciation, and bounties.
     </p>
   {:else if community.news.length === 0}
-    <p class="mt-3 text-sm text-slate-400" data-testid="cockpit-news-empty">
+    <p class="text-fg-muted mt-3 text-sm" data-testid="cockpit-news-empty">
       No active server announcements right now.
     </p>
   {:else}
-    <ul class="mt-3 divide-y divide-slate-800">
+    <ul class="divide-rule mt-3 divide-y">
       {#each community.news.slice(0, 3) as item (item.id)}
         <li class="py-2.5 first:pt-0 last:pb-0" data-testid="cockpit-news-item">
           <div class="flex items-baseline justify-between gap-2">
-            <p class="text-sm font-medium text-slate-100">{item.title}</p>
-            <span class="shrink-0 text-xs text-slate-400">{formatDate(item.created_at)}</span>
+            <p class="text-fg text-sm font-medium">{item.title}</p>
+            <span class="text-fg-muted shrink-0 font-mono text-xs">
+              {formatDate(item.created_at)}
+            </span>
           </div>
           {#if item.body}
-            <p class="mt-1 line-clamp-2 text-xs text-slate-400">{item.body}</p>
+            <p class="text-fg-muted mt-1 line-clamp-2 text-xs">{item.body}</p>
           {/if}
         </li>
       {/each}

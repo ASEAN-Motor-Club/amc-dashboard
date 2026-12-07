@@ -58,41 +58,44 @@
   {#if activeTab === 'overview'}
     {#if summary.state === 'ok'}
       {@const counts = summary.data.counts}
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="admin-kpi-grid">
-        <Card testid="admin-kpi-online">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Online Players</p>
-          <p class="mt-1 text-2xl font-semibold text-sky-300 tabular-nums">
+      <div
+        class="metric-strip divide-rule grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3"
+        data-testid="admin-kpi-grid"
+      >
+        <div data-testid="admin-kpi-online" class="p-4">
+          <p class="text-fg-muted text-xs">Online players</p>
+          <p class="font-display text-accent mt-1 text-2xl font-semibold tabular-nums">
             {counts.online_count === null ? 'Unavailable' : formatAmount(counts.online_count)}
           </p>
-          <p class="mt-1 text-xs text-slate-400 tabular-nums">
+          <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
             {formatAmount(counts.players_total)} total players · {formatAmount(
               counts.characters_total,
             )} characters
           </p>
-        </Card>
+        </div>
 
-        <Card testid="admin-kpi-incidents">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Live Incidents</p>
-          <p class="mt-1 text-2xl font-semibold text-amber-300 tabular-nums">
+        <div data-testid="admin-kpi-incidents" class="p-4">
+          <p class="text-fg-muted text-xs">Live incidents</p>
+          <p class="font-display text-warn mt-1 text-2xl font-semibold tabular-nums">
             {formatAmount(counts.active_bounties)} wanted
           </p>
-          <p class="mt-1 text-xs text-slate-400 tabular-nums">
+          <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
             {formatAmount(counts.active_rescues)} rescues · {formatAmount(counts.active_events)} active
             events
           </p>
-        </Card>
+        </div>
 
-        <Card testid="admin-kpi-moderation">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Moderation & Audits</p>
-          <p class="mt-1 text-2xl font-semibold text-slate-100 tabular-nums">
+        <div data-testid="admin-kpi-moderation" class="p-4">
+          <p class="text-fg-muted text-xs">Moderation &amp; audits</p>
+          <p class="font-display text-fg mt-1 text-2xl font-semibold tabular-nums">
             {formatAmount(counts.muted_characters)} muted
           </p>
-          <p class="mt-1 text-xs text-slate-400 tabular-nums">
+          <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
             {formatAmount(counts.forced_names)} forced names · {formatAmount(
               counts.recent_audits_24h,
             )} audits (24h)
           </p>
-        </Card>
+        </div>
       </div>
 
       <Card title="Operational Alerts" testid="admin-alerts-card">
@@ -104,25 +107,20 @@
           <ul class="mt-3 space-y-2.5" data-testid="admin-alerts-list">
             {#each summary.data.alerts as alert (alert.id)}
               <li
-                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-3"
+                class="border-rule-strong bg-panel flex flex-wrap items-center justify-between gap-3 border-l-2 px-4 py-3"
               >
                 <div class="space-y-1">
                   <div class="flex items-center gap-2">
                     <StatusBadge
                       tone={alertTone(alert.severity)}
-                      label={alert.severity.toUpperCase()}
+                      label={alert.severity.charAt(0).toUpperCase() + alert.severity.slice(1)}
                     />
-                    <span class="text-sm font-semibold text-slate-100">{alert.title}</span>
+                    <span class="text-fg text-sm font-semibold">{alert.title}</span>
                   </div>
-                  <p class="text-xs text-slate-400">{alert.detail}</p>
+                  <p class="text-fg-muted text-xs">{alert.detail}</p>
                 </div>
                 {#if alert.href}
-                  <a
-                    href={alert.href}
-                    class="rounded-md border border-slate-700 px-3 py-1 text-xs font-medium text-sky-300 hover:bg-slate-800"
-                  >
-                    Open
-                  </a>
+                  <a href={alert.href} class="btn-secondary px-3 py-1 text-xs"> Open </a>
                 {/if}
               </li>
             {/each}
@@ -140,37 +138,29 @@
     <Card title="Admin & Dashboard Audit Log" testid="admin-audit-card">
       <form method="get" action="/admin" class="mt-3 flex flex-wrap items-end gap-3">
         <input type="hidden" name="tab" value="audit" />
-        <label class="space-y-1 text-xs text-slate-400">
+        <label class="text-fg-muted space-y-1 text-xs">
           <span class="block">Action</span>
           <input
             type="text"
             name="action"
             value={filters.action}
             placeholder="e.g. admin_mute_player"
-            class="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+            class="input-field text-sm"
           />
         </label>
 
-        <label class="space-y-1 text-xs text-slate-400">
+        <label class="text-fg-muted space-y-1 text-xs">
           <span class="block">Outcome</span>
-          <select
-            name="outcome"
-            value={filters.outcome}
-            class="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
-          >
+          <select name="outcome" value={filters.outcome} class="input-select text-sm">
             <option value="">All</option>
             <option value="ok">ok</option>
             <option value="error">error</option>
           </select>
         </label>
 
-        <label class="space-y-1 text-xs text-slate-400">
+        <label class="text-fg-muted space-y-1 text-xs">
           <span class="block">Limit</span>
-          <select
-            name="limit"
-            value={String(filters.limit)}
-            class="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
-          >
+          <select name="limit" value={String(filters.limit)} class="input-select text-sm">
             <option value="25">25</option>
             <option value="50">50</option>
             <option value="100">100</option>
@@ -178,12 +168,7 @@
           </select>
         </label>
 
-        <button
-          type="submit"
-          class="rounded-md bg-sky-500 px-3.5 py-1.5 text-sm font-semibold text-slate-950 hover:bg-sky-400"
-        >
-          Filter
-        </button>
+        <button type="submit" class="btn-primary"> Filter </button>
       </form>
 
       {#if audit.state === 'ok'}
@@ -207,10 +192,10 @@
               <tbody>
                 {#each audit.data.items as row (row.id)}
                   <tr data-testid="admin-audit-row">
-                    <td class="text-xs text-slate-400">{formatDate(row.created_at, true)}</td>
-                    <td class="text-sm font-medium text-slate-200">{row.actor_name}</td>
-                    <td class="font-mono text-xs text-sky-300">{row.action}</td>
-                    <td class="font-mono text-xs text-slate-300">
+                    <td class="text-fg-muted text-xs">{formatDate(row.created_at, true)}</td>
+                    <td class="text-fg text-sm font-medium">{row.actor_name}</td>
+                    <td class="text-accent font-mono text-xs">{row.action}</td>
+                    <td class="text-fg-secondary font-mono text-xs">
                       {row.target_kind
                         ? `${row.target_kind}:${row.target_id}`
                         : row.target_id || '—'}
@@ -218,7 +203,7 @@
                     <td>
                       <StatusBadge tone={outcomeTone(row.outcome)} label={row.outcome} />
                     </td>
-                    <td class="max-w-xs truncate font-mono text-xs text-slate-400">
+                    <td class="text-fg-muted max-w-xs truncate font-mono text-xs">
                       {JSON.stringify(row.detail)}
                     </td>
                   </tr>

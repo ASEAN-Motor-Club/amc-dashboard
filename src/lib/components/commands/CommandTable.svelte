@@ -42,15 +42,15 @@
       {#each commands as command, index (`${command.command}:${index}`)}
         {@const aliases = extraAliases(command)}
         <tr data-testid="command-row">
-          <td class="font-medium">
+          <td class="text-fg font-mono font-medium">
             {formatCommandName(command.command)}
             {#if aliases.length > 0}
-              <span class="block text-xs font-normal text-slate-400">
+              <span class="text-fg-muted block text-xs font-normal">
                 Aliases: {aliases.join(', ')}
               </span>
             {/if}
           </td>
-          <td class="text-slate-400">{command.category}</td>
+          <td class="text-fg-muted">{command.category}</td>
           <td>{command.description}</td>
           <td>
             {#if command.webPanel}

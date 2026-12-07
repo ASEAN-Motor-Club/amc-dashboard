@@ -185,22 +185,22 @@
   };
 </script>
 
-<section aria-label="Withdraw funds" class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+<section aria-label="Withdraw funds" class="bg-panel p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 class="text-lg font-semibold">Withdraw</h2>
+    <h2 class="font-display text-fg text-lg font-semibold">Withdraw</h2>
     {#if presence && presence.online !== null}
       <span
         data-testid="withdraw-presence"
-        class="rounded-full border px-2.5 py-0.5 text-xs {presence.online
-          ? 'border-emerald-800 bg-emerald-950/60 text-emerald-200'
-          : 'border-amber-800 bg-amber-950/60 text-amber-200'}"
+        class="inline-flex items-center rounded-[2px] border-l-2 px-2 py-0.5 text-xs font-medium {presence.online
+          ? 'border-l-ok bg-ok-soft text-ok'
+          : 'border-l-warn bg-warn-soft text-warn'}"
       >
         {presence.online ? 'In-game: Online' : 'In-game: Offline'}
       </span>
     {/if}
   </div>
-  <p data-testid="withdraw-balance" class="mt-1 text-sm text-slate-400">
-    Available balance: <span class="text-slate-200 tabular-nums">{formatAmount(balance)}</span>
+  <p data-testid="withdraw-balance" class="text-fg-muted mt-1 text-sm">
+    Available balance: <span class="text-fg font-mono tabular-nums">{formatAmount(balance)}</span>
   </p>
 
   <!-- One attempt id per form attempt; the action uses it verbatim as the Idempotency-Key. -->
@@ -219,7 +219,7 @@
       value={effectiveAttemptId}
     />
     <div>
-      <label for="withdraw-amount" class="block text-sm text-slate-300">Amount</label>
+      <label for="withdraw-amount" class="text-fg-secondary block text-sm">Amount</label>
       <input
         id="withdraw-amount"
         data-testid="withdraw-amount"
@@ -234,9 +234,9 @@
         required
         aria-invalid={hasAmountError ? 'true' : undefined}
         aria-describedby={amountDescribedBy}
-        class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums"
+        class="input-field mt-1 w-full font-mono text-sm tabular-nums"
       />
-      <p id="withdraw-cap-note" data-testid="withdraw-cap-note" class="mt-1 text-xs text-slate-400">
+      <p id="withdraw-cap-note" data-testid="withdraw-cap-note" class="text-fg-muted mt-1 text-xs">
         $5,000,000 daily withdrawal cap. Character must be online in-game.
       </p>
     </div>
@@ -244,24 +244,28 @@
     {#if reviewing && !hasIssuedCode && parsedAmount !== null && balanceAfterPreview !== null}
       <div
         data-testid="withdraw-review"
-        class="space-y-3 rounded-lg border border-slate-700 bg-slate-950/80 p-4 text-sm"
+        class="border-accent bg-sunk space-y-3 border-l-2 p-4 text-sm"
       >
-        <p class="font-medium text-slate-200">Confirm withdrawal</p>
-        <dl class="grid grid-cols-2 gap-2 text-slate-300">
-          <dt class="text-slate-400">Amount</dt>
-          <dd data-testid="withdraw-review-amount" class="text-right font-semibold tabular-nums">
+        <p class="text-fg font-medium">Confirm withdrawal</p>
+        <dl class="text-fg-secondary grid grid-cols-2 gap-2">
+          <dt class="text-fg-muted">Amount</dt>
+          <dd
+            data-testid="withdraw-review-amount"
+            class="text-fg text-right font-mono font-semibold tabular-nums"
+          >
             {formatAmount(parsedAmount)}
           </dd>
-          <dt class="text-slate-400">Balance after</dt>
-          <dd data-testid="withdraw-review-balance-after" class="text-right tabular-nums">
+          <dt class="text-fg-muted">Balance after</dt>
+          <dd data-testid="withdraw-review-balance-after" class="text-right font-mono tabular-nums">
             {formatAmount(balanceAfterPreview)}
           </dd>
         </dl>
         {#if requiresTypedConfirm}
           <div>
-            <label for="withdraw-confirm-amount" class="block text-sm text-slate-300">
-              Re-type <span class="font-semibold tabular-nums">{formatAmount(parsedAmount)}</span> to
-              confirm
+            <label for="withdraw-confirm-amount" class="text-fg-secondary block text-sm">
+              Re-type <span class="font-mono font-semibold tabular-nums">
+                {formatAmount(parsedAmount)}
+              </span> to confirm
             </label>
             <input
               id="withdraw-confirm-amount"
@@ -273,14 +277,14 @@
               disabled={submitting}
               aria-invalid={hasConfirmAmountError ? 'true' : undefined}
               aria-describedby={hasConfirmAmountError ? 'withdraw-confirm-amount-error' : undefined}
-              class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 tabular-nums"
+              class="input-field mt-1 w-full font-mono text-sm tabular-nums"
             />
             {#if showConfirmAmountError && !typedConfirmMatches}
               <p
                 id="withdraw-confirm-amount-error"
                 data-testid="withdraw-confirm-amount-error"
                 role="alert"
-                class="mt-1 text-xs text-rose-300"
+                class="text-danger mt-1 text-xs"
               >
                 Re-typed amount must match {formatAmount(parsedAmount)}.
               </p>
@@ -293,7 +297,7 @@
             data-testid="withdraw-confirm"
             disabled={submitting || !typedConfirmMatches}
             aria-busy={submitting}
-            class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+            class="btn-primary"
           >
             Confirm withdrawal
           </button>
@@ -302,7 +306,7 @@
             data-testid="withdraw-cancel"
             onclick={cancelReview}
             disabled={submitting}
-            class="rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            class="btn-secondary"
           >
             Cancel
           </button>
@@ -313,10 +317,10 @@
     {#if hasIssuedCode}
       <div
         data-testid="withdraw-challenge"
-        class="space-y-3 rounded-lg border border-amber-800/70 bg-amber-950/30 p-4"
+        class="border-warn bg-warn-soft space-y-3 border-l-2 p-4"
       >
         {#if !challengeRejected}
-          <p role="status" class="text-sm text-amber-200">
+          <p role="status" class="text-warn text-sm">
             {withdrawalMessage('confirmation_required')}
           </p>
         {/if}
@@ -324,13 +328,14 @@
           <p
             id="withdraw-confirmation-code"
             data-testid="withdraw-confirmation-code"
-            class="text-sm text-amber-200 tabular-nums"
+            class="text-warn text-sm tabular-nums"
           >
-            Your confirmation code: <span class="font-semibold">{form.confirmation_code}</span>
+            Your confirmation code:
+            <span class="font-mono font-semibold">{form.confirmation_code}</span>
           </p>
         {/if}
         <div>
-          <label for="withdraw-confirmation" class="block text-sm text-slate-300">
+          <label for="withdraw-confirmation" class="text-fg-secondary block text-sm">
             Confirmation code
           </label>
           <input
@@ -344,7 +349,7 @@
             disabled={submitting}
             aria-invalid={challengeRejected ? 'true' : undefined}
             aria-describedby={confirmationDescribedBy}
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            class="input-field mt-1 w-full font-mono text-sm"
           />
         </div>
       </div>
@@ -356,7 +361,7 @@
         data-testid="withdraw-error"
         data-source="client"
         role="alert"
-        class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
+        class="state-error"
       >
         {clientProblem}
       </p>
@@ -366,7 +371,7 @@
         data-testid="withdraw-error"
         data-source="server"
         role="alert"
-        class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
+        class="state-error"
       >
         {withdrawalMessage(errorCode)}
       </p>
@@ -376,11 +381,12 @@
       <p
         data-testid="withdraw-success"
         role="status"
-        class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok border-l-2 px-3 py-2 text-sm"
       >
         Withdrawal of {formatAmount(form.withdrawal.amount)} completed. New balance:
-        <span class="tabular-nums">{formatAmount(form.withdrawal.balance_after)}</span>. Journal id:
-        <span class="tabular-nums">{form.withdrawal.journal_id}</span>.
+        <span class="font-mono tabular-nums">{formatAmount(form.withdrawal.balance_after)}</span>.
+        Journal id:
+        <span class="font-mono tabular-nums">{form.withdrawal.journal_id}</span>.
       </p>
     {/if}
 
@@ -390,7 +396,7 @@
         data-testid="withdraw-submit"
         disabled={submitting}
         aria-busy={submitting}
-        class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+        class="btn-primary"
       >
         {hasIssuedCode ? 'Confirm withdrawal' : 'Withdraw'}
       </button>

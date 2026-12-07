@@ -785,4 +785,31 @@ describe('restructure QA: desktop and mobile layout & accessibility', () => {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
   });
+
+  it('switches cleanly across all 6 themes (including Frutiger Aero & Classic 98) with SSR persistence', async () => {
+    const themeIds = ['ledger', 'tarmac', 'vista', 'win98', 'wangan', 'teak'] as const;
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${appUrl}/settings`, { waitUntil: 'networkidle' });
+
+    const seenFonts = new Set<string>();
+    for (const themeId of themeIds) {
+      await page.getByTestId(`settings-theme-${themeId}`).click();
+      await page.waitForFunction((id) => document.documentElement.dataset.theme === id, themeId);
+
+      // Reload to verify SSR hooks.server.ts injects the persisted cookie theme cleanly
+      await page.reload({ waitUntil: 'networkidle' });
+      const ssrTheme = await page.evaluate(() => ({
+        theme: document.documentElement.dataset.theme,
+        font: getComputedStyle(document.body).fontFamily,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(ssrTheme.theme).toBe(themeId);
+      expect(ssrTheme.scrollWidth).toBeLessThanOrEqual(ssrTheme.innerWidth + 1);
+      seenFonts.add(ssrTheme.font);
+    }
+
+    // Different themes genuinely change typography
+    expect(seenFonts.size).toBeGreaterThanOrEqual(4);
+  });
 });

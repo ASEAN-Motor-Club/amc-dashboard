@@ -76,7 +76,7 @@
           />
           <StatusBadge tone={isOnline ? 'ok' : 'warn'} label={isOnline ? 'Online' : 'Offline'} />
         </div>
-        <p class="text-xs text-slate-400">
+        <p class="text-fg-muted text-xs">
           Going on duty requires wearing a police uniform, standing outside a vehicle, and not being
           wanted.
         </p>
@@ -90,9 +90,7 @@
           data-testid="police-duty-toggle"
           disabled={submitting || (!onDuty && !isOnline)}
           aria-busy={submitting}
-          class="rounded-md px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 {onDuty
-            ? 'border border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
-            : 'bg-sky-500 text-slate-950 hover:bg-sky-400'}"
+          class={onDuty ? 'btn-secondary' : 'btn-primary'}
         >
           {submitting ? 'Updating…' : onDuty ? 'Go Off Duty' : 'Go On Duty'}
         </button>
@@ -107,7 +105,7 @@
       <p
         role="status"
         data-testid="police-duty-success"
-        class="mt-4 rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok mt-4 border-l-2 px-4 py-3 text-sm"
       >
         Police duty is now {form.on_duty ? 'ON' : 'OFF'}.
       </p>
@@ -139,46 +137,48 @@
     {@const board = data.police.data}
     <CharacterScope characterGuid={board.character_guid} characterName={board.character_name} />
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Card testid="police-stat-level">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Police Level</p>
-        <p class="mt-1 text-2xl font-semibold text-sky-300 tabular-nums">
+    <div
+      class="metric-strip divide-rule grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+    >
+      <div data-testid="police-stat-level" class="p-4">
+        <p class="text-fg-muted text-xs">Police level</p>
+        <p class="font-display text-accent mt-1 text-2xl font-semibold tabular-nums">
           P{board.stats.police_level}
         </p>
-        <p class="mt-1 text-xs text-slate-400 tabular-nums">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           ${formatAmount(board.stats.confiscated_total)} confiscated total
         </p>
-      </Card>
+      </div>
 
-      <Card testid="police-stat-officers">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Active Officers</p>
-        <p class="mt-1 text-2xl font-semibold text-slate-100 tabular-nums">
+      <div data-testid="police-stat-officers" class="p-4">
+        <p class="text-fg-muted text-xs">Active officers</p>
+        <p class="font-display text-fg mt-1 text-2xl font-semibold tabular-nums">
           {board.stats.active_officers_count}
         </p>
-        <p class="mt-1 text-xs text-slate-400 tabular-nums">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           {board.stats.patrols_7d} patrols (7d)
         </p>
-      </Card>
+      </div>
 
-      <Card testid="police-stat-wanted">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Active Suspects</p>
-        <p class="mt-1 text-2xl font-semibold text-amber-300 tabular-nums">
+      <div data-testid="police-stat-wanted" class="p-4">
+        <p class="text-fg-muted text-xs">Active suspects</p>
+        <p class="font-display text-warn mt-1 text-2xl font-semibold tabular-nums">
           {board.stats.active_wanted_count}
         </p>
-        <p class="mt-1 text-xs text-slate-400 tabular-nums">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           ${formatAmount(board.stats.total_active_bounty)} total bounty
         </p>
-      </Card>
+      </div>
 
-      <Card testid="police-stat-confiscations">
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Arrests / Confiscations</p>
-        <p class="mt-1 text-2xl font-semibold text-emerald-300 tabular-nums">
+      <div data-testid="police-stat-confiscations" class="p-4">
+        <p class="text-fg-muted text-xs">Arrests / confiscations</p>
+        <p class="font-display text-ok mt-1 text-2xl font-semibold tabular-nums">
           {board.stats.confiscations_count}
         </p>
-        <p class="mt-1 text-xs text-slate-400 tabular-nums">
+        <p class="text-fg-muted mt-1 font-mono text-xs tabular-nums">
           ${formatAmount(board.stats.confiscations_amount)} seized
         </p>
-      </Card>
+      </div>
     </div>
 
     <Card title="Live Wanted Suspects" testid="police-wanted-card">
@@ -201,22 +201,22 @@
             <tbody>
               {#each board.wanted as w (w.id)}
                 <tr data-testid="police-wanted-row">
-                  <td class="font-medium text-slate-100">{w.character_name}</td>
+                  <td class="text-fg font-medium">{w.character_name}</td>
                   <td>
                     <StatusBadge
                       tone={w.online ? 'danger' : 'neutral'}
                       label={w.online ? 'Online' : 'Offline'}
                     />
                   </td>
-                  <td class="text-amber-300 tabular-nums">
+                  <td class="text-warn font-mono tabular-nums">
                     {'★'.repeat(Math.min(5, w.stars))} ({w.stars}★ · {Math.round(
                       w.wanted_remaining,
                     )}s)
                   </td>
-                  <td class="font-medium text-emerald-300 tabular-nums">
+                  <td class="text-ok font-mono font-medium tabular-nums">
                     ${formatAmount(w.bounty)}
                   </td>
-                  <td class="text-xs text-slate-400">{w.origin}</td>
+                  <td class="text-fg-muted text-xs">{w.origin}</td>
                 </tr>
               {/each}
             </tbody>
@@ -245,12 +245,12 @@
             <tbody>
               {#each board.shifts as shift (shift.id)}
                 <tr data-testid="police-shift-row">
-                  <td class="font-medium text-slate-100">{shift.character_name}</td>
-                  <td class="text-slate-300">{formatDate(shift.started_at, true)}</td>
-                  <td class="text-slate-400">
+                  <td class="text-fg font-medium">{shift.character_name}</td>
+                  <td class="text-fg-secondary">{formatDate(shift.started_at, true)}</td>
+                  <td class="text-fg-muted">
                     {shift.ended_at ? formatDate(shift.ended_at, true) : '—'}
                   </td>
-                  <td class="text-slate-300 tabular-nums"
+                  <td class="text-fg-secondary font-mono tabular-nums"
                     >{formatDuration(shift.duration_seconds)}</td
                   >
                   <td>

@@ -98,12 +98,7 @@
       </div>
     </div>
 
-    <a
-      href="/vehicles"
-      class="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
-    >
-      ← Garage
-    </a>
+    <a href="/vehicles" class="btn-secondary">← Garage</a>
   </div>
 
   {#if form?.error}
@@ -114,7 +109,7 @@
     <p
       role="status"
       data-testid="rentals-action-success"
-      class="rounded-md border border-emerald-900 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+      class="border-ok bg-ok-soft text-ok border-l-3 px-4 py-2.5 text-sm"
     >
       {#if form.action === 'rent'}
         Rental vehicle #{form.vehicleId} spawned at your character's location.
@@ -141,7 +136,7 @@
           bind:value={searchQuery}
           placeholder="Search model, owner, company..."
           data-testid="rentals-search"
-          class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+          class="input-field placeholder:text-fg-muted w-full text-sm"
         />
       </label>
     </div>
@@ -163,10 +158,10 @@
               <div class="space-y-2.5">
                 <div class="flex items-start justify-between gap-3">
                   <div>
-                    <h2 class="text-lg font-semibold text-slate-100">
+                    <h2 class="font-display text-fg text-lg font-semibold">
                       {vehicleDisplayName(vehicle)}
                     </h2>
-                    <p class="text-xs text-slate-400">
+                    <p class="text-fg-muted font-mono text-xs tabular-nums">
                       {vehicleModelLabel(vehicle)} · Rental #{vehicle.id}
                       {#if vehicle.company_name}
                         · {vehicle.company_name}
@@ -176,7 +171,7 @@
                     </p>
                   </div>
                   {#if vehicle.cost !== null && vehicle.cost !== undefined}
-                    <span class="font-mono text-xs text-slate-300 tabular-nums">
+                    <span class="text-fg-secondary font-mono text-xs tabular-nums">
                       {formatCurrency(vehicle.cost)}
                     </span>
                   {/if}
@@ -184,7 +179,7 @@
 
                 <VehicleBadges {vehicle} />
 
-                <p class="text-xs text-slate-400">
+                <p class="text-fg-muted font-mono text-xs tabular-nums">
                   {vehicle.parts_count ?? 0} installed part(s)
                   {#if vehicle.has_decal}
                     · Custom livery included
@@ -193,28 +188,23 @@
               </div>
 
               <div
-                class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3"
+                class="border-rule flex flex-wrap items-center justify-between gap-2 border-t pt-3"
               >
                 {#if activeTab === 'own'}
                   <div class="flex items-center gap-2">
-                    <a
-                      href={`/vehicles/${vehicle.id}`}
-                      class="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-                    >
-                      Inspect
-                    </a>
+                    <a href={`/vehicles/${vehicle.id}`} class="btn-secondary">Inspect</a>
                     <button
                       type="button"
                       data-testid={`rental-unlist-${vehicle.id}`}
                       disabled={busyId !== null}
                       onclick={() => promptUnlist(vehicle)}
-                      class="rounded-md border border-amber-700/70 bg-amber-950/50 px-2.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-900/50 disabled:opacity-50"
+                      class="border-warn-line bg-warn-soft text-warn hover:bg-hover rounded-[2px] border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50"
                     >
                       Unlist
                     </button>
                   </div>
                 {:else}
-                  <span class="text-xs text-slate-500">Spawn near your character</span>
+                  <span class="text-fg-muted text-xs">Spawn near your character</span>
                 {/if}
 
                 <form method="post" action="?/rent" use:enhance={onActionSubmit}>
@@ -226,7 +216,7 @@
                     title={isOnline !== true
                       ? 'Your character must be online in game to spawn a rental'
                       : 'Spawn rental vehicle in game'}
-                    class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="btn-primary"
                   >
                     {busyId === vehicle.id ? 'Spawning…' : 'Spawn Rental'}
                   </button>

@@ -26,20 +26,20 @@
   <div class="space-y-2">
     <p
       data-testid="chart-readout"
-      class="min-h-4 text-xs text-slate-300 tabular-nums"
+      class="text-fg-secondary min-h-4 font-mono text-xs tabular-nums"
       aria-live="polite"
     >
       {#if activePoint}
         {formatDate(activePoint.date)}: {formatAmount(Number(activePoint.value))}
       {:else}
-        <span class="text-slate-400">Hover or focus a point to inspect values</span>
+        <span class="text-fg-muted font-sans">Hover or focus a point to inspect values</span>
       {/if}
     </p>
 
     <div class="flex gap-2">
       <div
         data-testid="chart-y-axis"
-        class="relative flex h-32 shrink-0 flex-col justify-between text-right text-[11px] text-slate-400 tabular-nums"
+        class="text-fg-muted relative flex h-32 shrink-0 flex-col justify-between text-right font-mono text-[11px] tabular-nums"
         aria-hidden="true"
       >
         <span>{formatAmount(extent.max)}</span>
@@ -64,10 +64,9 @@
             data-testid="line-path"
             points={polyline}
             fill="none"
-            stroke="currentColor"
+            stroke="var(--ok)"
             stroke-width="2"
             vector-effect="non-scaling-stroke"
-            class="text-emerald-400"
           />
           {#each coordinates as point, index (index)}
             {@const item = points[index]}
@@ -80,7 +79,7 @@
               aria-label={item
                 ? `${formatDate(item.date)}: ${formatAmount(Number(item.value))}`
                 : undefined}
-              class="cursor-pointer fill-emerald-300 focus:fill-sky-300 focus:outline-none"
+              class="chart-point cursor-pointer focus:outline-none"
               onmouseenter={() => (activeIndex = index)}
               onmouseleave={() => (activeIndex = null)}
               onfocus={() => (activeIndex = index)}
@@ -90,7 +89,7 @@
         </svg>
         <div
           data-testid="chart-x-axis"
-          class="mt-1 flex justify-between text-[11px] text-slate-400 tabular-nums"
+          class="text-fg-muted mt-1 flex justify-between font-mono text-[11px] tabular-nums"
           aria-hidden="true"
         >
           <span>{formatDate(points[0]!.date)}</span>
@@ -121,3 +120,14 @@
     </table>
   </div>
 {/if}
+
+<style>
+  .chart-point {
+    fill: var(--ok);
+  }
+
+  .chart-point:hover,
+  .chart-point:focus {
+    fill: var(--accent);
+  }
+</style>

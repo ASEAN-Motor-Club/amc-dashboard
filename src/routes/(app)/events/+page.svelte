@@ -193,16 +193,17 @@
                   <div>
                     <a
                       href={`/events/${event.id}`}
-                      class="text-lg font-semibold text-slate-100 hover:text-sky-300 hover:underline"
+                      class="font-display text-fg hover:text-accent text-lg font-semibold hover:underline"
                     >
                       {event.name}
                     </a>
-                    <p class="mt-0.5 text-xs text-slate-400">
+                    <p class="text-fg-muted mt-0.5 text-xs">
                       {event.track_name ?? 'Custom track'}
                       {#if event.num_laps > 0}
-                        · {event.num_laps} {event.num_laps === 1 ? 'lap' : 'laps'}
+                        · <span class="font-mono tabular-nums">{event.num_laps}</span>
+                        {event.num_laps === 1 ? 'lap' : 'laps'}
                       {/if}
-                      · <span class="tabular-nums">{event.participant_count}</span>
+                      · <span class="font-mono tabular-nums">{event.participant_count}</span>
                       {event.participant_count === 1 ? 'racer' : 'racers'}
                     </p>
                   </div>
@@ -218,22 +219,18 @@
                 />
 
                 {#if event.top_standings.length > 0}
-                  <div class="rounded-lg border border-slate-800/80 bg-slate-950/60 p-3">
-                    <p
-                      class="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase"
-                    >
-                      Live Standings Preview
-                    </p>
-                    <ul class="space-y-1.5 text-xs">
+                  <div class="border-accent bg-panel border-l-2 p-3">
+                    <p class="text-fg-muted mb-2 text-xs font-semibold">Live standings preview</p>
+                    <ul class="divide-rule divide-y text-xs">
                       {#each event.top_standings as standing (standing.position)}
-                        <li class="flex items-center justify-between gap-2">
-                          <span class="truncate text-slate-200">
-                            <span class="font-semibold text-slate-400 tabular-nums">
+                        <li class="flex items-center justify-between gap-2 py-1">
+                          <span class="text-fg truncate">
+                            <span class="text-fg-muted font-mono font-semibold tabular-nums">
                               #{standing.position}
                             </span>
                             {standing.character_name}
                           </span>
-                          <span class="shrink-0 font-mono text-slate-400 tabular-nums">
+                          <span class="text-fg-secondary shrink-0 font-mono tabular-nums">
                             {#if standing.finished && standing.net_time !== null}
                               {formatRaceTime(standing.net_time)}
                             {:else}
@@ -247,12 +244,7 @@
                 {/if}
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <a
-                    href={`/events/${event.id}`}
-                    class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-                  >
-                    View Event
-                  </a>
+                  <a href={`/events/${event.id}`} class="btn-secondary text-xs"> View Event </a>
 
                   {#if event.is_participating}
                     <button
@@ -260,7 +252,7 @@
                       data-testid={`repair-event-${event.id}`}
                       disabled={repairBusyId !== null}
                       onclick={() => void requestInEventRepair(event.id)}
-                      class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+                      class="btn-primary text-xs"
                     >
                       {repairBusyId === event.id ? 'Requesting…' : 'In-Event Repair'}
                     </button>
@@ -271,7 +263,7 @@
                   <p
                     role={repairFeedback.ok ? 'status' : 'alert'}
                     data-testid={`repair-feedback-${event.id}`}
-                    class="text-xs {repairFeedback.ok ? 'text-emerald-300' : 'text-rose-300'}"
+                    class="text-xs {repairFeedback.ok ? 'text-ok' : 'text-danger'}"
                   >
                     {repairFeedback.message}
                   </p>
@@ -291,7 +283,7 @@
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="space-y-1.5">
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-base font-semibold text-slate-100">{se.name}</h2>
+                    <h2 class="font-display text-fg text-base font-semibold">{se.name}</h2>
                     {#if se.championship}
                       <StatusBadge tone="info" label={se.championship.name} />
                     {/if}
@@ -305,22 +297,23 @@
                       <StatusBadge tone="neutral" label="Time Trial" />
                     {/if}
                   </div>
-                  <p class="text-xs text-slate-400">
+                  <p class="text-fg-muted text-xs">
                     {se.track_name ?? 'Track TBA'}
                     {#if se.num_laps > 0}
-                      · {se.num_laps} {se.num_laps === 1 ? 'lap' : 'laps'}
+                      · <span class="font-mono tabular-nums">{se.num_laps}</span>
+                      {se.num_laps === 1 ? 'lap' : 'laps'}
                     {/if}
                   </p>
                   {#if se.description}
-                    <p class="text-sm text-slate-300">{se.description}</p>
+                    <p class="text-fg-secondary text-sm">{se.description}</p>
                   {/if}
                 </div>
 
                 <div class="shrink-0 space-y-1.5 text-right">
-                  <p class="text-sm font-semibold text-sky-300 tabular-nums">
+                  <p class="text-accent font-mono text-sm font-semibold tabular-nums">
                     {formatRelativeCountdown(se.start_time, clockMs)}
                   </p>
-                  <p class="text-xs text-slate-400 tabular-nums">
+                  <p class="text-fg-muted font-mono text-xs tabular-nums">
                     <time datetime={se.start_time}>{formatLocalDateTime(se.start_time)}</time>
                   </p>
                   {#if se.discord_url}
@@ -328,7 +321,7 @@
                       href={se.discord_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-block rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
+                      class="btn-secondary text-xs"
                     >
                       Discord Event
                     </a>
@@ -351,7 +344,7 @@
                   <div class="flex flex-wrap items-center gap-2">
                     <a
                       href={`/events/${past.id}`}
-                      class="text-base font-semibold text-slate-100 hover:text-sky-300 hover:underline"
+                      class="font-display text-fg hover:text-accent text-base font-semibold hover:underline"
                     >
                       {past.name}
                     </a>
@@ -360,27 +353,29 @@
                       label={legalityLabel(past.race_legality)}
                     />
                   </div>
-                  <p class="text-xs text-slate-400">
+                  <p class="text-fg-muted text-xs">
                     {past.track_name ?? 'Unknown track'}
                     {#if past.num_laps > 0}
-                      · {past.num_laps} {past.num_laps === 1 ? 'lap' : 'laps'}
+                      · <span class="font-mono tabular-nums">{past.num_laps}</span>
+                      {past.num_laps === 1 ? 'lap' : 'laps'}
                     {/if}
-                    · <span class="tabular-nums">{past.participant_count}</span>
+                    · <span class="font-mono tabular-nums">{past.participant_count}</span>
                     {past.participant_count === 1 ? 'racer' : 'racers'}
-                    · <time datetime={past.start_time}>{formatLocalDateTime(past.start_time)}</time>
+                    ·
+                    <time class="font-mono tabular-nums" datetime={past.start_time}
+                      >{formatLocalDateTime(past.start_time)}</time
+                    >
                   </p>
                   {#if past.podium.length > 0}
                     <div class="flex flex-wrap gap-2 pt-1 text-xs">
                       {#each past.podium as entry (entry.position)}
-                        <span
-                          class="rounded-md border border-slate-800 bg-slate-950/60 px-2 py-0.5 text-slate-300"
-                        >
-                          <span class="font-semibold text-slate-400 tabular-nums">
+                        <span class="badge gap-1.5">
+                          <span class="text-fg-muted font-mono font-semibold tabular-nums">
                             #{entry.position}
                           </span>
-                          {entry.character_name}
+                          <span class="text-fg">{entry.character_name}</span>
                           {#if entry.net_time !== null}
-                            <span class="ml-1 font-mono text-slate-400 tabular-nums">
+                            <span class="text-fg-muted font-mono tabular-nums">
                               {formatRaceTime(entry.net_time)}
                             </span>
                           {/if}
@@ -392,21 +387,16 @@
 
                 <div class="shrink-0 space-y-1 text-right">
                   {#if past.winner_name}
-                    <p class="text-xs text-slate-400">
-                      Winner: <span class="font-semibold text-emerald-300">{past.winner_name}</span>
+                    <p class="text-fg-muted text-xs">
+                      Winner: <span class="text-ok font-semibold">{past.winner_name}</span>
                     </p>
                   {/if}
                   {#if past.best_time !== null}
-                    <p class="font-mono text-xs text-slate-300 tabular-nums">
+                    <p class="text-fg-secondary font-mono text-xs tabular-nums">
                       Time: {formatRaceTime(past.best_time)}
                     </p>
                   {/if}
-                  <a
-                    href={`/events/${past.id}`}
-                    class="inline-block rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
-                  >
-                    Full Results
-                  </a>
+                  <a href={`/events/${past.id}`} class="btn-secondary text-xs"> Full Results </a>
                 </div>
               </div>
             </Card>

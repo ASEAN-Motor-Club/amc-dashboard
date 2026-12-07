@@ -28,10 +28,10 @@
     {:else}
       <span
         aria-disabled="true"
-        class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-800 px-3 py-1.5 whitespace-nowrap text-slate-400"
+        class="text-fg-muted inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 py-1.5 whitespace-nowrap"
       >
         {item.label}
-        <span class="text-[10px] tracking-wide uppercase">soon</span>
+        <span class="text-fg-muted font-mono text-[11px]">soon</span>
       </span>
     {/if}
   {/each}

@@ -109,14 +109,9 @@
         value={query}
         placeholder="Search by player ID, Discord name, character name, or GUID…"
         aria-label="Search players"
-        class="min-w-72 flex-1 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+        class="input-field min-w-72 flex-1 text-sm"
       />
-      <button
-        type="submit"
-        class="rounded-md bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400"
-      >
-        Search
-      </button>
+      <button type="submit" class="btn-primary"> Search </button>
     </form>
   </Card>
 
@@ -128,7 +123,7 @@
     <div
       role="status"
       data-testid="admin-player-action-success"
-      class="rounded-md border border-emerald-900 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+      class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
     >
       {actionResult.message}
     </div>
@@ -155,16 +150,16 @@
             <tbody>
               {#each players.data.items as item (item.target_id)}
                 <tr data-testid="admin-player-row">
-                  <td class="font-mono text-xs text-slate-300">{item.unique_id}</td>
+                  <td class="text-fg-secondary font-mono text-xs">{item.unique_id}</td>
                   <td>
-                    <div class="text-sm font-medium text-slate-100">
+                    <div class="text-fg text-sm font-medium">
                       {item.discord_name ?? `Player #${item.unique_id}`}
                     </div>
                     {#if item.forced_name}
-                      <div class="text-xs text-amber-300">Forced: {item.forced_name}</div>
+                      <div class="text-warn text-xs">Forced: {item.forced_name}</div>
                     {/if}
                   </td>
-                  <td class="text-xs text-slate-300">
+                  <td class="text-fg-secondary text-xs">
                     {item.characters.map((c) => c.name).join(', ') || '—'}
                   </td>
                   <td>
@@ -193,7 +188,7 @@
                     <a
                       href={detailUrl(item.target_id)}
                       data-testid={`inspect-player-${item.target_id}`}
-                      class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium text-sky-300 hover:bg-slate-800"
+                      class="btn-secondary px-2.5 py-1 text-xs"
                     >
                       Inspect
                     </a>
@@ -220,7 +215,7 @@
         title="Moderation Drawer · {detail.discord_name ?? `Player #${detail.target_id}`}"
         testid="admin-player-detail-card"
       >
-        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+        <div class="text-fg-muted mt-2 flex flex-wrap items-center gap-2 text-xs">
           <span class="font-mono">ID: {detail.target_id}</span>
           <StatusBadge
             tone={detail.online === true ? 'ok' : detail.online === false ? 'neutral' : 'warn'}
@@ -253,13 +248,13 @@
             <tbody>
               {#each detail.characters as ch (ch.id)}
                 <tr>
-                  <td class="text-sm font-medium text-slate-100">
+                  <td class="text-fg text-sm font-medium">
                     {ch.name}
                     {#if ch.custom_name}
-                      <span class="block text-xs text-slate-400">{ch.custom_name}</span>
+                      <span class="text-fg-muted block text-xs">{ch.custom_name}</span>
                     {/if}
                   </td>
-                  <td class="font-mono text-xs text-slate-400">{ch.guid ?? '—'}</td>
+                  <td class="text-fg-muted font-mono text-xs">{ch.guid ?? '—'}</td>
                   <td>
                     <div class="flex flex-wrap gap-1">
                       <StatusBadge
@@ -298,8 +293,8 @@
 
         <div class="mt-6 grid gap-4 md:grid-cols-2">
           <!-- Mute / Unmute -->
-          <div class="space-y-3 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-            <h3 class="text-sm font-semibold text-slate-100">Mute Moderation</h3>
+          <div class="border-rule-strong bg-panel space-y-3 border-l-2 p-4">
+            <h3 class="text-fg text-sm font-semibold">Mute Moderation</h3>
             <form
               id="admin-mute-form"
               method="post"
@@ -308,7 +303,7 @@
               class="space-y-2"
             >
               <input type="hidden" name="target_id" value={detail.target_id} />
-              <label class="block text-xs text-slate-400">
+              <label class="text-fg-muted block text-xs">
                 Duration (minutes, blank = permanent)
                 <input
                   type="number"
@@ -316,17 +311,17 @@
                   max="525600"
                   name="duration_minutes"
                   bind:value={muteMinutes}
-                  class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100"
+                  class="input-field mt-1 w-full text-sm"
                 />
               </label>
-              <label class="block text-xs text-slate-400">
+              <label class="text-fg-muted block text-xs">
                 Reason
                 <input
                   type="text"
                   name="reason"
                   bind:value={muteReason}
                   maxlength="200"
-                  class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100"
+                  class="input-field mt-1 w-full text-sm"
                 />
               </label>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -344,7 +339,7 @@
                       tone: 'danger',
                       formId: 'admin-mute-form',
                     })}
-                  class="rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                  class="btn-danger px-3 py-1.5 text-xs"
                 >
                   Mute
                 </button>
@@ -361,7 +356,7 @@
                       tone: 'primary',
                       formId: 'admin-unmute-form',
                     })}
-                  class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                  class="btn-secondary px-3 py-1.5 text-xs"
                 >
                   Unmute
                 </button>
@@ -379,8 +374,8 @@
           </div>
 
           <!-- Force Rename / Clear Name -->
-          <div class="space-y-3 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-            <h3 class="text-sm font-semibold text-slate-100">Forced Name Lock</h3>
+          <div class="border-rule-strong bg-panel space-y-3 border-l-2 p-4">
+            <h3 class="text-fg text-sm font-semibold">Forced Name Lock</h3>
             <form
               id="admin-rename-form"
               method="post"
@@ -402,14 +397,14 @@
               class="space-y-2"
             >
               <input type="hidden" name="target_id" value={detail.target_id} />
-              <label class="block text-xs text-slate-400">
+              <label class="text-fg-muted block text-xs">
                 New Forced Name (1–32 chars)
                 <input
                   type="text"
                   name="name"
                   maxlength="32"
                   bind:value={forcedNameInput}
-                  class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100"
+                  class="input-field mt-1 w-full text-sm"
                 />
               </label>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -425,7 +420,7 @@
                       tone: 'danger',
                       formId: 'admin-rename-form',
                     })}
-                  class="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                  class="border-warn-line bg-warn-soft text-warn rounded-[2px] border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Force Rename
                 </button>
@@ -441,7 +436,7 @@
                       tone: 'primary',
                       formId: 'admin-clear-name-form',
                     })}
-                  class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                  class="btn-secondary px-3 py-1.5 text-xs"
                 >
                   Clear Name
                 </button>
@@ -459,24 +454,24 @@
           </div>
 
           <!-- Teleport -->
-          <div class="space-y-3 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-            <h3 class="text-sm font-semibold text-slate-100">Admin Teleport</h3>
+          <div class="border-rule-strong bg-panel space-y-3 border-l-2 p-4">
+            <h3 class="text-fg text-sm font-semibold">Admin Teleport</h3>
             <div class="flex gap-2 text-xs">
               <button
                 type="button"
                 onclick={() => (tpMode = 'point')}
-                class="rounded px-2.5 py-1 {tpMode === 'point'
-                  ? 'bg-sky-500/20 text-sky-300'
-                  : 'text-slate-400 hover:text-slate-200'}"
+                class="rounded-[2px] px-2.5 py-1 transition {tpMode === 'point'
+                  ? 'bg-active text-accent font-medium'
+                  : 'text-fg-muted hover:text-fg'}"
               >
                 Teleport Point
               </button>
               <button
                 type="button"
                 onclick={() => (tpMode = 'coords')}
-                class="rounded px-2.5 py-1 {tpMode === 'coords'
-                  ? 'bg-sky-500/20 text-sky-300'
-                  : 'text-slate-400 hover:text-slate-200'}"
+                class="rounded-[2px] px-2.5 py-1 transition {tpMode === 'coords'
+                  ? 'bg-active text-accent font-medium'
+                  : 'text-fg-muted hover:text-fg'}"
               >
                 Coordinates
               </button>
@@ -499,46 +494,46 @@
               <input type="hidden" name="target_id" value={detail.target_id} />
               <input type="hidden" name="mode" value={tpMode} />
               {#if tpMode === 'point'}
-                <label class="block text-xs text-slate-400">
+                <label class="text-fg-muted block text-xs">
                   Public Point Name
                   <input
                     type="text"
                     name="point_name"
                     bind:value={tpPointName}
                     placeholder="e.g. Harbor"
-                    class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100"
+                    class="input-field mt-1 w-full text-sm"
                   />
                 </label>
               {:else}
                 <div class="grid grid-cols-3 gap-2">
-                  <label class="block text-xs text-slate-400">
+                  <label class="text-fg-muted block text-xs">
                     X
                     <input
                       type="number"
                       step="any"
                       name="x"
                       bind:value={tpX}
-                      class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-100"
+                      class="input-field mt-1 w-full text-sm"
                     />
                   </label>
-                  <label class="block text-xs text-slate-400">
+                  <label class="text-fg-muted block text-xs">
                     Y
                     <input
                       type="number"
                       step="any"
                       name="y"
                       bind:value={tpY}
-                      class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-100"
+                      class="input-field mt-1 w-full text-sm"
                     />
                   </label>
-                  <label class="block text-xs text-slate-400">
+                  <label class="text-fg-muted block text-xs">
                     Z
                     <input
                       type="number"
                       step="any"
                       name="z"
                       bind:value={tpZ}
-                      class="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-100"
+                      class="input-field mt-1 w-full text-sm"
                     />
                   </label>
                 </div>
@@ -555,7 +550,7 @@
                     tone: 'primary',
                     formId: 'admin-teleport-form',
                   })}
-                class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+                class="btn-primary px-3 py-1.5 text-xs"
               >
                 Teleport
               </button>
@@ -563,9 +558,9 @@
           </div>
 
           <!-- No-Teleport & Wanted -->
-          <div class="space-y-4 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+          <div class="border-rule-strong bg-panel space-y-4 border-l-2 p-4">
             <div>
-              <h3 class="text-sm font-semibold text-slate-100">No-Teleport Flag</h3>
+              <h3 class="text-fg text-sm font-semibold">No-Teleport Flag</h3>
               <div class="mt-2 flex flex-wrap gap-2">
                 <form
                   id="admin-noteleport-on-form"
@@ -587,7 +582,7 @@
                         tone: 'danger',
                         formId: 'admin-noteleport-on-form',
                       })}
-                    class="rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                    class="btn-danger px-3 py-1.5 text-xs"
                   >
                     Enable No-Teleport
                   </button>
@@ -613,7 +608,7 @@
                         tone: 'primary',
                         formId: 'admin-noteleport-off-form',
                       })}
-                    class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                    class="btn-secondary px-3 py-1.5 text-xs"
                   >
                     Disable No-Teleport
                   </button>
@@ -621,8 +616,8 @@
               </div>
             </div>
 
-            <div class="border-t border-slate-800 pt-3">
-              <h3 class="text-sm font-semibold text-slate-100">Wanted Stars (0–5)</h3>
+            <div class="border-rule border-t pt-3">
+              <h3 class="text-fg text-sm font-semibold">Wanted Stars (0–5)</h3>
               <form
                 id="admin-wanted-form"
                 method="post"
@@ -635,7 +630,7 @@
                   name="stars"
                   bind:value={wantedStars}
                   aria-label="Wanted stars"
-                  class="rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100"
+                  class="input-select text-sm"
                 >
                   <option value="0">0 ★ (Clear Wanted)</option>
                   <option value="1">1 ★</option>
@@ -659,7 +654,7 @@
                       tone: wantedStars === '0' ? 'primary' : 'danger',
                       formId: 'admin-wanted-form',
                     })}
-                  class="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                  class="border-warn-line bg-warn-soft text-warn rounded-[2px] border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Apply Stars
                 </button>
@@ -669,16 +664,16 @@
         </div>
 
         <!-- Cargo Inspector -->
-        <div class="mt-4 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+        <div class="border-rule-strong bg-panel mt-4 border-l-2 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-semibold text-slate-100">Live Cargo Inspector</h3>
+            <h3 class="text-fg text-sm font-semibold">Live Cargo Inspector</h3>
             <form method="post" action="?/cargo" use:enhance={handleActionEnhance}>
               <input type="hidden" name="target_id" value={detail.target_id} />
               <button
                 type="submit"
                 disabled={busy}
                 data-testid="admin-cargo-btn"
-                class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-slate-800 disabled:opacity-50"
+                class="btn-secondary px-3 py-1.5 text-xs"
               >
                 Inspect Live Cargo
               </button>
@@ -687,9 +682,9 @@
 
           {#if actionResult?.action === 'cargo' && actionResult.cargo}
             {#if !actionResult.cargo.in_vehicle}
-              <p class="mt-3 text-xs text-slate-400">Player is currently not in a vehicle.</p>
+              <p class="text-fg-muted mt-3 text-xs">Player is currently not in a vehicle.</p>
             {:else if actionResult.cargo.cargo.length === 0}
-              <p class="mt-3 text-xs text-slate-400">Vehicle has no cargo loaded.</p>
+              <p class="text-fg-muted mt-3 text-xs">Vehicle has no cargo loaded.</p>
             {:else}
               <div class="mt-3">
                 <Table caption="Player vehicle cargo" testid="admin-cargo-table">
@@ -705,13 +700,15 @@
                   <tbody>
                     {#each actionResult.cargo.cargo as c, idx (`${c.cargo_key}-${idx}`)}
                       <tr>
-                        <td class="text-xs text-slate-300">{c.vehicle}</td>
-                        <td class="font-medium text-slate-100">{c.cargo_key}</td>
-                        <td class="text-xs text-slate-300 tabular-nums">{c.weight} kg</td>
-                        <td class="text-xs text-emerald-300 tabular-nums"
+                        <td class="text-fg-secondary text-xs">{c.vehicle}</td>
+                        <td class="text-fg font-medium">{c.cargo_key}</td>
+                        <td class="text-fg-secondary font-mono text-xs tabular-nums"
+                          >{c.weight} kg</td
+                        >
+                        <td class="text-ok font-mono text-xs tabular-nums"
                           >${formatAmount(c.payment)}</td
                         >
-                        <td class="font-mono text-xs text-slate-400">#{c.delivery_id}</td>
+                        <td class="text-fg-muted font-mono text-xs">#{c.delivery_id}</td>
                       </tr>
                     {/each}
                   </tbody>

@@ -11,14 +11,19 @@
 </script>
 
 <div class="space-y-2">
-  <div class="flex h-40 items-end gap-1" data-testid="gov-chart" role="img" aria-label={label}>
+  <div
+    class="border-rule flex h-40 items-end gap-1 border-b pb-px"
+    data-testid="gov-chart"
+    role="img"
+    aria-label={label}
+  >
     {#each monthly as month (month.month)}
       <div
         data-testid="gov-bar"
         aria-hidden="true"
         title={`${month.month}: ${formatAmount(month.contribution)}`}
-        class="min-w-1 flex-1 rounded-t bg-emerald-600"
-        style={`height:${govBarHeight(month.contribution, max)}px`}
+        class="min-w-1 flex-1 rounded-t-[2px]"
+        style={`height:${govBarHeight(month.contribution, max)}px;background-color:var(--ok)`}
       ></div>
     {/each}
   </div>

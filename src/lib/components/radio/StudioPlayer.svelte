@@ -113,18 +113,18 @@
       <div class="flex flex-wrap items-center gap-2.5">
         {#if radio.online}
           <StatusBadge tone="ok" testid="radio-status-badge">
-            <span class="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
-            ON AIR
+            <span class="bg-ok h-2 w-2 rounded-full" aria-hidden="true"></span>
+            On air
           </StatusBadge>
         {:else}
           <StatusBadge tone="warn" testid="radio-status-badge">
-            <span class="h-2 w-2 rounded-full bg-amber-400" aria-hidden="true"></span>
-            METADATA OFFLINE
+            <span class="bg-warn h-2 w-2 rounded-full" aria-hidden="true"></span>
+            Metadata offline
           </StatusBadge>
         {/if}
 
         <span
-          class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-xs text-slate-300 tabular-nums"
+          class="border-rule-strong bg-panel text-fg-secondary inline-flex items-center gap-1.5 rounded-[2px] border-l-2 px-2.5 py-0.5 text-xs tabular-nums"
           data-testid="radio-listeners"
         >
           <span aria-hidden="true">🎧</span>
@@ -140,11 +140,10 @@
           onclick={() => radioPlayer.toggle()}
           data-testid="studio-play-toggle"
           aria-pressed={radioPlayer.playing}
-          class="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
+          class="btn-primary"
         >
           {#if radioPlayer.connecting}
-            <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-slate-950" aria-hidden="true"
-            ></span>
+            <span class="bg-on-accent h-2 w-2 animate-pulse rounded-full" aria-hidden="true"></span>
             Connecting…
           {:else if radioPlayer.playing}
             <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -168,12 +167,12 @@
           aria-pressed={radioPlayer.muted}
           aria-label={radioPlayer.muted ? 'Unmute radio stream' : 'Mute radio stream'}
           data-testid="studio-mute-toggle"
-          class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800"
+          class="btn-secondary px-3 py-1.5 text-xs"
         >
           {radioPlayer.muted ? 'Unmute' : 'Mute'}
         </button>
 
-        <label class="flex items-center gap-2 text-xs text-slate-400">
+        <label class="text-fg-muted flex items-center gap-2 text-xs">
           <span class="sr-only">Stream volume</span>
           <input
             type="range"
@@ -184,9 +183,9 @@
             oninput={handleVolumeInput}
             aria-label="Stream volume"
             data-testid="studio-volume"
-            class="h-1.5 w-24 cursor-pointer accent-sky-400"
+            class="accent-accent h-1.5 w-24 cursor-pointer"
           />
-          <span class="w-8 text-right tabular-nums"
+          <span class="w-8 text-right font-mono tabular-nums"
             >{radioPlayer.muted ? '0%' : `${volumePercent}%`}</span
           >
         </label>
@@ -200,23 +199,20 @@
     {/if}
 
     <!-- Now Playing showcase -->
-    <div
-      class="rounded-xl border border-slate-800 bg-slate-950/70 p-4"
-      data-testid="now-playing-card"
-    >
-      <p class="text-xs font-medium tracking-wider text-slate-400 uppercase">Now Playing</p>
+    <div class="border-accent bg-panel border-l-2 p-4" data-testid="now-playing-card">
+      <p class="text-fg-muted text-xs font-medium">Now playing</p>
 
       {#if isPlayingTrack && nowPlaying}
         <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0 space-y-1.5">
             <h2
-              class="truncate text-lg font-semibold text-slate-100"
+              class="text-fg truncate text-lg font-semibold"
               title={nowPlaying.song_title ?? undefined}
               data-testid="now-playing-title"
             >
               {nowPlaying.song_title}
             </h2>
-            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <div class="text-fg-secondary flex flex-wrap items-center gap-2 text-xs">
               {#if nowPlaying.requester}
                 <StatusBadge tone="info" testid="now-playing-requester">
                   Requested by {nowPlaying.requester}
@@ -241,7 +237,7 @@
                 type="submit"
                 disabled={pendingAction !== null}
                 data-testid="vote-like-btn"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-800 bg-emerald-950/60 px-3 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-900/70 disabled:cursor-not-allowed disabled:opacity-50"
+                class="border-ok-line bg-ok-soft text-ok inline-flex items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 👍 Like
               </button>
@@ -253,7 +249,7 @@
                 type="submit"
                 disabled={pendingAction !== null}
                 data-testid="vote-dislike-btn"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-rose-800 bg-rose-950/60 px-3 py-1.5 text-xs font-medium text-rose-200 transition hover:bg-rose-900/70 disabled:cursor-not-allowed disabled:opacity-50"
+                class="border-danger-line bg-danger-soft text-danger inline-flex items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 👎 Dislike
               </button>
@@ -261,7 +257,7 @@
           </div>
         </div>
       {:else}
-        <p class="mt-2 text-sm text-slate-400" data-testid="now-playing-empty">
+        <p class="text-fg-muted mt-2 text-sm" data-testid="now-playing-empty">
           {#if !radio.online}
             Live track metadata is currently unavailable. You can still tune into the audio stream
             or browse recent requests below.
@@ -273,16 +269,16 @@
 
       {#if isAdmin}
         <div
-          class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3"
+          class="border-rule mt-4 flex flex-wrap items-center gap-2 border-t pt-3"
           data-testid="radio-admin-controls"
         >
-          <span class="text-xs font-medium text-slate-400">DJ / Admin Controls:</span>
+          <span class="text-fg-muted text-xs font-medium">DJ / Admin Controls:</span>
           <form method="post" action="?/skip" use:enhance={enhanceAction('skip')}>
             <button
               type="submit"
               disabled={!radio.online || pendingAction !== null}
               data-testid="admin-skip-btn"
-              class="rounded-md border border-amber-700 bg-amber-950/50 px-3 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+              class="border-warn-line bg-warn-soft text-warn rounded-[2px] border px-3 py-1.5 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pendingAction === 'skip' ? 'Skipping…' : '⏭ Skip Track'}
             </button>
@@ -293,7 +289,7 @@
               type="submit"
               disabled={!radio.online || pendingAction !== null}
               data-testid="admin-trending-btn"
-              class="rounded-md border border-sky-700 bg-sky-950/50 px-3 py-1.5 text-xs font-medium text-sky-200 transition hover:bg-sky-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+              class="border-info-line bg-info-soft text-info rounded-[2px] border px-3 py-1.5 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pendingAction === 'queueTrending' ? 'Queueing…' : '🔥 Queue Trending'}
             </button>
@@ -308,7 +304,7 @@
         data-testid="studio-action-feedback"
         class={studioFeedback.kind === 'error'
           ? 'state-error'
-          : 'rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200'}
+          : 'border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm'}
       >
         {studioFeedback.text}
       </p>

@@ -52,9 +52,9 @@
     <Card label="UBI opt-in status" testid="ubi-status-card">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="space-y-2">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">UBI &amp; Subsidies</p>
+          <p class="text-fg-muted text-xs">UBI &amp; subsidies</p>
           <div class="flex flex-wrap items-center gap-2.5">
-            <h2 class="text-lg font-medium">
+            <h2 class="font-display text-fg text-lg font-semibold">
               {overview.reject_ubi ? 'Opted out of UBI & subsidies' : 'Receiving UBI & subsidies'}
             </h2>
             <StatusBadge
@@ -68,7 +68,7 @@
               label={overview.ubi_active ? 'UBI Active' : 'UBI Paused'}
             />
           </div>
-          <p class="text-sm text-slate-400">
+          <p class="text-fg-muted text-sm">
             {#if overview.ubi_active}
               Treasury balance ({formatAmount(overview.treasury_balance)}) is above the
               {formatAmount(overview.treasury_floor)} floor. Grants pay every 20 minutes while online.
@@ -85,7 +85,7 @@
             type="submit"
             data-testid="ubi-toggle-button"
             disabled={!overview.character_guid || toggling}
-            class="rounded-md border border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-secondary"
           >
             {#if toggling}
               Updating…
@@ -103,18 +103,14 @@
           <p
             data-testid="ubi-toggle-result"
             role="status"
-            class="mt-4 rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+            class="border-ok bg-ok-soft text-ok mt-4 border-l-2 px-3.5 py-2.5 text-sm"
           >
             {form.ubiResult.reject_ubi
               ? 'Opted out: you will no longer receive UBI or cargo subsidies.'
               : 'Opted in: you will receive UBI payouts and cargo subsidies.'}
           </p>
         {:else if form.error}
-          <p
-            data-testid="ubi-toggle-error"
-            role="alert"
-            class="mt-4 rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
-          >
+          <p data-testid="ubi-toggle-error" role="alert" class="state-error mt-4">
             Could not update UBI preference ({form.error}).
           </p>
         {/if}
@@ -122,60 +118,72 @@
     </Card>
 
     <Card title="20-minute grant estimate breakdown" testid="ubi-calculator-card">
-      <div class="mt-4 grid gap-4 sm:grid-cols-2">
-        <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Estimated Active Tick (20m)</p>
-          <p data-testid="ubi-active-estimate" class="mt-1 text-2xl font-semibold tabular-nums">
+      <div class="metric-strip divide-rule mt-4 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        <div class="p-4">
+          <p class="text-fg-muted text-xs">Estimated active tick (20m)</p>
+          <p
+            data-testid="ubi-active-estimate"
+            class="text-fg mt-1 font-mono text-2xl font-semibold tabular-nums"
+          >
             {formatAmount(overview.estimated_active_payout)}
           </p>
-          <p class="mt-1 text-xs text-slate-400">Base active grant: 6,000 / 20m (18,000/hr)</p>
+          <p class="text-fg-muted mt-1 text-xs">Base active grant: 6,000 / 20m (18,000/hr)</p>
         </div>
-        <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-          <p class="text-xs tracking-wide text-slate-400 uppercase">Estimated AFK Tick (20m)</p>
-          <p data-testid="ubi-afk-estimate" class="mt-1 text-2xl font-semibold tabular-nums">
+        <div class="p-4">
+          <p class="text-fg-muted text-xs">Estimated AFK tick (20m)</p>
+          <p
+            data-testid="ubi-afk-estimate"
+            class="text-fg mt-1 font-mono text-2xl font-semibold tabular-nums"
+          >
             {formatAmount(overview.estimated_afk_payout)}
           </p>
-          <p class="mt-1 text-xs text-slate-400">Base AFK grant: 2,000 / 20m (6,000/hr)</p>
+          <p class="text-fg-muted mt-1 text-xs">Base AFK grant: 2,000 / 20m (6,000/hr)</p>
         </div>
       </div>
 
-      <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-        <div class="rounded-md border border-slate-800/80 px-3 py-2">
-          <dt class="text-xs text-slate-400">Treasury Floor Check</dt>
-          <dd class="mt-0.5 font-medium tabular-nums">
+      <dl class="mt-4 grid gap-x-6 gap-y-3 pt-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <div class="border-rule border-l-2 py-0.5 pl-3">
+          <dt class="text-fg-muted text-xs">Treasury floor check</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {overview.ubi_active ? 'Active (> 5,000,000)' : 'Paused (≤ 5,000,000)'}
           </dd>
         </div>
-        <div class="rounded-md border border-slate-800/80 px-3 py-2">
-          <dt class="text-xs text-slate-400">Driver Level Scale</dt>
-          <dd class="mt-0.5 font-medium tabular-nums">
+        <div class="border-rule border-l-2 py-0.5 pl-3">
+          <dt class="text-fg-muted text-xs">Driver level scale</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {overview.driver_level ?? 0} / 400 ({(levelScale * 100).toFixed(1)}%)
           </dd>
         </div>
-        <div class="rounded-md border border-slate-800/80 px-3 py-2">
-          <dt class="text-xs text-slate-400">Treasury Scale</dt>
-          <dd class="mt-0.5 font-medium tabular-nums">×{overview.ubi_scale.toFixed(2)}</dd>
+        <div class="border-rule border-l-2 py-0.5 pl-3">
+          <dt class="text-fg-muted text-xs">Treasury scale</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
+            ×{overview.ubi_scale.toFixed(2)}
+          </dd>
         </div>
-        <div class="rounded-md border border-slate-800/80 px-3 py-2">
-          <dt class="text-xs text-slate-400">Activity Scale</dt>
-          <dd class="mt-0.5 font-medium tabular-nums">×{overview.activity_scale.toFixed(2)}</dd>
+        <div class="border-rule border-l-2 py-0.5 pl-3">
+          <dt class="text-fg-muted text-xs">Activity scale</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
+            ×{overview.activity_scale.toFixed(2)}
+          </dd>
         </div>
-        <div class="rounded-md border border-slate-800/80 px-3 py-2">
-          <dt class="text-xs text-slate-400">Salary Multiplier</dt>
-          <dd class="mt-0.5 font-medium tabular-nums">
+        <div class="border-rule border-l-2 py-0.5 pl-3">
+          <dt class="text-fg-muted text-xs">Salary multiplier</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             ×{overview.salary_multiplier.toFixed(1)}
             {#if overview.is_police_on_duty}
-              <span class="text-xs text-sky-300">(On-duty Police)</span>
+              <span class="text-info font-sans text-xs">(On-duty Police)</span>
             {:else if overview.is_gov_employee}
-              <span class="text-xs text-emerald-300">(Gov Employee)</span>
+              <span class="text-ok font-sans text-xs">(Gov Employee)</span>
             {:else}
-              <span class="text-xs text-slate-400">(Standard UBI)</span>
+              <span class="text-fg-muted font-sans text-xs">(Standard UBI)</span>
             {/if}
           </dd>
         </div>
-        <div class="rounded-md border border-slate-800/80 px-3 py-2">
-          <dt class="text-xs text-slate-400">Server 30d UBI &amp; Salary Outlay</dt>
-          <dd class="mt-0.5 font-medium tabular-nums">{formatAmount(overview.ubi_30d_total)}</dd>
+        <div class="border-rule border-l-2 py-0.5 pl-3">
+          <dt class="text-fg-muted text-xs">Server 30d UBI &amp; salary outlay</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
+            {formatAmount(overview.ubi_30d_total)}
+          </dd>
         </div>
       </dl>
     </Card>
@@ -199,9 +207,11 @@
             <tbody>
               {#each overview.ubi_payouts as entry (entry.id)}
                 <tr data-testid="ubi-payout-row">
-                  <td>{formatDate(entry.created_at || entry.date, true)}</td>
+                  <td class="text-fg-secondary font-mono tabular-nums"
+                    >{formatDate(entry.created_at || entry.date, true)}</td
+                  >
                   <td>{entry.description}</td>
-                  <td class="tabular-nums">{formatAmount(entry.amount)}</td>
+                  <td class="font-mono tabular-nums">{formatAmount(entry.amount)}</td>
                 </tr>
               {/each}
             </tbody>

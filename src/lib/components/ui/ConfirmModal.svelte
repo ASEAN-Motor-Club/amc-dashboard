@@ -66,60 +66,54 @@
       type="button"
       aria-label="Close confirmation dialog"
       onclick={close}
-      class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"
+      class="bg-canvas/80 fixed inset-0 backdrop-blur-xs"
     ></button>
 
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
-      class="relative z-10 w-full max-w-md space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6 shadow-2xl"
+      class="border-accent bg-panel relative z-10 w-full max-w-md space-y-4 border-t-2 p-6 shadow-2xl"
     >
       <div class="space-y-1.5">
-        <h2 id="confirm-modal-title" class="text-lg font-semibold text-slate-100">{title}</h2>
+        <h2 id="confirm-modal-title" class="font-display text-fg text-lg font-semibold">
+          {title}
+        </h2>
         {#if description}
-          <p class="text-sm text-slate-400">{description}</p>
+          <p class="text-fg-muted text-sm">{description}</p>
         {/if}
       </div>
 
       {#if children}
-        <div class="text-sm text-slate-300">
+        <div class="text-fg-secondary text-sm">
           {@render children()}
         </div>
       {/if}
 
       {#if confirmPhrase}
         <div class="space-y-1.5">
-          <label for="confirm-phrase-input" class="block text-xs text-slate-400">
-            Type <span class="font-mono font-semibold text-slate-200">{confirmPhrase}</span> to confirm
+          <label for="confirm-phrase-input" class="text-fg-muted block text-xs">
+            Type <span class="text-fg font-mono font-semibold">{confirmPhrase}</span> to confirm
           </label>
           <input
             id="confirm-phrase-input"
             type="text"
             bind:value={typed}
             autocomplete="off"
-            class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            class="input-field w-full text-sm"
           />
         </div>
       {/if}
 
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button
-          type="button"
-          onclick={close}
-          disabled={busy}
-          class="rounded-md border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-300 hover:bg-slate-800 disabled:opacity-50"
-        >
+        <button type="button" onclick={close} disabled={busy} class="btn-secondary text-sm">
           {cancelLabel}
         </button>
         <button
           type="button"
           onclick={handleConfirm}
           disabled={confirmDisabled}
-          class="rounded-md px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 {tone ===
-          'danger'
-            ? 'bg-rose-600 text-white hover:bg-rose-500'
-            : 'bg-sky-500 text-sky-950 hover:bg-sky-400'}"
+          class={tone === 'danger' ? 'btn-danger text-sm' : 'btn-primary text-sm'}
         >
           {busy ? 'Working…' : confirmLabel}
         </button>

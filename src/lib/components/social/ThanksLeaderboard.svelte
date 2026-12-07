@@ -15,7 +15,7 @@
       />
     </div>
   {:else}
-    <ol class="mt-3 divide-y divide-slate-800">
+    <ol class="divide-rule mt-3 divide-y">
       {#each entries as entry (entry.rank + ':' + entry.name)}
         <li
           class="flex items-center justify-between gap-3 py-2 text-sm"
@@ -23,13 +23,13 @@
         >
           <div class="flex min-w-0 items-center gap-2.5">
             <span
-              class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-slate-300 tabular-nums"
+              class="bg-panel text-fg-secondary inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] font-mono text-xs font-semibold tabular-nums"
             >
               {entry.rank}
             </span>
-            <span class="truncate font-medium text-slate-100">{entry.name}</span>
+            <span class="text-fg truncate font-medium">{entry.name}</span>
           </div>
-          <span class="shrink-0 text-xs font-medium text-sky-300 tabular-nums">
+          <span class="text-accent shrink-0 font-mono text-xs font-medium tabular-nums">
             {entry.thanks_30d}
             {entry.thanks_30d === 1 ? 'thank' : 'thanks'}
           </span>

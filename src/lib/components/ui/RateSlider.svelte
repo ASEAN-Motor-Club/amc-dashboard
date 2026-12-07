@@ -44,7 +44,7 @@
 
 <div class="space-y-2.5">
   <div class="flex items-center justify-between gap-3">
-    <label for={`${id}-range`} class="text-sm font-medium text-slate-200">{label}</label>
+    <label for={`${id}-range`} class="text-fg-secondary text-sm font-medium">{label}</label>
     <div class="flex items-center gap-1.5">
       <input
         id={`${id}-number`}
@@ -56,9 +56,9 @@
         {value}
         aria-label={`${label} percentage`}
         oninput={handleNumberInput}
-        class="w-20 rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-right text-sm text-slate-100"
+        class="input-field w-20 text-right font-mono text-sm tabular-nums"
       />
-      <span class="text-sm text-slate-400">%</span>
+      <span class="text-fg-muted font-mono text-sm">%</span>
     </div>
   </div>
 
@@ -72,7 +72,7 @@
     {value}
     aria-label={label}
     oninput={handleRangeInput}
-    class="h-2 w-full cursor-pointer accent-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+    class="accent-accent h-2 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
   />
 
   {#if presets.length > 0}
@@ -83,10 +83,10 @@
           {disabled}
           onclick={() => commit(preset)}
           aria-pressed={value === preset}
-          class="rounded-md border px-2 py-0.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 {value ===
+          class="rounded-[2px] border px-2 py-0.5 font-mono text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 {value ===
           preset
-            ? 'border-sky-500 bg-sky-500/20 text-sky-200'
-            : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'}"
+            ? 'border-accent bg-accent-soft text-accent'
+            : 'border-rule bg-panel text-fg-secondary hover:bg-hover'}"
         >
           {preset}%
         </button>

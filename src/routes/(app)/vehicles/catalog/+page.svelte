@@ -35,13 +35,8 @@
 
 <section class="mx-auto max-w-5xl space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <a href="/vehicles" class="text-sm text-sky-300 hover:underline">← Back to Garage</a>
-    <a
-      href="/rentals"
-      class="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
-    >
-      Browse Rentals
-    </a>
+    <a href="/vehicles" class="text-accent text-sm hover:underline">← Back to Garage</a>
+    <a href="/rentals" class="btn-secondary">Browse Rentals</a>
   </div>
 
   <PageHeader
@@ -59,22 +54,22 @@
     <Card testid="catalog-filters">
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label class="block">
-          <span class="block text-xs text-slate-400">Search</span>
+          <span class="text-fg-muted block text-xs">Search</span>
           <input
             type="search"
             bind:value={searchQuery}
             placeholder="Model or key..."
             data-testid="catalog-search"
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+            class="input-field placeholder:text-fg-muted mt-1 w-full text-sm"
           />
         </label>
 
         <label class="block">
-          <span class="block text-xs text-slate-400">Vehicle Type</span>
+          <span class="text-fg-muted block text-xs">Vehicle type</span>
           <select
             bind:value={vehicleType}
             data-testid="catalog-type-filter"
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+            class="input-select mt-1 w-full text-sm"
           >
             <option value="all">All types ({rawItems.length})</option>
             {#each typeOptions as opt (opt)}
@@ -84,11 +79,11 @@
         </label>
 
         <label class="block">
-          <span class="block text-xs text-slate-400">Sort By</span>
+          <span class="text-fg-muted block text-xs">Sort by</span>
           <select
             bind:value={sortKey}
             data-testid="catalog-sort"
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+            class="input-select mt-1 w-full text-sm"
           >
             <option value="cost_asc">Price: Low to High</option>
             <option value="cost_desc">Price: High to Low</option>
@@ -98,12 +93,12 @@
         </label>
 
         <div class="flex items-end pb-1">
-          <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-300">
+          <label class="text-fg-secondary inline-flex cursor-pointer items-center gap-2 text-sm">
             <input
               type="checkbox"
               bind:checked={stockedOnly}
               data-testid="catalog-stocked-only"
-              class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-sky-500"
+              class="border-rule-strong bg-sunk accent-accent h-4 w-4 rounded-[2px]"
             />
             Dealership stocked only
           </label>
@@ -114,7 +109,7 @@
     {#if filteredItems.length === 0}
       <EmptyState testid="catalog-empty" message="No vehicles in the catalog match your filters." />
     {:else}
-      <p class="text-xs text-slate-400 tabular-nums" data-testid="catalog-count">
+      <p class="text-fg-muted font-mono text-xs tabular-nums" data-testid="catalog-count">
         Showing {filteredItems.length} of {rawItems.length} vehicles
       </p>
 
@@ -132,12 +127,14 @@
         <tbody>
           {#each filteredItems as item (item.key)}
             <tr data-testid={`catalog-row-${item.key}`}>
-              <td class="font-medium text-slate-100">{item.label}</td>
-              <td class="font-mono text-xs text-slate-400">{item.key}</td>
+              <td class="text-fg font-medium">{item.label}</td>
+              <td class="text-fg-muted font-mono text-xs">{item.key}</td>
               <td>
                 <StatusBadge tone="neutral" label={item.vehicle_type ?? 'Vehicle'} />
               </td>
-              <td class="text-slate-300 tabular-nums">{formatMassKg(item.chassis_kg)}</td>
+              <td class="text-fg-secondary font-mono tabular-nums"
+                >{formatMassKg(item.chassis_kg)}</td
+              >
               <td>
                 {#if item.dealership_count > 0}
                   <StatusBadge
@@ -145,10 +142,10 @@
                     label={`${item.dealership_count} location${item.dealership_count === 1 ? '' : 's'}`}
                   />
                 {:else}
-                  <span class="text-xs text-slate-500">—</span>
+                  <span class="text-fg-muted text-xs">—</span>
                 {/if}
               </td>
-              <td class="text-right font-mono font-medium text-emerald-300 tabular-nums">
+              <td class="text-ok text-right font-mono font-medium tabular-nums">
                 {formatCurrency(item.cost)}
               </td>
             </tr>

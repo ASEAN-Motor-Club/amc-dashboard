@@ -39,24 +39,24 @@
       type="button"
       aria-label={t(activeLocale, 'shell.closeMenu', 'Close navigation menu')}
       onclick={onClose}
-      class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"
+      class="bg-canvas/80 fixed inset-0 backdrop-blur-xs"
     ></button>
 
     <div
       role="dialog"
       aria-modal="true"
       aria-label={t(activeLocale, 'shell.navigationMenu', 'Navigation menu')}
-      class="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-800 bg-slate-950 p-4 shadow-xl"
+      class="border-rule-strong bg-canvas relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r p-4 shadow-xl"
     >
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <a href="/" onclick={onClose} class="text-sm font-semibold tracking-wide text-slate-100">
+      <div class="border-rule flex items-center justify-between border-b pb-3">
+        <a href="/" onclick={onClose} class="font-display text-fg text-base font-semibold">
           {t(activeLocale, 'shell.appTitle', 'AMC Dashboard')}
         </a>
         <button
           type="button"
           onclick={onClose}
           aria-label={t(activeLocale, 'shell.closeMenu', 'Close navigation menu')}
-          class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+          class="border-rule text-fg-muted hover:bg-hover hover:text-fg inline-flex h-8 w-8 items-center justify-center rounded-[2px] border"
         >
           <svg
             class="h-4 w-4"
@@ -79,13 +79,10 @@
           {@const headingId = `mobile-group-${group.group.toLowerCase()}`}
           {@const groupLabel = t(activeLocale, groupLabelKey(group.group), group.group)}
           <div role="group" aria-labelledby={headingId}>
-            <p
-              id={headingId}
-              class="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase"
-            >
+            <p id={headingId} class="text-fg-muted mb-1.5 px-2.5 text-xs font-medium">
               {groupLabel}
             </p>
-            <ul class="space-y-1">
+            <ul class="space-y-0.5">
               {#each group.items as item (item.path)}
                 {@const active = isActive(item.path)}
                 {@const itemLabel = t(activeLocale, item.labelKey, item.label)}
@@ -94,9 +91,9 @@
                     href={item.path}
                     onclick={onClose}
                     aria-current={active ? 'page' : undefined}
-                    class="block rounded-md px-2.5 py-2 font-medium transition {active
-                      ? 'bg-sky-400 text-sky-950'
-                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-100'}"
+                    class="block px-2.5 py-2 transition {active
+                      ? 'border-accent bg-active text-fg border-l-2 font-semibold'
+                      : 'text-fg-secondary hover:bg-hover hover:text-fg border-l-2 border-transparent'}"
                   >
                     {itemLabel}
                   </a>

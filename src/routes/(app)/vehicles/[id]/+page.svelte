@@ -70,7 +70,7 @@
 
 <section class="mx-auto max-w-5xl space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <a href="/vehicles" class="text-sm text-sky-300 hover:underline">← Back to Garage</a>
+    <a href="/vehicles" class="text-accent text-sm hover:underline">← Back to Garage</a>
     <CharacterScope
       characterGuid={data.selectedCharacter?.guid ?? null}
       characterName={data.selectedCharacter?.name ?? null}
@@ -99,7 +99,7 @@
       <p
         role="status"
         data-testid="vehicle-detail-success"
-        class="rounded-md border border-emerald-900 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok border-l-3 px-4 py-2.5 text-sm"
       >
         {#if form.action === 'rename'}
           {form.alias ? `Alias updated to "${form.alias}".` : 'Vehicle alias cleared.'}
@@ -116,7 +116,9 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2.5">
-              <h1 class="text-2xl font-semibold text-slate-100">{vehicleDisplayName(detail)}</h1>
+              <h1 class="font-display text-fg text-2xl font-semibold">
+                {vehicleDisplayName(detail)}
+              </h1>
               <StatusBadge
                 tone={isOnline === true ? 'ok' : 'warn'}
                 label={isOnline === true
@@ -126,7 +128,7 @@
                     : 'Presence unavailable'}
               />
             </div>
-            <p class="text-xs text-slate-400">
+            <p class="text-fg-muted font-mono text-xs tabular-nums">
               {vehicleModelLabel(detail)} · Reg #{detail.id}
               {#if detail.vehicle_id}
                 · In-game ID #{detail.vehicle_id}
@@ -142,7 +144,7 @@
                 data-testid="vehicle-detail-rental-toggle"
                 disabled={busy}
                 onclick={() => (unlistOpen = true)}
-                class="rounded-md border border-amber-700 bg-amber-950/60 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-900/60 disabled:opacity-50"
+                class="border-warn-line bg-warn-soft text-warn hover:bg-hover rounded-[2px] border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50"
               >
                 Unlist Rental
               </button>
@@ -153,7 +155,7 @@
                   type="submit"
                   data-testid="vehicle-detail-rental-toggle"
                   disabled={busy}
-                  class="rounded-md border border-emerald-700 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-900/60 disabled:opacity-50"
+                  class="border-ok-line bg-ok-soft text-ok hover:bg-hover rounded-[2px] border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50"
                 >
                   List as Rental
                 </button>
@@ -168,35 +170,35 @@
                 ? 'Must be online in game to despawn a vehicle'
                 : 'Despawn active vehicle in game'}
               onclick={() => (despawnOpen = true)}
-              class="rounded-md border border-rose-700 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+              class="btn-danger"
             >
               Despawn Vehicle
             </button>
           </div>
         </div>
 
-        <dl class="grid gap-3 border-t border-slate-800 pt-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="border-rule grid gap-3 border-t pt-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <dt class="text-slate-400">Catalog Price</dt>
-            <dd class="mt-0.5 font-medium text-slate-200 tabular-nums">
+            <dt class="text-fg-muted">Catalog price</dt>
+            <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
               {formatCurrency(detail.cost)}
             </dd>
           </div>
           <div>
-            <dt class="text-slate-400">Last Location</dt>
-            <dd class="mt-0.5 font-mono text-slate-200 tabular-nums">
+            <dt class="text-fg-muted">Last location</dt>
+            <dd class="text-fg mt-0.5 font-mono tabular-nums">
               {formatLocation(detail.location)}
             </dd>
           </div>
           <div>
-            <dt class="text-slate-400">Decal Layers</dt>
-            <dd class="mt-0.5 font-medium text-slate-200 tabular-nums">
+            <dt class="text-fg-muted">Decal layers</dt>
+            <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
               {detail.decal_layers_count ?? 0}
             </dd>
           </div>
           <div>
-            <dt class="text-slate-400">Owner Profit Share</dt>
-            <dd class="mt-0.5 font-medium text-slate-200 tabular-nums">
+            <dt class="text-fg-muted">Owner profit share</dt>
+            <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
               {detail.profit_share !== null && detail.profit_share !== undefined
                 ? `${detail.profit_share}%`
                 : 'Default (0%)'}
@@ -205,15 +207,15 @@
         </dl>
 
         {#if detail.body_colors && detail.body_colors.length > 0}
-          <div class="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs">
-            <span class="text-slate-400">Paint Slots:</span>
+          <div class="border-rule flex flex-wrap items-center gap-2 border-t pt-3 text-xs">
+            <span class="text-fg-muted">Paint slots:</span>
             {#each detail.body_colors as slot, idx (slot.MaterialSlotName ?? idx)}
               <span
-                class="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-950/70 px-2 py-1 text-slate-300"
+                class="border-rule bg-panel text-fg-secondary inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-1"
               >
                 <span
                   aria-hidden="true"
-                  class="inline-block h-3 w-3 rounded-full border border-slate-600"
+                  class="border-rule inline-block h-3 w-3 rounded-[2px] border"
                   style:background-color={swatchRgb(slot.Color)}
                 ></span>
                 {slot.MaterialSlotName || `Slot ${idx + 1}`}
@@ -226,11 +228,10 @@
           method="post"
           action="?/rename"
           use:enhance={onActionSubmit}
-          class="flex flex-wrap items-end gap-2 border-t border-slate-800 pt-4"
+          class="border-rule flex flex-wrap items-end gap-2 border-t pt-4"
         >
           <label class="flex-1 sm:max-w-xs">
-            <span class="block text-xs font-medium text-slate-400"
-              >Vehicle Alias (max 32 chars)</span
+            <span class="text-fg-muted block text-xs font-medium">Vehicle alias (max 32 chars)</span
             >
             <input
               type="text"
@@ -239,14 +240,14 @@
               bind:value={aliasDraft}
               placeholder="e.g. Jeju Touge Spec"
               data-testid="vehicle-alias-input"
-              class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+              class="input-field placeholder:text-fg-muted mt-1 w-full text-sm"
             />
           </label>
           <button
             type="submit"
             data-testid="vehicle-alias-save"
             disabled={busy}
-            class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-400 disabled:opacity-50"
+            class="btn-primary"
           >
             {busy ? 'Saving…' : 'Save Alias'}
           </button>

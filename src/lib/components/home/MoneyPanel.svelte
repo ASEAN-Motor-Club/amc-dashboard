@@ -12,36 +12,36 @@
 <section class="card" aria-label="Money">
   <div class="flex items-baseline justify-between gap-2">
     <h2 class="card-title">Money</h2>
-    <a href="/bank" class="text-sm text-sky-300 hover:text-sky-200">Open bank</a>
+    <a href="/bank" class="text-accent hover:text-accent-hover text-sm">Open bank</a>
   </div>
 
   <dl class="mt-3 space-y-3 text-sm">
     <div class="flex items-baseline justify-between gap-2">
-      <dt class="text-slate-400">Balance</dt>
-      <dd data-testid="home-balance" class="text-lg font-semibold tabular-nums">
+      <dt class="text-fg-muted">Balance</dt>
+      <dd data-testid="home-balance" class="text-fg font-mono text-lg font-semibold tabular-nums">
         {formatAmount(bank.balance)}
       </dd>
     </div>
     <div class="flex items-baseline justify-between gap-2">
-      <dt class="text-slate-400">Outstanding loan</dt>
-      <dd data-testid="home-loan" class="font-medium tabular-nums">
+      <dt class="text-fg-muted">Outstanding loan</dt>
+      <dd data-testid="home-loan" class="text-fg font-mono font-medium tabular-nums">
         {formatAmount(bank.loan_balance)}
-        <span class="text-xs text-slate-400">of {formatAmount(bank.max_loan)}</span>
+        <span class="text-fg-muted font-sans text-xs">of {formatAmount(bank.max_loan)}</span>
       </dd>
     </div>
-    <div class="h-1.5 overflow-hidden rounded-full bg-slate-800">
-      <div class="h-full rounded-full bg-amber-500" style="width: {loanUsed}%"></div>
+    <div class="bg-sunk h-1.5 overflow-hidden">
+      <div class="bg-warn h-full" style="width: {loanUsed}%"></div>
     </div>
     <div class="flex items-baseline justify-between gap-2">
-      <dt class="text-slate-400">Credit</dt>
-      <dd data-testid="home-credit" class="font-medium">
+      <dt class="text-fg-muted">Credit</dt>
+      <dd data-testid="home-credit" class="text-fg font-medium">
         {bank.credit_label}
-        <span class="text-slate-400 tabular-nums">({bank.credit_score})</span>
+        <span class="text-fg-muted font-mono tabular-nums">({bank.credit_score})</span>
       </dd>
     </div>
     <div class="flex items-baseline justify-between gap-2">
-      <dt class="text-slate-400">Savings rate</dt>
-      <dd class="font-medium tabular-nums">{formatPercent(bank.saving_rate)}</dd>
+      <dt class="text-fg-muted">Savings rate</dt>
+      <dd class="text-fg font-mono font-medium tabular-nums">{formatPercent(bank.saving_rate)}</dd>
     </div>
   </dl>
 

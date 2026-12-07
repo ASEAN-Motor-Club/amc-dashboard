@@ -34,11 +34,11 @@
 </script>
 
 <aside
-  class="hidden border-r border-slate-800 bg-slate-950/90 transition-[width] duration-150 lg:flex lg:shrink-0 lg:flex-col {collapsed
+  class="border-rule bg-canvas hidden border-r transition-[width] duration-150 lg:flex lg:shrink-0 lg:flex-col {collapsed
     ? 'w-16'
-    : 'w-60'}"
+    : 'w-56'}"
 >
-  <div class="flex items-center justify-end border-b border-slate-800/80 px-2.5 py-2">
+  <div class="border-rule flex items-center justify-end border-b px-2.5 py-2">
     <button
       type="button"
       onclick={onToggleCollapse}
@@ -48,7 +48,7 @@
         collapsed ? 'shell.expandSidebar' : 'shell.collapseSidebar',
         collapsed ? 'Expand sidebar' : 'Collapse sidebar',
       )}
-      class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+      class="text-fg-muted hover:bg-hover hover:text-fg inline-flex h-7 w-7 items-center justify-center rounded-[2px]"
     >
       <svg
         class="h-4 w-4 transition-transform {collapsed ? 'rotate-180' : ''}"
@@ -74,13 +74,11 @@
       <div role="group" aria-labelledby={headingId}>
         <p
           id={headingId}
-          class={collapsed
-            ? 'sr-only'
-            : 'mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase'}
+          class={collapsed ? 'sr-only' : 'text-fg-muted mb-1.5 px-2.5 text-xs font-medium'}
         >
           {groupLabel}
         </p>
-        <ul class="space-y-1">
+        <ul class="space-y-0.5">
           {#each group.items as item (item.path)}
             {@const active = isActive(item.path)}
             {@const itemLabel = t(activeLocale, item.labelKey, item.label)}
@@ -90,18 +88,18 @@
                 aria-current={active ? 'page' : undefined}
                 data-testid="nav-link"
                 title={collapsed ? itemLabel : undefined}
-                class="flex items-center gap-2.5 rounded-md px-2.5 py-2 font-medium transition {active
-                  ? 'bg-sky-400 text-sky-950'
-                  : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-100'} {collapsed
+                class="flex items-center gap-2.5 px-2.5 py-1.5 transition {active
+                  ? 'border-accent bg-active text-fg border-l-2 font-semibold'
+                  : 'text-fg-secondary hover:bg-hover hover:text-fg border-l-2 border-transparent font-normal'} {collapsed
                   ? 'justify-center px-1.5'
                   : ''}"
               >
                 {#if collapsed}
                   <span
                     aria-hidden="true"
-                    class="inline-flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold {active
-                      ? 'bg-sky-950/15 text-sky-950'
-                      : 'bg-slate-800 text-slate-300'}"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-[2px] font-mono text-[11px] font-semibold {active
+                      ? 'bg-accent text-on-accent'
+                      : 'bg-panel text-fg-secondary'}"
                   >
                     {badgeText(itemLabel)}
                   </span>

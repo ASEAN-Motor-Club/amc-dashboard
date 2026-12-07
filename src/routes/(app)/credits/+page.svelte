@@ -19,12 +19,7 @@
       title={credits?.title ?? 'Credits'}
       description="ASEAN Motor Club contributors, supporters, and community maintainers."
     />
-    <a
-      href="/community"
-      class="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 transition hover:border-slate-500 hover:text-white"
-    >
-      ← Community
-    </a>
+    <a href="/community" class="btn-secondary"> ← Community </a>
   </div>
 
   {#if data.credits.state !== 'ok'}
@@ -36,7 +31,7 @@
   {:else if credits}
     {#if credits.intro}
       <Card testid="credits-intro">
-        <p class="text-sm leading-relaxed text-slate-200">{credits.intro}</p>
+        <p class="text-fg-secondary text-sm leading-relaxed">{credits.intro}</p>
       </Card>
     {/if}
 
@@ -47,14 +42,14 @@
         {#each credits.sections as section (section.title)}
           <Card title={section.title} label={section.title} testid="credits-section">
             {#if section.subtitle}
-              <p class="mt-1 text-xs text-slate-400">{section.subtitle}</p>
+              <p class="text-fg-muted mt-1 text-xs">{section.subtitle}</p>
             {/if}
 
             <ul class="mt-3 space-y-2.5">
               {#each section.entries as entry, idx (idx + ':' + entry.raw)}
-                <li class="rounded-lg border border-slate-800/80 bg-slate-950/50 px-3 py-2 text-sm">
+                <li class="border-rule-strong bg-panel border-l-2 px-3 py-2 text-sm">
                   {#if entry.label}
-                    <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">
+                    <p class="text-fg-muted text-xs font-semibold">
                       {entry.label}
                     </p>
                   {/if}
@@ -68,11 +63,11 @@
                   {/if}
 
                   {#if entry.note && !entry.label}
-                    <p class="mt-1.5 text-xs text-slate-300">{entry.note}</p>
+                    <p class="text-fg-secondary mt-1.5 text-xs">{entry.note}</p>
                   {:else if entry.label && entry.names.length === 0 && entry.note}
-                    <p class="mt-1 text-sm text-slate-200">{entry.note}</p>
+                    <p class="text-fg-secondary mt-1 text-sm">{entry.note}</p>
                   {:else if entry.names.length === 0 && !entry.note}
-                    <p class="text-sm text-slate-200">{entry.raw}</p>
+                    <p class="text-fg-secondary text-sm">{entry.raw}</p>
                   {/if}
                 </li>
               {/each}

@@ -91,7 +91,7 @@
     <div
       role="status"
       data-testid="admin-world-success"
-      class="rounded-md border border-emerald-900 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+      class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
     >
       {actionResult.message}
     </div>
@@ -105,13 +105,9 @@
       use:enhance={handleWorldEnhance}
       class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
     >
-      <label class="block text-xs text-slate-400">
+      <label class="text-fg-muted block text-xs">
         Asset Kind
-        <select
-          name="kind"
-          bind:value={spawnKind}
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
-        >
+        <select name="kind" bind:value={spawnKind} class="input-select mt-1 w-full text-sm">
           <option value="teleport_point">Teleport Point</option>
           <option value="garage">Garage</option>
           <option value="fuel_pump">Fuel Pump</option>
@@ -120,81 +116,81 @@
       </label>
 
       {#if spawnKind === 'teleport_point'}
-        <label class="block text-xs text-slate-400">
+        <label class="text-fg-muted block text-xs">
           Point Name (max 20 chars)
           <input
             type="text"
             name="name"
             maxlength="20"
             bind:value={spawnName}
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+            class="input-field mt-1 w-full text-sm"
           />
         </label>
       {:else if spawnKind === 'dealership'}
-        <label class="block text-xs text-slate-400">
+        <label class="text-fg-muted block text-xs">
           Vehicle Key
           <input
             type="text"
             name="vehicle_key"
             placeholder="e.g. Tuscan"
             bind:value={spawnVehicleKey}
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+            class="input-field mt-1 w-full text-sm"
           />
         </label>
       {:else}
-        <label class="block text-xs text-slate-400">
+        <label class="text-fg-muted block text-xs">
           Notes
           <input
             type="text"
             name="notes"
             maxlength="200"
             bind:value={spawnNotes}
-            class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+            class="input-field mt-1 w-full text-sm"
           />
         </label>
       {/if}
 
-      <label class="block text-xs text-slate-400">
+      <label class="text-fg-muted block text-xs">
         X
         <input
           type="number"
           step="any"
           name="x"
           bind:value={spawnX}
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+          class="input-field mt-1 w-full text-sm"
         />
       </label>
 
-      <label class="block text-xs text-slate-400">
+      <label class="text-fg-muted block text-xs">
         Y
         <input
           type="number"
           step="any"
           name="y"
           bind:value={spawnY}
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+          class="input-field mt-1 w-full text-sm"
         />
       </label>
 
-      <label class="block text-xs text-slate-400">
+      <label class="text-fg-muted block text-xs">
         Z
         <input
           type="number"
           step="any"
           name="z"
           bind:value={spawnZ}
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+          class="input-field mt-1 w-full text-sm"
         />
       </label>
 
-      <label class="block text-xs text-slate-400">
+      <label class="text-fg-muted block text-xs">
         Yaw
         <input
           type="number"
           step="any"
           name="yaw"
           bind:value={spawnYaw}
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+          class="input-field mt-1 w-full text-sm"
         />
       </label>
 
@@ -204,7 +200,7 @@
           disabled={busy}
           data-testid="admin-world-spawn-btn"
           onclick={() => (confirmSpawnOpen = true)}
-          class="rounded-md bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+          class="btn-primary"
         >
           Spawn Asset
         </button>
@@ -236,9 +232,9 @@
             <tbody>
               {#each assets.teleport_points as tp (tp.id)}
                 <tr data-testid="admin-world-tp-row">
-                  <td class="font-mono text-xs text-slate-400">{tp.id}</td>
-                  <td class="font-medium text-slate-100">{tp.name}</td>
-                  <td class="font-mono text-xs text-slate-300">
+                  <td class="text-fg-muted font-mono text-xs">{tp.id}</td>
+                  <td class="text-fg font-medium">{tp.name}</td>
+                  <td class="text-fg-secondary font-mono text-xs">
                     {tp.x.toFixed(1)}, {tp.y.toFixed(1)}, {tp.z.toFixed(1)}
                   </td>
                   <td>
@@ -247,7 +243,7 @@
                       disabled={busy}
                       data-testid={`remove-tp-${tp.id}`}
                       onclick={() => askRemove('teleport_point', tp.id, tp.name)}
-                      class="rounded border border-rose-800 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-950/60"
+                      class="border-danger-line bg-danger-soft text-danger rounded-[2px] border px-2.5 py-1 text-xs font-medium transition hover:opacity-85 disabled:opacity-50"
                     >
                       Remove
                     </button>
@@ -273,15 +269,15 @@
             <tbody>
               {#each assets.garages as g (g.id)}
                 <tr>
-                  <td class="font-mono text-xs text-slate-400">{g.id}</td>
-                  <td class="text-sm text-slate-100">{g.notes || g.tag || 'Garage'}</td>
-                  <td class="font-mono text-xs text-slate-400">{g.hostname}</td>
+                  <td class="text-fg-muted font-mono text-xs">{g.id}</td>
+                  <td class="text-fg text-sm">{g.notes || g.tag || 'Garage'}</td>
+                  <td class="text-fg-muted font-mono text-xs">{g.hostname}</td>
                   <td>
                     <button
                       type="button"
                       disabled={busy}
                       onclick={() => askRemove('garage', g.id, g.notes || `Garage #${g.id}`)}
-                      class="rounded border border-rose-800 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-950/60"
+                      class="border-danger-line bg-danger-soft text-danger rounded-[2px] border px-2.5 py-1 text-xs font-medium transition hover:opacity-85 disabled:opacity-50"
                     >
                       Remove
                     </button>
@@ -307,9 +303,9 @@
             <tbody>
               {#each assets.dealerships as d (d.id)}
                 <tr>
-                  <td class="font-mono text-xs text-slate-400">{d.id}</td>
-                  <td class="font-medium text-slate-100">{d.vehicle_key ?? 'Unknown'}</td>
-                  <td class="font-mono text-xs text-slate-300">
+                  <td class="text-fg-muted font-mono text-xs">{d.id}</td>
+                  <td class="text-fg font-medium">{d.vehicle_key ?? 'Unknown'}</td>
+                  <td class="text-fg-secondary font-mono text-xs">
                     {d.x.toFixed(1)}, {d.y.toFixed(1)}, {d.z.toFixed(1)}
                   </td>
                   <td>
@@ -318,7 +314,7 @@
                       disabled={busy}
                       onclick={() =>
                         askRemove('dealership', d.id, d.vehicle_key ?? `Dealership #${d.id}`)}
-                      class="rounded border border-rose-800 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-950/60"
+                      class="border-danger-line bg-danger-soft text-danger rounded-[2px] border px-2.5 py-1 text-xs font-medium transition hover:opacity-85 disabled:opacity-50"
                     >
                       Remove
                     </button>
@@ -344,9 +340,9 @@
             <tbody>
               {#each assets.fuel_pumps as p (p.id)}
                 <tr>
-                  <td class="font-mono text-xs text-slate-400">{p.id}</td>
-                  <td class="text-sm text-slate-100">{p.notes || p.tag || 'Fuel Pump'}</td>
-                  <td class="font-mono text-xs text-slate-300">
+                  <td class="text-fg-muted font-mono text-xs">{p.id}</td>
+                  <td class="text-fg text-sm">{p.notes || p.tag || 'Fuel Pump'}</td>
+                  <td class="text-fg-secondary font-mono text-xs">
                     {p.x.toFixed(1)}, {p.y.toFixed(1)}, {p.z.toFixed(1)}
                   </td>
                   <td>
@@ -354,7 +350,7 @@
                       type="button"
                       disabled={busy}
                       onclick={() => askRemove('fuel_pump', p.id, p.notes || `Fuel Pump #${p.id}`)}
-                      class="rounded border border-rose-800 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-950/60"
+                      class="border-danger-line bg-danger-soft text-danger rounded-[2px] border px-2.5 py-1 text-xs font-medium transition hover:opacity-85 disabled:opacity-50"
                     >
                       Remove
                     </button>
@@ -380,10 +376,10 @@
             <tbody>
               {#each assets.delivery_points as dp (dp.guid)}
                 <tr>
-                  <td class="font-medium text-slate-100">{dp.name}</td>
-                  <td class="text-xs text-slate-300">{dp.type || '—'}</td>
+                  <td class="text-fg font-medium">{dp.name}</td>
+                  <td class="text-fg-secondary text-xs">{dp.type || '—'}</td>
                   <td><StatusBadge tone="neutral" label={dp.trade_role} /></td>
-                  <td class="font-mono text-xs text-slate-400">{dp.guid}</td>
+                  <td class="text-fg-muted font-mono text-xs">{dp.guid}</td>
                 </tr>
               {/each}
             </tbody>

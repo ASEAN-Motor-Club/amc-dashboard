@@ -116,7 +116,7 @@
         legalityModalOpen = false;
         legalityFeedback = {
           ok: true,
-          message: `Event marked as ${payload.race_legality.toUpperCase()}${
+          message: `Event marked as ${payload.race_legality === 'illegal' ? 'illegal' : 'legal'}${
             payload.announced ? ' and announced in game.' : '.'
           }`,
         };
@@ -189,7 +189,7 @@
 
 <section class="mx-auto max-w-5xl space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <a href="/events" class="text-sm text-sky-300 hover:underline">← Back to Events</a>
+    <a href="/events" class="text-accent text-sm font-medium hover:underline">← Back to Events</a>
     <CharacterScope
       characterGuid={data.selectedCharacter?.guid ?? null}
       characterName={data.selectedCharacter?.name ?? null}
@@ -214,7 +214,7 @@
       <div class="space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="space-y-2">
-            <h1 class="text-2xl font-semibold text-slate-100">{initialDetail.name}</h1>
+            <h1 class="font-display text-fg text-2xl font-semibold">{initialDetail.name}</h1>
             <EventStatusBadges
               state={eventState}
               {stateLabel}
@@ -238,7 +238,7 @@
                 data-testid="event-detail-repair"
                 disabled={repairBusy}
                 onclick={() => void requestInEventRepair()}
-                class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+                class="btn-primary text-xs"
               >
                 {repairBusy ? 'Requesting…' : 'In-Event Vehicle Repair'}
               </button>
@@ -249,10 +249,10 @@
                 type="button"
                 data-testid="event-legality-toggle"
                 onclick={() => (legalityModalOpen = true)}
-                class="rounded-md border px-3 py-1.5 text-xs font-semibold transition {legality ===
+                class="rounded-[2px] border px-3 py-1.5 text-xs font-semibold transition {legality ===
                 'illegal'
-                  ? 'border-emerald-700 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-900/60'
-                  : 'border-rose-700 bg-rose-950/60 text-rose-200 hover:bg-rose-900/60'}"
+                  ? 'border-ok-line bg-ok-soft text-ok hover:bg-hover'
+                  : 'border-danger-line bg-danger-soft text-danger hover:bg-hover'}"
               >
                 {legality === 'illegal' ? 'Mark as Legal' : 'Mark as Illegal'}
               </button>
@@ -260,7 +260,7 @@
               <a
                 href={`/events/${initialDetail.id}/control`}
                 data-testid="event-control-link"
-                class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
+                class="btn-secondary text-xs"
               >
                 Live Control
               </a>
@@ -268,29 +268,29 @@
           </div>
         </div>
 
-        <dl class="grid gap-3 border-t border-slate-800 pt-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="border-rule grid gap-3 border-t pt-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <dt class="text-slate-400">Track</dt>
-            <dd class="mt-0.5 font-medium text-slate-200">
+            <dt class="text-fg-muted">Track</dt>
+            <dd class="text-fg mt-0.5 font-medium">
               {initialDetail.race_setup?.track_name ?? 'Custom route'}
             </dd>
           </div>
           <div>
-            <dt class="text-slate-400">Laps / Sections</dt>
-            <dd class="mt-0.5 font-medium text-slate-200 tabular-nums">
+            <dt class="text-fg-muted">Laps / sections</dt>
+            <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
               {initialDetail.race_setup?.num_laps ?? 0} laps ·
               {initialDetail.race_setup?.num_sections ?? 0} sections
             </dd>
           </div>
           <div>
-            <dt class="text-slate-400">Host</dt>
-            <dd class="mt-0.5 font-medium text-slate-200">
+            <dt class="text-fg-muted">Host</dt>
+            <dd class="text-fg mt-0.5 font-medium">
               {initialDetail.owner?.name ?? 'System'}
             </dd>
           </div>
           <div>
-            <dt class="text-slate-400">Started</dt>
-            <dd class="mt-0.5 font-medium text-slate-200 tabular-nums">
+            <dt class="text-fg-muted">Started</dt>
+            <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
               {formatLocalDateTime(initialDetail.start_time)}
             </dd>
           </div>
@@ -298,34 +298,34 @@
 
         {#if initialDetail.race_setup}
           {@const setup = initialDetail.race_setup}
-          <div class="flex flex-wrap gap-4 border-t border-slate-800 pt-3 text-xs text-slate-300">
+          <div class="border-rule text-fg-secondary flex flex-wrap gap-4 border-t pt-3 text-xs">
             {#if setup.max_hp}
               <span>
-                <span class="text-slate-400">Max Power:</span>
-                <strong class="text-slate-100 tabular-nums">{setup.max_hp} HP</strong>
+                <span class="text-fg-muted">Max power:</span>
+                <strong class="text-fg font-mono tabular-nums">{setup.max_hp} HP</strong>
               </span>
             {/if}
             {#if setup.allowed_vehicle_types.length > 0}
               <span>
-                <span class="text-slate-400">Allowed Types:</span>
+                <span class="text-fg-muted">Allowed types:</span>
                 {setup.allowed_vehicle_types.join(', ')}
               </span>
             {/if}
             {#if setup.vehicles.length > 0}
               <span>
-                <span class="text-slate-400">Vehicles:</span>
+                <span class="text-fg-muted">Vehicles:</span>
                 {setup.vehicles.join(', ')}
               </span>
             {/if}
             {#if setup.engines.length > 0}
               <span>
-                <span class="text-slate-400">Engines:</span>
+                <span class="text-fg-muted">Engines:</span>
                 {setup.engines.join(', ')}
               </span>
             {/if}
             {#if Object.keys(setup.level_rules).length > 0}
               <span>
-                <span class="text-slate-400">Level Rules:</span>
+                <span class="text-fg-muted">Level rules:</span>
                 {Object.entries(setup.level_rules)
                   .map(([k, v]) => `${k} ${v}`)
                   .join(' · ')}
@@ -338,7 +338,9 @@
           <p
             role={legalityFeedback.ok ? 'status' : 'alert'}
             data-testid="legality-feedback"
-            class="text-xs {legalityFeedback.ok ? 'text-emerald-300' : 'text-rose-300'}"
+            class="border-l-2 px-3 py-2 text-xs {legalityFeedback.ok
+              ? 'border-ok bg-ok-soft text-ok'
+              : 'border-danger bg-danger-soft text-danger'}"
           >
             {legalityFeedback.message}
           </p>
@@ -348,7 +350,9 @@
           <p
             role={repairFeedback.ok ? 'status' : 'alert'}
             data-testid="detail-repair-feedback"
-            class="text-xs {repairFeedback.ok ? 'text-emerald-300' : 'text-rose-300'}"
+            class="border-l-2 px-3 py-2 text-xs {repairFeedback.ok
+              ? 'border-ok bg-ok-soft text-ok'
+              : 'border-danger bg-danger-soft text-danger'}"
           >
             {repairFeedback.message}
           </p>
@@ -357,24 +361,24 @@
     </Card>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-lg font-semibold text-slate-100">
+      <h2 class="font-display text-fg text-lg font-semibold">
         {isLive ? 'Live Standings' : 'Official Results'}
       </h2>
 
       <div class="flex flex-wrap items-center gap-3">
         {#if lastPolledAt}
-          <span class="text-xs text-slate-400 tabular-nums" role="status">
+          <span class="text-fg-muted font-mono text-xs tabular-nums" role="status">
             Updated {formatLocalDateTime(lastPolledAt)}
           </span>
         {/if}
 
         {#if isLive}
-          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+          <label class="text-fg-secondary inline-flex cursor-pointer items-center gap-2 text-xs">
             <input
               type="checkbox"
               data-testid="standings-autorefresh-toggle"
               bind:checked={autoRefresh}
-              class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-sky-500"
+              class="border-rule-strong bg-sunk accent-accent h-4 w-4 rounded-[2px] border"
             />
             Auto-refresh (5s)
           </label>
@@ -385,7 +389,7 @@
           data-testid="standings-refresh-btn"
           disabled={polling}
           onclick={() => void refreshStandings()}
-          class="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+          class="btn-secondary text-xs"
         >
           {polling ? 'Refreshing…' : 'Refresh'}
         </button>
@@ -393,7 +397,7 @@
     </div>
 
     {#if pollError}
-      <p class="text-xs text-amber-300" role="alert" data-testid="standings-poll-error">
+      <p class="state-warning text-xs" role="alert" data-testid="standings-poll-error">
         {pollError}
       </p>
     {/if}
@@ -404,7 +408,7 @@
 
     <ConfirmModal
       bind:open={legalityModalOpen}
-      title={nextLegality === 'illegal' ? 'Mark event as ILLEGAL?' : 'Mark event as LEGAL?'}
+      title={nextLegality === 'illegal' ? 'Mark event as illegal?' : 'Mark event as legal?'}
       description={nextLegality === 'illegal'
         ? 'Illegal races enforce start-line disqualification, the 60-second police broadcast, and race Wanted stars.'
         : 'Legal races remove the underground criminal enforcement and Wanted stars.'}
@@ -413,11 +417,11 @@
       busy={legalityBusy}
       onConfirm={confirmLegalityToggle}
     >
-      <label class="flex items-center gap-2 text-xs text-slate-300">
+      <label class="text-fg-secondary flex items-center gap-2 text-xs">
         <input
           type="checkbox"
           bind:checked={announceLegality}
-          class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-sky-500"
+          class="border-rule-strong bg-sunk accent-accent h-4 w-4 rounded-[2px] border"
         />
         Announce legality change in in-game chat
       </label>

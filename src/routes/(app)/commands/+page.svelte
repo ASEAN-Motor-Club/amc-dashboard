@@ -95,19 +95,16 @@
 
   {#if data.commands.state === 'ok'}
     {#if isAdmin && adminCommands.length > 0}
-      <div
-        data-testid="admin-commands-strip"
-        class="rounded-xl border border-rose-800/70 bg-rose-950/30 p-4"
-      >
+      <div data-testid="admin-commands-strip" class="border-danger bg-danger-soft border-l-3 p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
               <StatusBadge tone="danger">Admin</StatusBadge>
-              <h2 class="text-sm font-semibold text-rose-100">
+              <h2 class="text-fg text-sm font-semibold">
                 Admin Commands ({adminCommands.length})
               </h2>
             </div>
-            <p class="text-xs text-rose-200/80">
+            <p class="text-fg-secondary text-xs">
               Your account has administrator privileges. Admin-only commands are unlocked in this
               catalogue.
             </p>
@@ -117,16 +114,11 @@
               type="button"
               data-testid="admin-category-jump"
               onclick={() => (category = category === 'Admin' ? 'All' : 'Admin')}
-              class="rounded-md border border-rose-700 bg-rose-900/40 px-3 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-900/70"
+              class="btn-secondary"
             >
               {category === 'Admin' ? 'Show all categories' : 'Filter Admin commands'}
             </button>
-            <a
-              href="/admin"
-              class="rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
-            >
-              Open Admin Console →
-            </a>
+            <a href="/admin" class="btn-danger">Open Admin Console →</a>
           </div>
         </div>
       </div>
@@ -140,10 +132,10 @@
               href={target.href}
               data-testid={`panel-jump-${target.href}`}
               title={target.commands.join(', ')}
-              class="inline-flex items-center gap-1.5 rounded-full border border-sky-800/80 bg-sky-950/50 px-3 py-1 text-xs font-medium text-sky-200 transition hover:border-sky-500 hover:bg-sky-900/60"
+              class="border-rule-strong bg-panel text-fg hover:border-accent hover:bg-hover inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-xs font-medium transition"
             >
               <span>{target.label}</span>
-              <span class="text-sky-400 tabular-nums">({target.commands.length})</span>
+              <span class="text-fg-muted font-mono tabular-nums">({target.commands.length})</span>
             </a>
           {/each}
         </div>
@@ -160,7 +152,7 @@
               type="search"
               bind:value={search}
               placeholder="Filter by name, alias, or description…"
-              class="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-100 placeholder:text-slate-400"
+              class="input-field placeholder:text-fg-muted text-sm"
             />
           </label>
           <label class="flex items-center gap-2">
@@ -168,7 +160,7 @@
             <select
               data-testid="category-filter"
               bind:value={category}
-              class="rounded border border-slate-700 bg-slate-900 px-2 py-1"
+              class="input-select text-sm"
             >
               {#each categories as option (option)}<option>{option}</option>{/each}
             </select>
@@ -200,13 +192,13 @@
               data-testid={`category-pill-${option}`}
               aria-pressed={active}
               onclick={() => (category = option)}
-              class="rounded-full border px-2.5 py-1 text-xs font-medium transition {active
-                ? 'border-sky-500 bg-sky-500/15 text-sky-200'
-                : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600 hover:text-slate-100'}"
+              class="rounded-[2px] border px-2.5 py-1 text-xs font-medium transition {active
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-rule bg-panel text-fg-secondary hover:border-rule-strong hover:text-fg'}"
             >
               {option}
               {#if option !== 'All'}
-                <span class="ml-1 text-slate-400 tabular-nums">
+                <span class="text-fg-muted ml-1 font-mono tabular-nums">
                   ({categoryCounts.get(option) ?? 0})
                 </span>
               {/if}
@@ -216,7 +208,9 @@
       </div>
 
       <CommandTable commands={shown} />
-      <p data-testid="command-count" class="mt-4 text-sm text-slate-400">{shown.length} commands</p>
+      <p data-testid="command-count" class="text-fg-muted mt-4 font-mono text-sm tabular-nums">
+        {shown.length} commands
+      </p>
     </Card>
   {:else}
     <FetchError

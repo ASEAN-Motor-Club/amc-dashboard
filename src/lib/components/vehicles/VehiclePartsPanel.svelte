@@ -15,17 +15,17 @@
 <div class="space-y-6">
   <div class="grid gap-4 sm:grid-cols-2">
     <Card testid="vehicle-power-card" title="Power & Drivetrain">
-      <div class="mt-3 space-y-2 text-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-400">Peak Power</span>
-          <span class="font-semibold text-slate-100 tabular-nums">
+      <div class="divide-rule mt-3 divide-y text-sm">
+        <div class="flex items-center justify-between gap-2 py-2">
+          <span class="text-fg-muted">Peak power</span>
+          <span class="text-fg font-mono font-semibold tabular-nums">
             {formatPowerSummary(partsData.power)}
           </span>
         </div>
         {#if partsData.power?.peak_torque_nm !== null && partsData.power?.peak_torque_nm !== undefined}
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-400">Peak Torque</span>
-            <span class="font-medium text-slate-200 tabular-nums">
+          <div class="flex items-center justify-between gap-2 py-2">
+            <span class="text-fg-muted">Peak torque</span>
+            <span class="text-fg-secondary font-mono font-medium tabular-nums">
               {partsData.power.peak_torque_nm.toFixed(1)} Nm
               {#if partsData.power.peak_torque_rpm}
                 @ {partsData.power.peak_torque_rpm.toLocaleString('en-US')} rpm
@@ -33,15 +33,15 @@
             </span>
           </div>
         {/if}
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-400">Engine</span>
-          <span class="font-mono text-xs text-slate-200">
+        <div class="flex items-center justify-between gap-2 py-2">
+          <span class="text-fg-muted">Engine</span>
+          <span class="text-fg-secondary font-mono text-xs">
             {partsData.power?.engine_key ?? 'Unknown'}
           </span>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-400">Intake / Turbo</span>
-          <span class="font-mono text-xs text-slate-300">
+        <div class="flex items-center justify-between gap-2 py-2">
+          <span class="text-fg-muted">Intake / Turbo</span>
+          <span class="text-fg-secondary font-mono text-xs">
             {partsData.power?.intake_key ?? 'Stock'} · {partsData.power?.turbo_key ?? 'NA'}
           </span>
         </div>
@@ -49,31 +49,31 @@
     </Card>
 
     <Card testid="vehicle-weight-card" title="Weight & Power-to-Weight">
-      <div class="mt-3 space-y-2 text-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-400">Computed Total</span>
-          <span class="font-semibold text-slate-100 tabular-nums">
+      <div class="divide-rule mt-3 divide-y text-sm">
+        <div class="flex items-center justify-between gap-2 py-2">
+          <span class="text-fg-muted">Computed total</span>
+          <span class="text-fg font-mono font-semibold tabular-nums">
             {formatMassKg(partsData.weight?.total_kg)}
           </span>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-400">Chassis / Parts</span>
-          <span class="text-slate-200 tabular-nums">
+        <div class="flex items-center justify-between gap-2 py-2">
+          <span class="text-fg-muted">Chassis / Parts</span>
+          <span class="text-fg-secondary font-mono tabular-nums">
             {formatMassKg(partsData.weight?.chassis_kg)} + {formatMassKg(
               partsData.weight?.parts_kg ?? 0,
             )}
           </span>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-400">Power-to-Weight</span>
-          <span class="font-semibold text-sky-300 tabular-nums">
+        <div class="flex items-center justify-between gap-2 py-2">
+          <span class="text-fg-muted">Power-to-weight</span>
+          <span class="text-accent font-mono font-semibold tabular-nums">
             {partsData.weight?.pwr_hp_per_t
               ? `${partsData.weight.pwr_hp_per_t.toFixed(1)} hp/t`
               : 'Unknown'}
           </span>
         </div>
         {#if (partsData.weight?.uncounted ?? 0) > 0}
-          <p class="text-xs text-amber-300">
+          <p class="text-warn pt-2 text-xs">
             {partsData.weight?.uncounted} installed part(s) have unmapped mass in gamedata.
           </p>
         {/if}
@@ -85,7 +85,7 @@
     <div
       role="status"
       data-testid="vehicle-mod-alert"
-      class="rounded-xl border border-amber-800/70 bg-amber-950/30 p-4 text-sm text-amber-200"
+      class="border-warn bg-warn-soft text-fg border-l-3 p-4 text-sm"
     >
       <div class="flex flex-wrap items-center gap-2 font-semibold">
         {#if partsData.modded}
@@ -101,7 +101,7 @@
           />
         {/if}
       </div>
-      <p class="mt-2 text-xs text-amber-300/90">
+      <p class="text-fg-secondary mt-2 text-xs">
         Non-stock or incompatible parts are flagged below. Check event rules before entering
         official races.
       </p>
@@ -109,7 +109,7 @@
   {:else if partsData.parts.length > 0}
     <div
       data-testid="vehicle-stock-badge"
-      class="flex items-center gap-2 rounded-xl border border-emerald-900/60 bg-emerald-950/20 px-4 py-3 text-xs text-emerald-200"
+      class="border-ok bg-ok-soft text-fg flex items-center gap-2 border-l-3 px-4 py-3 text-xs"
     >
       <StatusBadge tone="ok" label="All Stock Parts" />
       <span>No custom or incompatible parts detected on this configuration.</span>
@@ -138,24 +138,26 @@
           <tbody>
             {#each partsData.parts as part, idx (`${part.slot ?? idx}-${part.key ?? idx}`)}
               <tr>
-                <td class="font-medium text-slate-300"
+                <td class="text-fg-secondary font-medium"
                   >{part.slot_name ?? `Slot ${part.slot ?? 0}`}</td
                 >
-                <td class="text-slate-100">
+                <td class="text-fg">
                   {part.display_name || part.key || '—'}
                   {#if part.final_drive_ratio}
-                    <span class="ml-1.5 text-xs text-sky-300 tabular-nums">
+                    <span class="text-accent ml-1.5 font-mono text-xs tabular-nums">
                       ({part.final_drive_ratio}:1)
                     </span>
                   {/if}
                 </td>
-                <td class="font-mono text-xs text-slate-400">{part.key ?? '—'}</td>
-                <td class="text-slate-300 tabular-nums">
+                <td class="text-fg-muted font-mono text-xs">{part.key ?? '—'}</td>
+                <td class="text-fg-secondary font-mono tabular-nums">
                   {part.mass_kg !== null && part.mass_kg !== undefined
                     ? formatMassKg(part.mass_kg)
                     : '—'}
                 </td>
-                <td class="text-slate-300 tabular-nums">{formatDamagePercent(part.damage)}</td>
+                <td class="text-fg-secondary font-mono tabular-nums"
+                  >{formatDamagePercent(part.damage)}</td
+                >
                 <td>
                   <div class="flex flex-wrap gap-1">
                     {#if part.mod_label}
