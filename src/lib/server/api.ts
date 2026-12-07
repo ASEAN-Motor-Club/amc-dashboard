@@ -37,8 +37,15 @@ export type DashboardRequestResult<T> =
 
 const REQUEST_TIMEOUT_MS = 8_000;
 
-function withTimeoutSignal(signal?: AbortSignal | null): AbortSignal {
-  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+export type DashboardRequestInit = RequestInit & {
+  timeoutMs?: number;
+};
+
+function withTimeoutSignal(
+  signal?: AbortSignal | null,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
   if (!signal) return timeoutSignal;
   if (typeof AbortSignal.any === 'function') {
     return AbortSignal.any([signal, timeoutSignal]);
@@ -59,21 +66,22 @@ function withTimeoutSignal(signal?: AbortSignal | null): AbortSignal {
 export async function dashboardRequest<T>(
   path: string,
   locals: RequestLocals,
-  init: RequestInit = {},
+  init: DashboardRequestInit = {},
 ): Promise<DashboardRequestResult<T>> {
   const jwt = locals.session?.jwt;
   if (!jwt) return { state: 'unauthorized' };
   if (!path.startsWith('/')) return { state: 'error', status: 400 };
 
-  const headers = new Headers(init.headers);
+  const { timeoutMs, ...fetchInit } = init;
+  const headers = new Headers(fetchInit.headers);
   headers.set('Authorization', `Bearer ${jwt}`);
 
   let response: Response;
   try {
     response = await fetch(`${getEnv().PUBLIC_API_BASE}${path}`, {
-      ...init,
+      ...fetchInit,
       headers,
-      signal: withTimeoutSignal(init.signal),
+      signal: withTimeoutSignal(fetchInit.signal, timeoutMs),
     });
   } catch {
     return { state: 'error', status: 502 };

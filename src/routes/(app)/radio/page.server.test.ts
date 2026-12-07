@@ -236,4 +236,30 @@ describe('/radio server load, actions, and status endpoint', () => {
     expect(resp.status).toBe(200);
     expect(await resp.json()).toEqual(myRequestsPayload);
   });
+
+  it('uses extended 55s timeout for request and queueTrending actions', async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout');
+    stubBackend(200, { status: 'queued', title: 'Night of Fire' });
+
+    const reqForm = new FormData();
+    reqForm.set('query', 'https://youtu.be/fire');
+    const reqRes = await actions.request({
+      cookies: makeCookies(),
+      locals: { session: SESSION, me: createMeLoader({ session: SESSION }) },
+      request: new Request('http://localhost/radio?/request', { method: 'POST', body: reqForm }),
+    } as RequestActionEvent);
+    expect(reqRes).toEqual({
+      action: 'request',
+      ok: true,
+      status: 'queued',
+      title: 'Night of Fire',
+    });
+
+    const trendRes = await actions.queueTrending({
+      locals: { session: SESSION },
+    } as TrendingActionEvent);
+    expect(trendRes).toEqual({ action: 'queueTrending', ok: true, title: 'Night of Fire' });
+
+    expect(timeoutSpy).toHaveBeenCalledWith(55_000);
+  });
 });
