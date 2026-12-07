@@ -36,6 +36,31 @@ it('RADIO-P-01 renders user playlists, fetches detail, and queues a playlist', a
         { status: 200, headers: { 'content-type': 'application/json' } },
       );
     }
+    if (url.endsWith('/radio/playlists/2') && (!init?.method || init.method === 'GET')) {
+      return new Response(
+        JSON.stringify({
+          playlist: {
+            id: 2,
+            discord_id: '999999',
+            author_name: 'Keisuke',
+            name: 'touge classics',
+            song_count: 1,
+          },
+          songs: [
+            {
+              id: 20,
+              playlist_id: 2,
+              song_query: 'Running in the 90s',
+              song_title: 'Max Coveri - Running in the 90s',
+              position: 1,
+            },
+          ],
+          is_owner: false,
+          play_cap: 10,
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }
     if (url.endsWith('/radio/playlists/1/play') && init?.method === 'POST') {
       return new Response(
         JSON.stringify({ ok: true, playlist: 'night drive', total: 2, queued: 2 }),
@@ -50,7 +75,15 @@ it('RADIO-P-01 renders user playlists, fetches detail, and queues a playlist', a
     playlists: {
       online: true,
       my_playlists: [{ id: 1, name: 'night drive', song_count: 2 }],
-      community_playlists: [{ id: 2, name: 'touge classics', song_count: 4 }],
+      community_playlists: [
+        {
+          id: 2,
+          discord_id: '999999',
+          author_name: 'Keisuke',
+          name: 'touge classics',
+          song_count: 1,
+        },
+      ],
       play_cap: 10,
     },
   });
@@ -69,4 +102,8 @@ it('RADIO-P-01 renders user playlists, fetches detail, and queues a playlist', a
   await expect
     .element(page.getByTestId('playlists-feedback'))
     .toHaveTextContent('Queueing 2 tracks from "night drive". Tracks download in the background.');
+
+  await page.getByTestId('playlists-tab-community').click();
+  await expect.element(page.getByTestId('playlist-item-2').getByText('by Keisuke')).toBeVisible();
+  await expect.element(page.getByText('Community playlist by Keisuke')).toBeVisible();
 });
