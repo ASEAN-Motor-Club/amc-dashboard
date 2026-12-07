@@ -2,14 +2,7 @@ import { characterPath, dashboardFetch } from '$lib/server/api';
 import type { ActiveJobOut, JobsResponse } from '$lib/types';
 import type { PageServerLoad } from './$types';
 
-export interface ActiveJobExtended extends ActiveJobOut {
-  rp_mode?: boolean;
-  template_id?: number | null;
-  template_name?: string | null;
-  escrowed_amount?: number;
-  active_workers?: string[];
-  in_transit_count?: number;
-}
+export type ActiveJobExtended = ActiveJobOut;
 
 export interface JobSubsidyOut {
   id: number;

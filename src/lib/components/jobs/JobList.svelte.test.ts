@@ -17,6 +17,16 @@ it('JOB-W-01 derives progress width, route, cargos, description and accessibilit
   expect(activeJob.textContent).toContain('Steel Coils');
   expect(activeJob.textContent).toContain('Bangkok Depot → Chiang Mai Depot');
   expect(activeJob.textContent).toContain('Run supplies up to the airport.');
+  expect(activeJob.textContent).toContain('RP Mode');
+  expect(activeJob.textContent).toContain('Ministry Funded');
+  await expect
+    .element(page.getByTestId('job-active-workers'))
+    .toHaveTextContent('Working: TestDriver, SecondAlt (3 in transit)');
+  const contributorLines = page.getByTestId('job-contributors').elements();
+  expect(contributorLines[0]?.textContent).toContain(
+    'Delivered by: TestDriver (25), SecondAlt (15)',
+  );
+  expect(contributorLines[1]?.textContent).toContain('Delivered by: IslandHauler (30)');
   expect(page.getByTestId('history-row').elements()[0]?.textContent).toContain('900');
 });
 
