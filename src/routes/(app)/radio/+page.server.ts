@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { radioEndpoints } from '$lib/api/endpoints/radio';
 import type {
   RadioActionResponse,
+  RadioPlaylistsListResponse,
   RadioStateResponse,
   RadioUserRequestsResponse,
 } from '$lib/api/types/radio';
@@ -14,13 +15,15 @@ const RADIO_QUEUE_TIMEOUT_MS = 55_000;
 
 export const load: PageServerLoad = async ({ locals, parent }) => {
   const { selectedCharacter, capabilities } = await parent();
-  const [radio, myRequests] = await Promise.all([
+  const [radio, myRequests, playlists] = await Promise.all([
     dashboardFetch<RadioStateResponse>('/dashboard/radio', locals),
     dashboardFetch<RadioUserRequestsResponse>('/dashboard/radio/my-requests', locals),
+    dashboardFetch<RadioPlaylistsListResponse>('/dashboard/radio/playlists', locals),
   ]);
   return {
     radio,
     myRequests,
+    playlists,
     selectedCharacter,
     isAdmin: Boolean(capabilities?.admin),
   };

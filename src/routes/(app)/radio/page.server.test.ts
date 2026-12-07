@@ -90,17 +90,27 @@ describe('/radio server load, actions, and status endpoint', () => {
           event_staff: false,
         },
       }),
-    } as unknown as LoadEvent)) as { isAdmin: boolean; radio: unknown; myRequests: unknown };
+    } as unknown as LoadEvent)) as {
+      isAdmin: boolean;
+      radio: unknown;
+      myRequests: unknown;
+      playlists: unknown;
+    };
 
     expect(result.isAdmin).toBe(true);
     expect(result.radio).toEqual({ state: 'ok', data: radioPayload });
     expect(result.myRequests).toEqual({ state: 'ok', data: radioPayload });
+    expect(result.playlists).toEqual({ state: 'ok', data: radioPayload });
     expect(fetchSpy).toHaveBeenCalledWith(
       'https://api.test.invalid/api/dashboard/radio',
       expect.objectContaining({ headers: expect.any(Headers) }),
     );
     expect(fetchSpy).toHaveBeenCalledWith(
       'https://api.test.invalid/api/dashboard/radio/my-requests',
+      expect.objectContaining({ headers: expect.any(Headers) }),
+    );
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://api.test.invalid/api/dashboard/radio/playlists',
       expect.objectContaining({ headers: expect.any(Headers) }),
     );
   });
