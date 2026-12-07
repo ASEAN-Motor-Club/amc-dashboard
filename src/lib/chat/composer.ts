@@ -24,7 +24,7 @@ export const CHAT_OUTGOING_STORAGE_KEY = 'amc_chat_outgoing_target';
 // --- language ---------------------------------------------------------------
 
 export type ChatTargetCode =
-  'off' | 'en' | 'id' | 'zh-hans' | 'ms' | 'th' | 'vi' | 'tl' | 'ja' | 'ko';
+  'off' | 'en' | 'id' | 'zh-hans' | 'ms' | 'th' | 'vi' | 'tl' | 'ja' | 'ko' | 'ru';
 
 /** Alias kept for existing callers/tests; covers all 10 chat target codes. */
 export type LanguageCode = ChatTargetCode;
@@ -43,7 +43,7 @@ export interface LanguageOption {
   short: string;
 }
 
-/** All 10 read-feed target languages supported by `/dashboard/chat`. */
+/** All 11 read-feed target languages supported by `/dashboard/chat`. */
 export const CHAT_LANGUAGES: readonly LanguageOption[] = [
   { value: 'off', label: 'Original (no translation)', short: 'ORIG' },
   { value: 'en', label: 'English', short: 'EN' },
@@ -55,6 +55,7 @@ export const CHAT_LANGUAGES: readonly LanguageOption[] = [
   { value: 'tl', label: 'Tagalog', short: 'TL' },
   { value: 'ja', label: '日本語', short: 'JA' },
   { value: 'ko', label: '한국어', short: 'KO' },
+  { value: 'ru', label: 'Русский', short: 'RU' },
 ] as const;
 
 /** Outgoing composer translation options (relabels `off` for clarity). */
@@ -76,6 +77,7 @@ export const LANGUAGE_LABELS: Record<ChatTargetCode, string> = {
   tl: 'Tagalog',
   ja: '日本語',
   ko: '한국어',
+  ru: 'Русский',
 };
 
 export const OUTGOING_LANGUAGE_LABELS: Record<ChatTargetCode, string> = {
@@ -94,6 +96,7 @@ const SHORT_CODES: Record<ChatTargetCode, string> = {
   tl: 'TL',
   ja: 'JA',
   ko: 'KO',
+  ru: 'RU',
 };
 
 const PLAYER_LANGUAGE_SET = new Set<string>(PLAYER_LANGUAGE_CODES);
@@ -141,6 +144,14 @@ export function parseChatTarget(raw: string | null | undefined): ChatTargetCode 
   if (value === 'tl' || value === 'tgl' || value === 'fil' || value === 'tagalog') return 'tl';
   if (value === 'ja' || value === 'jp' || value === 'jpn' || value === 'japanese') return 'ja';
   if (value === 'ko' || value === 'kr' || value === 'kor' || value === 'korean') return 'ko';
+  if (
+    value === 'ru' ||
+    value === 'rus' ||
+    value.startsWith('ru-') ||
+    value === 'russian'
+  ) {
+    return 'ru';
+  }
   return null;
 }
 

@@ -67,8 +67,8 @@ describe('language mapping', () => {
     expect(composerPlaceholder('off')).toBe('Message as typed…');
   });
 
-  it('CHAT-L-06 supports all 10 read and outgoing target codes', () => {
-    const expectedCodes = ['off', 'en', 'id', 'zh-hans', 'ms', 'th', 'vi', 'tl', 'ja', 'ko'];
+  it('CHAT-L-06 supports all 11 read and outgoing target codes', () => {
+    const expectedCodes = ['off', 'en', 'id', 'zh-hans', 'ms', 'th', 'vi', 'tl', 'ja', 'ko', 'ru'];
     expect(CHAT_LANGUAGES.map((item) => item.value)).toEqual(expectedCodes);
     expect(OUTGOING_LANGUAGES.map((item) => item.value)).toEqual(expectedCodes);
     expect(CHAT_LANGUAGES.find((item) => item.value === 'off')?.label).toBe(
