@@ -251,6 +251,15 @@ export const ROUTES: readonly RouteEntry[] = [
     phase: '08',
     status: 'shipped',
   },
+  {
+    path: '/events/scheduled/[id]',
+    labelKey: 'nav.scheduledEventDetail',
+    label: 'Club event detail',
+    group: 'Events',
+    gate: 'member',
+    phase: '08',
+    status: 'shipped',
+  },
 
   // Assistance
   {

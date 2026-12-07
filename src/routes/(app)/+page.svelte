@@ -5,6 +5,7 @@
   import CockpitEventsCard from '$lib/components/cockpit/CockpitEventsCard.svelte';
   import CockpitRadioCard from '$lib/components/cockpit/CockpitRadioCard.svelte';
   import QuickActionsDeck from '$lib/components/cockpit/QuickActionsDeck.svelte';
+  import UpcomingEventSpotlight from '$lib/components/cockpit/UpcomingEventSpotlight.svelte';
   import FetchError from '$lib/components/FetchError.svelte';
   import ActiveJobs from '$lib/components/home/ActiveJobs.svelte';
   import MoneyPanel from '$lib/components/home/MoneyPanel.svelte';
@@ -154,6 +155,8 @@
     </header>
 
     <StatStrip {balance} {earned} {deliveries} {activeJobs} />
+
+    <UpcomingEventSpotlight events={eventsData} compact={true} />
 
     <div class="grid gap-6 lg:grid-cols-3">
       <div class="min-w-0 space-y-6 lg:col-span-2">

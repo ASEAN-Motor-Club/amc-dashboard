@@ -17,6 +17,7 @@
   import ConfirmModal from '$lib/components/ui/ConfirmModal.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
   import type { PageData } from './$types';
 
   const POLL_INTERVAL_MS = 5_000;
@@ -212,23 +213,63 @@
   {:else if initialDetail}
     <Card testid="event-header-card">
       <div class="space-y-4">
+        {#if initialDetail.scheduled_event}
+          {@const se = initialDetail.scheduled_event}
+          <div
+            data-testid="event-parent-scheduled"
+            class="border-accent bg-panel flex flex-wrap items-center justify-between gap-2 border-l-2 px-3 py-2 text-xs"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-fg-muted">Part of Club Event:</span>
+              <a
+                href={`/events/scheduled/${se.id}`}
+                class="text-accent font-semibold hover:underline"
+              >
+                {se.name}
+              </a>
+              {#if se.championship}
+                <StatusBadge tone="info" label={se.championship.name} />
+              {/if}
+            </div>
+            {#if se.discord_url}
+              <a
+                href={se.discord_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-fg-secondary hover:text-accent hover:underline"
+              >
+                Discord Event →
+              </a>
+            {/if}
+          </div>
+        {/if}
+
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="space-y-2">
             <h1 class="font-display text-fg text-2xl font-semibold">{initialDetail.name}</h1>
-            <EventStatusBadges
-              state={eventState}
-              {stateLabel}
-              {legality}
-              ttClass={initialDetail.race_setup?.max_hp && initialDetail.race_setup?.tt_class_name
-                ? {
-                    id: 0,
-                    name: initialDetail.race_setup.tt_class_name,
-                    max_hp: initialDetail.race_setup.max_hp,
-                  }
-                : null}
-              isParticipating={initialDetail.is_participating}
-              isOwner={initialDetail.is_owner}
-            />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <EventStatusBadges
+                state={eventState}
+                {stateLabel}
+                {legality}
+                ttClass={initialDetail.race_setup?.max_hp && initialDetail.race_setup?.tt_class_name
+                  ? {
+                      id: 0,
+                      name: initialDetail.race_setup.tt_class_name,
+                      max_hp: initialDetail.race_setup.max_hp,
+                    }
+                  : null}
+                isParticipating={initialDetail.is_participating}
+                isOwner={initialDetail.is_owner}
+              />
+              {#if !initialDetail.scheduled_event}
+                <StatusBadge
+                  tone="neutral"
+                  label="Standalone race"
+                  testid="event-standalone-badge"
+                />
+              {/if}
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">

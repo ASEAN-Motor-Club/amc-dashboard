@@ -33,6 +33,7 @@ export const en = {
   'nav.events': 'Events',
   'nav.eventDetail': 'Event detail',
   'nav.eventControl': 'Event control',
+  'nav.scheduledEventDetail': 'Club event detail',
   'nav.assistance': 'Road Assistance',
   'nav.rescue': 'Rescue',
   'nav.police': 'Police',

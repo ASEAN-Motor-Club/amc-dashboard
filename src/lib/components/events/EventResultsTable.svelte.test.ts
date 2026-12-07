@@ -158,3 +158,26 @@ it('renders ChampionshipStandingsPanel and fires selection callback', async () =
   await page.getByTestId('championship-select-2').click();
   expect(onSelect).toHaveBeenCalledWith(2);
 });
+
+it('renders optional runs, points, and best run link columns for scheduled events', async () => {
+  await render(EventResultsTable, {
+    results: [
+      {
+        ...SAMPLE_RESULTS[0],
+        runs_count: 2,
+        attempts_count: 2,
+        points: 25,
+        game_event_id: 77,
+        game_event_name: 'Heat 2',
+      },
+    ],
+    eventState: 3,
+    showAttempts: true,
+    showPoints: true,
+    showRunLink: true,
+  });
+
+  const rows = page.getByTestId('event-result-row');
+  await expect.element(rows.nth(0)).toHaveTextContent('25');
+  await expect.element(rows.nth(0)).toHaveTextContent('Heat 2');
+});

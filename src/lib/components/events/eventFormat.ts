@@ -1,13 +1,16 @@
-import type { EventLegality, EventsTabId } from '$lib/api/types/events';
+import type { EventLegality, EventsTabId, ScheduledEventStatus } from '$lib/api/types/events';
 import type { StatusTone } from '$lib/components/ui/StatusBadge.svelte';
 
-const VALID_TABS: readonly EventsTabId[] = ['live', 'upcoming', 'past', 'championships'];
+const VALID_TABS: readonly EventsTabId[] = ['club', 'live', 'past', 'championships'];
 
 export function parseEventsTab(value: string | null | undefined): EventsTabId {
+  if (value === 'upcoming') {
+    return 'club';
+  }
   if (value && (VALID_TABS as readonly string[]).includes(value)) {
     return value as EventsTabId;
   }
-  return 'live';
+  return 'club';
 }
 
 export function isValidEventId(raw: string | undefined): number | null {
@@ -87,6 +90,30 @@ export function eventStateBadgeTone(state: number): StatusTone {
       return 'neutral';
     default:
       return 'warn';
+  }
+}
+
+export function scheduledStatusBadgeTone(
+  status: ScheduledEventStatus | string | undefined,
+): StatusTone {
+  switch (status) {
+    case 'active':
+      return 'ok';
+    case 'upcoming':
+      return 'info';
+    default:
+      return 'neutral';
+  }
+}
+
+export function scheduledStatusLabel(status: ScheduledEventStatus | string | undefined): string {
+  switch (status) {
+    case 'active':
+      return 'Happening Now';
+    case 'upcoming':
+      return 'Upcoming';
+    default:
+      return 'Completed';
   }
 }
 

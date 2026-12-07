@@ -35,6 +35,7 @@ export const zhHans: MessageCatalog = {
   'nav.events': '活动',
   'nav.eventDetail': '活动详情',
   'nav.eventControl': '活动控制',
+  'nav.scheduledEventDetail': '俱乐部活动详情',
   'nav.assistance': '道路救援',
   'nav.rescue': '紧急救援',
   'nav.police': '警务',

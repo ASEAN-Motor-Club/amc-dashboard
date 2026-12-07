@@ -11,6 +11,7 @@ import {
   actions as detailActions,
   load as detailLoad,
 } from '../../../routes/(app)/events/[id]/+page.server';
+import { load as scheduledDetailLoad } from '../../../routes/(app)/events/scheduled/[id]/+page.server';
 import {
   formatGapMs,
   formatRaceTime,
@@ -18,6 +19,8 @@ import {
   isValidEventId,
   parseEventsTab,
   repairErrorMessage,
+  scheduledStatusBadgeTone,
+  scheduledStatusLabel,
 } from './eventFormat';
 
 const SESSION = { ...DEFAULT_CLAIMS, exp: 4_102_444_800 };
@@ -35,13 +38,23 @@ afterEach(() => {
 });
 
 describe('eventFormat helpers', () => {
-  it('parses valid event tabs and falls back to live', () => {
+  it('parses valid event tabs and falls back to club', () => {
+    expect(parseEventsTab('club')).toBe('club');
     expect(parseEventsTab('live')).toBe('live');
-    expect(parseEventsTab('upcoming')).toBe('upcoming');
+    expect(parseEventsTab('upcoming')).toBe('club');
     expect(parseEventsTab('past')).toBe('past');
     expect(parseEventsTab('championships')).toBe('championships');
-    expect(parseEventsTab('bogus')).toBe('live');
-    expect(parseEventsTab(null)).toBe('live');
+    expect(parseEventsTab('bogus')).toBe('club');
+    expect(parseEventsTab(null)).toBe('club');
+  });
+
+  it('maps scheduled event statuses to tones and labels', () => {
+    expect(scheduledStatusBadgeTone('active')).toBe('ok');
+    expect(scheduledStatusBadgeTone('upcoming')).toBe('info');
+    expect(scheduledStatusBadgeTone('completed')).toBe('neutral');
+    expect(scheduledStatusLabel('active')).toBe('Happening Now');
+    expect(scheduledStatusLabel('upcoming')).toBe('Upcoming');
+    expect(scheduledStatusLabel('completed')).toBe('Completed');
   });
 
   it('validates positive integer event ids', () => {
@@ -227,5 +240,67 @@ describe('/events and /events/[id] server loads and actions', () => {
       race_legality: 'illegal',
       announced: true,
     });
+  });
+
+  it('loads scheduled event detail and rejects invalid ids', async () => {
+    vi.stubEnv('PUBLIC_API_BASE', 'https://api.test.invalid/api');
+    vi.stubEnv('SESSION_SECRET', TEST_SECRET);
+
+    const invalidResult = (await scheduledDetailLoad({
+      locals: { session: SESSION, me: createMeLoader({ session: SESSION }) },
+      params: { id: 'bad' },
+      parent: async () => ({ selectedCharacter: { guid: GUID_DRIVER, name: 'Alpha' } }),
+    } as Parameters<typeof scheduledDetailLoad>[0])) as { invalidId: boolean };
+    expect(invalidResult.invalidId).toBe(true);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (url.endsWith('/dashboard/events/scheduled/10')) {
+          return new Response(
+            JSON.stringify({
+              id: 10,
+              name: 'Sunday Sprint',
+              status: 'completed',
+              start_time: '2026-12-01T12:00:00Z',
+              end_time: '2026-12-01T14:00:00Z',
+              description: 'Weekly club cup.',
+              time_trial: false,
+              championship: null,
+              tt_class: null,
+              allowed_vehicle_types: ['Small'],
+              discord_event_id: null,
+              discord_thread_id: null,
+              discord_url: null,
+              race_setup: null,
+              run_count: 2,
+              live_run_count: 0,
+              participant_count: 2,
+              fastest_lap: null,
+              rankings: [],
+              runs: [],
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+          );
+        }
+        return new Response('{}', { status: 404 });
+      }),
+    );
+
+    const okResult = (await scheduledDetailLoad({
+      locals: { session: SESSION, me: createMeLoader({ session: SESSION }) },
+      params: { id: '10' },
+      parent: async () => ({ selectedCharacter: { guid: GUID_DRIVER, name: 'Alpha' } }),
+    } as Parameters<typeof scheduledDetailLoad>[0])) as {
+      invalidId: boolean;
+      scheduledEventId: number;
+      detail: { state: string; data: { name: string } };
+    };
+    expect(okResult.invalidId).toBe(false);
+    expect(okResult.scheduledEventId).toBe(10);
+    expect(okResult.detail.state).toBe('ok');
+    expect(okResult.detail.data.name).toBe('Sunday Sprint');
   });
 });
