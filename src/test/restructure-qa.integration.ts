@@ -46,6 +46,7 @@ const QA_ROUTES = [
   '/commands',
   '/deliveries',
   '/jobs',
+  '/chat',
 ] as const;
 
 const WAVE_MOCKS: Record<string, unknown> = {
@@ -733,6 +734,18 @@ function startQaMockBackend(): Promise<{ url: string; close(): Promise<void> }> 
           timestamp: new Date().toISOString(),
         })}\n\n`,
       );
+      req.on('close', () => {
+        res.end();
+      });
+      return;
+    }
+    if (url.pathname === '/api/dashboard/chat/stream') {
+      res.writeHead(200, {
+        'content-type': 'text/event-stream',
+        'cache-control': 'no-cache, no-transform',
+        connection: 'keep-alive',
+      });
+      res.write(`: connected\n\n`);
       req.on('close', () => {
         res.end();
       });

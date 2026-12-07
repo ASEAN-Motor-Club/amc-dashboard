@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChatRow, ChatSendResponse } from '$lib/types';
 import {
+  CHAT_LANGUAGES,
   MAX_CHAT_LENGTH,
+  OUTGOING_LANGUAGES,
   buildFeed,
   chatSendErrorMessage,
   composerBlock,
@@ -9,10 +11,17 @@ import {
   createLanguageController,
   createPreviewController,
   createSubmissionTracker,
+  filterChatMessages,
+  formatFeedDay,
+  isPlayerLanguage,
+  languageShortCode,
   normalizeLanguage,
   optimisticRow,
+  parseChatTarget,
   previewLine,
   reconcileSend,
+  shouldGroupWithPrevious,
+  translationTag,
   type LanguageSnapshot,
   type PreviewOutcome,
   type PreviewSnapshot,
@@ -55,6 +64,45 @@ describe('language mapping', () => {
   it('CHAT-L-02 the placeholder names the active language', () => {
     expect(composerPlaceholder('id')).toBe('Message in Bahasa Indonesia…');
     expect(composerPlaceholder('zh-hans')).toBe('Message in 简体中文…');
+    expect(composerPlaceholder('off')).toBe('Message as typed…');
+  });
+
+  it('CHAT-L-06 supports all 10 read and outgoing target codes', () => {
+    const expectedCodes = ['off', 'en', 'id', 'zh-hans', 'ms', 'th', 'vi', 'tl', 'ja', 'ko'];
+    expect(CHAT_LANGUAGES.map((item) => item.value)).toEqual(expectedCodes);
+    expect(OUTGOING_LANGUAGES.map((item) => item.value)).toEqual(expectedCodes);
+    expect(CHAT_LANGUAGES.find((item) => item.value === 'off')?.label).toBe(
+      'Original (no translation)',
+    );
+    expect(OUTGOING_LANGUAGES.find((item) => item.value === 'off')?.label).toBe(
+      'As typed (no translation)',
+    );
+
+    for (const code of expectedCodes) {
+      expect(parseChatTarget(code)).toBe(code);
+      expect(normalizeLanguage(code)).toBe(code);
+    }
+    expect(parseChatTarget('klingon')).toBeNull();
+    expect(isPlayerLanguage('en')).toBe(true);
+    expect(isPlayerLanguage('id')).toBe(true);
+    expect(isPlayerLanguage('zh-hans')).toBe(true);
+    expect(isPlayerLanguage('ja')).toBe(false);
+    expect(isPlayerLanguage('off')).toBe(false);
+  });
+
+  it('CHAT-L-07 formats short codes and translation tags cleanly', () => {
+    expect(languageShortCode('en-gb')).toBe('EN');
+    expect(languageShortCode('id')).toBe('ID');
+    expect(languageShortCode('zh-hans')).toBe('ZH');
+    expect(languageShortCode('ms')).toBe('MS');
+    expect(languageShortCode('th')).toBe('TH');
+    expect(languageShortCode('vi')).toBe('VI');
+    expect(languageShortCode('tl')).toBe('TL');
+    expect(languageShortCode('ja')).toBe('JA');
+    expect(languageShortCode('ko')).toBe('KO');
+    expect(translationTag('id', 'en')).toBe('ID → EN');
+    expect(translationTag(null, 'en')).toBe('[EN]');
+    expect(translationTag('en', 'en')).toBe('[EN]');
   });
 });
 
@@ -101,6 +149,8 @@ describe('preview controller', () => {
     await Promise.resolve();
     expect(states.at(-1)?.status).toBe('ready');
     expect(previewLine(states.at(-1)!)).toBe('Sends as: hello');
+    expect(previewLine(states.at(-1)!, 'en')).toBe('Sends as (EN): hello');
+    expect(previewLine(states.at(-1)!, 'off')).toBe('Sends as typed');
   });
 
   it('CHAT-P-02 empty or command drafts never request a preview', async () => {
@@ -124,6 +174,7 @@ describe('composer disabled matrix', () => {
   const base = {
     signedIn: true,
     member: true,
+    hasCharacter: true,
     muted: false,
     retryAfterS: 0,
     text: 'hello',
@@ -134,6 +185,7 @@ describe('composer disabled matrix', () => {
     expect(composerBlock(base)).toBeNull();
     expect(composerBlock({ ...base, signedIn: false, text: '' })).toBe('signed_out');
     expect(composerBlock({ ...base, member: false })).toBe('not_member');
+    expect(composerBlock({ ...base, hasCharacter: false })).toBe('no_character');
     expect(composerBlock({ ...base, muted: true })).toBe('muted');
     expect(composerBlock({ ...base, retryAfterS: 5 })).toBe('rate_limited');
     expect(composerBlock({ ...base, sending: true, text: '' })).toBe('sending');
@@ -241,6 +293,60 @@ describe('optimistic echo reconciliation', () => {
   });
 });
 
+describe('feed grouping, date dividers, and filtering', () => {
+  const baseRow: ChatRow = {
+    id: 1,
+    timestamp: '2026-12-05T10:00:00Z',
+    character_name: 'ChatDriver',
+    text: 'First line',
+    translated_text: null,
+    detected_language: null,
+  };
+
+  it('groups consecutive same-author messages within 2 minutes on the same day', () => {
+    expect(
+      shouldGroupWithPrevious(baseRow, {
+        ...baseRow,
+        id: 2,
+        timestamp: '2026-12-05T10:01:30Z',
+      }),
+    ).toBe(true);
+    expect(
+      shouldGroupWithPrevious(baseRow, {
+        ...baseRow,
+        id: 3,
+        timestamp: '2026-12-05T10:02:01Z',
+      }),
+    ).toBe(false);
+    expect(
+      shouldGroupWithPrevious(baseRow, {
+        ...baseRow,
+        id: 4,
+        character_name: 'OtherDriver',
+        timestamp: '2026-12-05T10:00:30Z',
+      }),
+    ).toBe(false);
+  });
+
+  it('formats Today, Yesterday, and older day labels in Asia/Bangkok', () => {
+    const now = new Date('2026-12-05T12:00:00Z');
+    expect(formatFeedDay('2026-12-05T08:00:00Z', now).label).toBe('Today');
+    expect(formatFeedDay('2026-12-04T08:00:00Z', now).label).toBe('Yesterday');
+    expect(formatFeedDay('2026-11-30T08:00:00Z', now).label).toBe('30 Nov 2026');
+  });
+
+  it('filters messages by author, original text, or translated text', () => {
+    const list: ChatRow[] = [
+      { ...baseRow, id: 1, character_name: 'Alice', text: 'Halo', translated_text: 'Hello' },
+      { ...baseRow, id: 2, character_name: 'Bob', text: 'Convoy ready', translated_text: null },
+    ];
+    expect(filterChatMessages(list, 'alice')).toHaveLength(1);
+    expect(filterChatMessages(list, 'halo')).toHaveLength(1);
+    expect(filterChatMessages(list, 'convoy')).toHaveLength(1);
+    expect(filterChatMessages(list, '   ')).toHaveLength(2);
+  });
+});
+
 describe('language controller', () => {
   it('CHAT-L-03 a failed PATCH reverts the selection and surfaces an error', async () => {
     const snapshots: LanguageSnapshot[] = [];
@@ -262,19 +368,36 @@ describe('language controller', () => {
     expect(snapshots.some((snapshot) => snapshot.saving && snapshot.selected === 'id')).toBe(true);
   });
 
-  it('CHAT-L-04 a successful PATCH keeps the choice and reloads the feed', async () => {
-    const reload = vi.fn(async () => {});
+  it('CHAT-L-04 keeps saving=true through BOTH save() and reload()', async () => {
+    let resolveReload!: () => void;
+    const reload = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveReload = resolve;
+        }),
+    );
+    const snapshots: LanguageSnapshot[] = [];
     const controller = createLanguageController({
       initial: 'en',
       save: async () => true,
       reload,
+      onChange: (snapshot) => snapshots.push(snapshot),
     });
 
-    await controller.select('zh-hans');
+    const pending = controller.select('zh-hans');
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+
+    // Must STILL be saving while reload() is awaiting the slow backend translation.
+    expect(controller.state.saved).toBe('zh-hans');
+    expect(controller.state.saving).toBe(true);
+
+    resolveReload();
+    await pending;
+
     expect(controller.state.selected).toBe('zh-hans');
     expect(controller.state.saved).toBe('zh-hans');
+    expect(controller.state.saving).toBe(false);
     expect(controller.state.error).toBeNull();
-    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('CHAT-L-05 a thrown save is treated as a failed save', async () => {
@@ -288,6 +411,31 @@ describe('language controller', () => {
     await controller.select('id');
     expect(controller.state.selected).toBe('en');
     expect(controller.state.error).not.toBeNull();
+  });
+
+  it('CHAT-L-08 supports extended targets and reactive sync without clobbering manual choice', async () => {
+    const controller = createLanguageController({
+      initial: 'en',
+      save: async () => true,
+      reload: async () => {},
+    });
+
+    // Reactive prop change updates when no manual override has happened.
+    controller.sync('id');
+    expect(controller.state.selected).toBe('id');
+
+    // Manual override to 'off' or 'ja'.
+    await controller.select('ja');
+    expect(controller.state.selected).toBe('ja');
+    expect(controller.state.saved).toBe('ja');
+
+    // Same stale prop re-emitted does not clobber manual selection.
+    controller.sync('id');
+    expect(controller.state.selected).toBe('ja');
+
+    // A genuinely new external target (e.g. URL navigation) does update.
+    controller.sync('off');
+    expect(controller.state.selected).toBe('off');
   });
 });
 
