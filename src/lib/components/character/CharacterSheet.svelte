@@ -137,7 +137,7 @@
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-xl font-semibold text-slate-100" data-testid="character-display-name">
+            <h2 class="text-fg text-xl font-semibold" data-testid="character-display-name">
               {sheet.name ?? 'Unnamed'}
             </h2>
             {#if sheet.flags.guild_abbreviation}
@@ -147,14 +147,14 @@
             {/if}
           </div>
           {#if sheet.custom_name && sheet.custom_name !== sheet.name}
-            <p class="text-xs text-slate-400">
-              In-game display: <span class="font-mono text-slate-200">{sheet.custom_name}</span>
+            <p class="text-fg-muted text-xs">
+              In-game display: <span class="text-fg-secondary font-mono">{sheet.custom_name}</span>
             </p>
           {/if}
-          <p class="text-xs text-slate-400">
+          <p class="text-fg-muted text-xs">
             Last seen {sheet.last_online ? formatDate(sheet.last_online, true) : 'never'}
             {#if sheet.last_vehicle_key}
-              · Last vehicle <span class="text-slate-200">{sheet.last_vehicle_key}</span>
+              · Last vehicle <span class="text-fg-secondary">{sheet.last_vehicle_key}</span>
             {/if}
           </p>
         </div>
@@ -203,10 +203,10 @@
         {#each SKILL_ITEMS as skill (skill.key)}
           <div
             data-testid={`skill-${skill.key}`}
-            class="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5"
+            class="border-rule-strong bg-panel border-l-2 px-3 py-2.5"
           >
-            <div class="text-xs text-slate-400">{skill.label}</div>
-            <div class="mt-0.5 text-lg font-semibold text-slate-100 tabular-nums">
+            <div class="text-fg-muted text-xs">{skill.label}</div>
+            <div class="font-display text-fg mt-0.5 text-lg font-semibold tabular-nums">
               Lv. {skill.level}
             </div>
           </div>
@@ -218,80 +218,80 @@
     <Card title="Totals & Contributions" testid="character-totals-card">
       <dl class="grid gap-4 text-sm sm:grid-cols-3 lg:grid-cols-4">
         <div>
-          <dt class="text-slate-400">Bank balance</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Bank balance</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatAmount(sheet.totals.bank_balance)}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Loan balance</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Loan balance</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatAmount(sheet.totals.loan_balance)}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Credit score</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Credit score</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {sheet.totals.credit_score} · {sheet.totals.credit_label}
           </dd>
         </div>
         {#if sheet.totals.cash !== null}
           <div>
-            <dt class="text-slate-400">Wallet cash</dt>
-            <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+            <dt class="text-fg-muted">Wallet cash</dt>
+            <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
               {formatAmount(sheet.totals.cash)}
             </dd>
           </div>
         {/if}
         <div>
-          <dt class="text-slate-400">Deliveries</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Deliveries</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatAmount(sheet.totals.deliveries_count)} ({formatAmount(
               sheet.totals.deliveries_payment + sheet.totals.deliveries_subsidy,
             )})
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Total donations</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Total donations</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatAmount(sheet.totals.total_donations)}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Gov contributions</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Gov contributions</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatAmount(sheet.totals.gov_contributions)}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Play time (verified)</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Play time (verified)</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatDuration(sheet.totals.total_session_seconds)}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Police confiscations</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Police confiscations</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatAmount(sheet.totals.police_confiscated_total)}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Respect</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Respect</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatAmount(sheet.totals.respect)}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">Saving / Repayment</dt>
-          <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+          <dt class="text-fg-muted">Saving / Repayment</dt>
+          <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
             {formatPercent(sheet.totals.saving_rate)} / {formatPercent(
               sheet.totals.loan_repayment_rate,
             )}
           </dd>
         </div>
         <div>
-          <dt class="text-slate-400">UBI preference</dt>
-          <dd class="mt-0.5 font-medium text-slate-100">
+          <dt class="text-fg-muted">UBI preference</dt>
+          <dd class="text-fg mt-0.5 font-medium">
             {sheet.flags.reject_ubi ? 'Opted out' : 'Receiving UBI'}
           </dd>
         </div>
@@ -304,18 +304,18 @@
         {#if location && location.x !== null && location.y !== null}
           <dl class="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt class="text-slate-400">Zone / Region</dt>
-              <dd class="mt-0.5 font-medium text-slate-100" data-testid="location-region">
+              <dt class="text-fg-muted">Zone / Region</dt>
+              <dd class="text-fg mt-0.5 font-medium" data-testid="location-region">
                 {location.zone ?? location.region ?? 'Open World'}
               </dd>
             </div>
             <div>
-              <dt class="text-slate-400">Nearest delivery point</dt>
-              <dd class="mt-0.5 font-medium text-slate-100">
+              <dt class="text-fg-muted">Nearest delivery point</dt>
+              <dd class="text-fg mt-0.5 font-medium">
                 {#if location.nearest_point}
                   {location.nearest_point}
                   {#if location.nearest_point_distance_m !== null}
-                    <span class="text-xs text-slate-400">
+                    <span class="text-fg-muted font-mono text-xs">
                       ({formatAmount(location.nearest_point_distance_m)}m)
                     </span>
                   {/if}
@@ -325,29 +325,29 @@
               </dd>
             </div>
             <div>
-              <dt class="text-slate-400">Coordinates (X, Y, Z)</dt>
+              <dt class="text-fg-muted">Coordinates (X, Y, Z)</dt>
               <dd
-                class="mt-0.5 font-mono text-xs text-slate-200 tabular-nums"
+                class="text-fg-secondary mt-0.5 font-mono text-xs tabular-nums"
                 data-testid="location-coords"
               >
                 {formatCoord(location.x)}, {formatCoord(location.y)}, {formatCoord(location.z)}
               </dd>
             </div>
             <div>
-              <dt class="text-slate-400">Recorded at</dt>
-              <dd class="mt-0.5 text-slate-200">
+              <dt class="text-fg-muted">Recorded at</dt>
+              <dd class="text-fg-secondary mt-0.5">
                 {location.timestamp ? formatDate(location.timestamp, true) : 'Unknown'}
               </dd>
             </div>
             {#if location.vehicle_key}
               <div class="sm:col-span-2">
-                <dt class="text-slate-400">Vehicle</dt>
-                <dd class="mt-0.5 text-slate-200">{location.vehicle_key}</dd>
+                <dt class="text-fg-muted">Vehicle</dt>
+                <dd class="text-fg-secondary mt-0.5">{location.vehicle_key}</dd>
               </div>
             {/if}
           </dl>
         {:else}
-          <p class="text-sm text-slate-400" data-testid="location-empty">
+          <p class="text-fg-muted text-sm" data-testid="location-empty">
             No coordinates recorded yet for this character.
           </p>
         {/if}
@@ -356,7 +356,7 @@
       <!-- Inline Character Rename (EP-60) -->
       <Card title="Rename Character" testid="character-rename-card">
         <div class="space-y-3">
-          <ul class="space-y-1 text-xs text-slate-400">
+          <ul class="text-fg-muted space-y-1 text-xs">
             <li>
               • Up to {sheet.rename_policy.max_length} characters after role tags are stripped.
             </li>
@@ -365,17 +365,14 @@
           </ul>
 
           {#if isLocked}
-            <p
-              data-testid="rename-locked-banner"
-              class="rounded-md border border-amber-800 bg-amber-950/60 px-3 py-2 text-xs text-amber-200"
-            >
+            <p data-testid="rename-locked-banner" class="state-warning text-xs">
               Admin name lock active ({sheet.rename_policy.forced_name}). Self-service renaming is
               disabled until an admin clears the lock.
             </p>
           {:else if cooldownSeconds > 0}
             <p
               data-testid="rename-cooldown-banner"
-              class="rounded-md border border-slate-700 bg-slate-800/70 px-3 py-2 text-xs text-slate-200"
+              class="border-rule-strong bg-panel text-fg-secondary border-l-2 px-3 py-2 text-xs"
             >
               Rename cooldown active: {cooldownSeconds}s remaining.
             </p>
@@ -383,7 +380,7 @@
 
           <form data-testid="rename-form" class="space-y-3" onsubmit={handleFormSubmit}>
             <div>
-              <label for="character-rename-input" class="block text-sm text-slate-300">
+              <label for="character-rename-input" class="text-fg-secondary block text-sm">
                 New character name
               </label>
               <input
@@ -394,20 +391,20 @@
                 bind:value={newName}
                 disabled={pending || isLocked}
                 placeholder="Enter new name…"
-                class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 disabled:opacity-50"
+                class="input-field placeholder:text-fg-muted mt-1 w-full text-sm"
               />
             </div>
 
             {#if clientError}
-              <p class="text-xs text-rose-300" role="alert" data-testid="rename-client-error">
+              <p class="text-danger text-xs" role="alert" data-testid="rename-client-error">
                 {clientError}
               </p>
             {:else if form?.action === 'rename' && form.error}
-              <p class="text-xs text-rose-300" role="alert" data-testid="rename-server-error">
+              <p class="text-danger text-xs" role="alert" data-testid="rename-server-error">
                 {errorLabel(form.error, form.retry_after_s)}
               </p>
             {:else if form?.action === 'rename' && form.result}
-              <p class="text-xs text-emerald-300" role="status" data-testid="rename-success">
+              <p class="text-ok text-xs" role="status" data-testid="rename-success">
                 Renamed from {form.result.old_name} to
                 <strong class="font-semibold">{form.result.name}</strong>
                 {form.result.mod_notified
@@ -421,7 +418,7 @@
               data-testid="rename-submit"
               disabled={renameDisabled}
               onclick={requestRenameConfirm}
-              class="rounded-md bg-sky-500 px-3 py-1.5 text-sm font-semibold text-sky-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+              class="btn-primary"
             >
               {pending ? 'Renaming…' : 'Rename character'}
             </button>

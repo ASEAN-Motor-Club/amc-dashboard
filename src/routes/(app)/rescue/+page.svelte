@@ -8,9 +8,10 @@
 <section class="mx-auto max-w-5xl space-y-6">
   <PageHeader title="Rescue" description="Open rescue requests and responder board." />
   <Card>
-    <p class="text-sm text-slate-400">
-      Rescue dispatch has moved to <a href="/assistance" class="text-sky-400 underline"
-        >Road Assistance</a
+    <p class="text-fg-muted text-sm">
+      Rescue dispatch has moved to <a
+        href="/assistance"
+        class="text-accent hover:text-accent-hover underline">Road Assistance</a
       >.
     </p>
   </Card>

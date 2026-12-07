@@ -105,24 +105,9 @@
     </div>
 
     <nav aria-label="Garage shortcuts" class="flex flex-wrap gap-2">
-      <a
-        href="/vehicles/catalog"
-        class="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
-      >
-        Dealership Catalog
-      </a>
-      <a
-        href="/rentals"
-        class="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
-      >
-        Rentals
-      </a>
-      <a
-        href="/decals"
-        class="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700"
-      >
-        Saved Decals
-      </a>
+      <a href="/vehicles/catalog" class="btn-secondary">Dealership Catalog</a>
+      <a href="/rentals" class="btn-secondary">Rentals</a>
+      <a href="/decals" class="btn-secondary">Saved Decals</a>
     </nav>
   </div>
 
@@ -134,7 +119,7 @@
     <p
       role="status"
       data-testid="vehicles-action-success"
-      class="rounded-md border border-emerald-900 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-200"
+      class="border-ok bg-ok-soft text-ok border-l-3 px-4 py-2.5 text-sm"
     >
       {#if form.action === 'toggleRental'}
         Vehicle #{form.vehicleId} {form.rental ? 'listed for rental' : 'removed from rentals'}.
@@ -151,25 +136,29 @@
       status={data.vehicles.state === 'error' ? data.vehicles.status : undefined}
     />
   {:else}
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Card testid="garage-kpi-total">
-        <p class="text-xs text-slate-400 uppercase">Registered Vehicles</p>
-        <p class="mt-1 text-2xl font-semibold text-slate-100 tabular-nums">{allVehicles.length}</p>
-      </Card>
-      <Card testid="garage-kpi-company">
-        <p class="text-xs text-slate-400 uppercase">Company Fleet</p>
-        <p class="mt-1 text-2xl font-semibold text-sky-300 tabular-nums">{companyCount}</p>
-      </Card>
-      <Card testid="garage-kpi-rentals">
-        <p class="text-xs text-slate-400 uppercase">Active Rentals</p>
-        <p class="mt-1 text-2xl font-semibold text-emerald-300 tabular-nums">{rentalCount}</p>
-      </Card>
-      <Card testid="garage-kpi-value">
-        <p class="text-xs text-slate-400 uppercase">Catalog Value</p>
-        <p class="mt-1 text-2xl font-semibold text-slate-100 tabular-nums">
+    <div
+      class="metric-strip divide-rule divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+    >
+      <div class="px-4 py-3" data-testid="garage-kpi-total">
+        <p class="text-fg-muted text-xs">Registered vehicles</p>
+        <p class="text-fg mt-1 font-mono text-2xl font-semibold tabular-nums">
+          {allVehicles.length}
+        </p>
+      </div>
+      <div class="px-4 py-3" data-testid="garage-kpi-company">
+        <p class="text-fg-muted text-xs">Company fleet</p>
+        <p class="text-info mt-1 font-mono text-2xl font-semibold tabular-nums">{companyCount}</p>
+      </div>
+      <div class="px-4 py-3" data-testid="garage-kpi-rentals">
+        <p class="text-fg-muted text-xs">Active rentals</p>
+        <p class="text-ok mt-1 font-mono text-2xl font-semibold tabular-nums">{rentalCount}</p>
+      </div>
+      <div class="px-4 py-3" data-testid="garage-kpi-value">
+        <p class="text-fg-muted text-xs">Catalog value</p>
+        <p class="text-fg mt-1 font-mono text-2xl font-semibold tabular-nums">
           {formatCurrency(fleetValue)}
         </p>
-      </Card>
+      </div>
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -179,10 +168,10 @@
             type="button"
             data-testid={`vehicles-filter-${filterOption.id}`}
             onclick={() => (scope = filterOption.id as VehicleFilterScope)}
-            class="rounded-md border px-3 py-1.5 text-xs font-medium transition {scope ===
+            class="rounded-[2px] border px-3 py-1.5 text-xs font-medium transition {scope ===
             filterOption.id
-              ? 'border-sky-500/60 bg-sky-500/15 text-sky-200'
-              : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:bg-slate-800'}"
+              ? 'border-accent bg-accent-soft text-accent'
+              : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
           >
             {filterOption.label}
           </button>
@@ -196,7 +185,7 @@
           bind:value={searchQuery}
           placeholder="Search model, alias, company..."
           data-testid="vehicles-search"
-          class="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500"
+          class="input-field placeholder:text-fg-muted w-full text-sm"
         />
       </label>
     </div>
@@ -221,11 +210,11 @@
                   <div>
                     <a
                       href={`/vehicles/${vehicle.id}`}
-                      class="text-lg font-semibold text-slate-100 hover:text-sky-300 hover:underline"
+                      class="font-display text-fg hover:text-accent text-lg font-semibold hover:underline"
                     >
                       {vehicleDisplayName(vehicle)}
                     </a>
-                    <p class="text-xs text-slate-400">
+                    <p class="text-fg-muted font-mono text-xs tabular-nums">
                       {#if vehicle.alias}
                         {vehicleModelLabel(vehicle)} ·
                       {/if}
@@ -237,7 +226,7 @@
                   </div>
                   {#if vehicle.cost !== null && vehicle.cost !== undefined}
                     <span
-                      class="shrink-0 font-mono text-xs font-medium text-slate-300 tabular-nums"
+                      class="text-fg-secondary shrink-0 font-mono text-xs font-medium tabular-nums"
                     >
                       {formatCurrency(vehicle.cost)}
                     </span>
@@ -246,8 +235,8 @@
 
                 <VehicleBadges {vehicle} />
 
-                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-                  <span>{vehicle.parts_count ?? 0} saved parts</span>
+                <div class="text-fg-muted flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                  <span class="font-mono tabular-nums">{vehicle.parts_count ?? 0} saved parts</span>
                   {#if vehicle.owner_name}
                     <span>Driver: {vehicle.owner_name}</span>
                   {/if}
@@ -255,12 +244,12 @@
               </div>
 
               <div
-                class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3"
+                class="border-rule flex flex-wrap items-center justify-between gap-2 border-t pt-3"
               >
                 <a
                   href={`/vehicles/${vehicle.id}`}
                   data-testid={`vehicle-inspect-${vehicle.id}`}
-                  class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                  class="btn-secondary"
                 >
                   Inspect & Parts
                 </a>
@@ -272,7 +261,7 @@
                       data-testid={`vehicle-rental-toggle-${vehicle.id}`}
                       disabled={busyId !== null}
                       onclick={() => openUnlistModal(vehicle)}
-                      class="rounded-md border border-amber-700/70 bg-amber-950/50 px-2.5 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-900/50 disabled:opacity-50"
+                      class="border-warn-line bg-warn-soft text-warn hover:bg-hover rounded-[2px] border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50"
                     >
                       {busyId === vehicle.id ? 'Saving…' : 'Unlist Rental'}
                     </button>
@@ -284,7 +273,7 @@
                         type="submit"
                         data-testid={`vehicle-rental-toggle-${vehicle.id}`}
                         disabled={busyId !== null}
-                        class="rounded-md border border-emerald-700/70 bg-emerald-950/50 px-2.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-900/50 disabled:opacity-50"
+                        class="border-ok-line bg-ok-soft text-ok hover:bg-hover rounded-[2px] border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50"
                       >
                         {busyId === vehicle.id ? 'Saving…' : 'List Rental'}
                       </button>
@@ -299,7 +288,7 @@
                       ? 'Must be online in game to despawn a vehicle'
                       : 'Despawn active vehicle in game'}
                     onclick={() => openDespawnModal(vehicle)}
-                    class="rounded-md border border-rose-800/70 bg-rose-950/50 px-2.5 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="border-danger-line bg-danger-soft text-danger hover:bg-hover rounded-[2px] border px-2.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Despawn
                   </button>

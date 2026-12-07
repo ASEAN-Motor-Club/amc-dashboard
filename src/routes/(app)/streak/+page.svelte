@@ -16,7 +16,7 @@
   />
   {#if data.streak.state === 'ok'}
     <StreakSummary streak={data.streak.data} />
-    <p class="text-sm text-slate-400">
+    <p class="text-fg-muted text-sm">
       The streak is tied to your Steam account, not the selected character, so it does not change
       when you switch characters.
     </p>

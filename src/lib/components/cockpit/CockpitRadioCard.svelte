@@ -35,10 +35,10 @@
         {radioPlayer.playing ? 'Playing' : isOnline ? 'On air' : 'Stream'}
       </StatusBadge>
     </div>
-    <a href="/radio" class="text-sm text-sky-300 hover:text-sky-200">Studio</a>
+    <a href="/radio" class="text-accent hover:text-accent-hover text-sm">Studio</a>
   </div>
 
-  <div class="mt-3 flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+  <div class="border-accent bg-panel mt-3 flex items-center gap-3 border-l-2 p-3">
     <button
       type="button"
       onclick={() => radioPlayer.toggle()}
@@ -47,10 +47,10 @@
         : 'Play AMC Radio'}
       aria-pressed={radioPlayer.playing}
       data-testid="cockpit-radio-toggle"
-      class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-sky-300 transition hover:bg-sky-500/30"
+      class="bg-accent-soft text-accent hover:bg-active inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] transition"
     >
       {#if radioPlayer.connecting}
-        <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-sky-400" aria-hidden="true"></span>
+        <span class="bg-accent h-2.5 w-2.5 animate-pulse rounded-[1px]" aria-hidden="true"></span>
       {:else if radioPlayer.playing}
         <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <rect x="3" y="2.5" width="3.5" height="11" rx="0.75" />
@@ -66,10 +66,10 @@
     </button>
 
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-medium text-slate-100" data-testid="cockpit-radio-title">
+      <p class="text-fg truncate text-sm font-medium" data-testid="cockpit-radio-title">
         {trackTitle}
       </p>
-      <p class="mt-0.5 truncate text-xs text-slate-400">
+      <p class="text-fg-muted mt-0.5 truncate text-xs">
         {#if requester}
           Requested by {requester}
         {:else if listeners !== null}
@@ -85,13 +85,13 @@
       onclick={() => radioPlayer.setMuted(!radioPlayer.muted)}
       aria-label={radioPlayer.muted ? 'Unmute radio' : 'Mute radio'}
       aria-pressed={radioPlayer.muted}
-      class="shrink-0 rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800"
+      class="btn-secondary shrink-0 px-2.5 py-1 text-xs"
     >
       {radioPlayer.muted ? 'Muted' : 'Mute'}
     </button>
   </div>
 
   {#if radioPlayer.error}
-    <p role="status" class="mt-2 text-xs text-rose-300">{radioPlayer.error}</p>
+    <p role="status" class="text-danger mt-2 text-xs">{radioPlayer.error}</p>
   {/if}
 </section>

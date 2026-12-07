@@ -64,8 +64,8 @@
 <Card testid="rates-card" label="Auto-Save and Loan Repayment Rates">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h2 class="card-title">Auto-Save &amp; Loan Repayment Rates</h2>
-      <p class="mt-0.5 text-xs text-slate-400">
+      <h2 class="card-title mb-0">Auto-Save &amp; Loan Repayment Rates</h2>
+      <p class="text-fg-muted mt-0.5 text-xs">
         Offline-safe: changes save immediately and apply automatically to future earnings.
       </p>
     </div>
@@ -76,7 +76,7 @@
       method="post"
       action="?/setSavingRate"
       data-testid="saving-rate-form"
-      class="space-y-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4"
+      class="bg-panel space-y-3 p-4"
       use:enhance={makeRateSubmit('saving')}
     >
       <input type="hidden" name="rate_percent" value={savingPercent} />
@@ -86,7 +86,7 @@
         bind:value={savingPercent}
         disabled={savingBusy}
       />
-      <p class="text-xs text-slate-400">
+      <p class="text-fg-muted text-xs">
         Percentage of earnings automatically deposited into your checking account.
       </p>
 
@@ -94,16 +94,12 @@
         <p
           data-testid="saving-rate-status"
           role="status"
-          class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-200"
+          class="border-ok bg-ok-soft text-ok border-l-2 px-3 py-1.5 text-xs"
         >
           Auto-save rate updated to {form.ratePercent}%.
         </p>
       {:else if form?.rateAction === 'saving' && form.rateError}
-        <p
-          data-testid="rate-error"
-          role="alert"
-          class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-1.5 text-xs text-rose-200"
-        >
+        <p data-testid="rate-error" role="alert" class="state-error py-1.5 text-xs">
           {moneyErrorMessage(form.rateError)}
         </p>
       {/if}
@@ -113,7 +109,7 @@
         data-testid="save-saving-rate"
         disabled={savingBusy}
         aria-busy={savingBusy}
-        class="rounded-md bg-sky-500 px-3.5 py-1.5 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+        class="btn-primary"
       >
         {savingBusy ? 'Saving…' : 'Save auto-save rate'}
       </button>
@@ -123,7 +119,7 @@
       method="post"
       action="?/setRepaymentRate"
       data-testid="repayment-rate-form"
-      class="space-y-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4"
+      class="bg-panel space-y-3 p-4"
       use:enhance={makeRateSubmit('repayment')}
     >
       <input type="hidden" name="rate_percent" value={repaymentPercent} />
@@ -133,7 +129,7 @@
         bind:value={repaymentPercent}
         disabled={repaymentBusy}
       />
-      <p class="text-xs text-slate-400">
+      <p class="text-fg-muted text-xs">
         Minimum percentage of earnings directed toward active loan repayment (if higher than the
         automatic curve).
       </p>
@@ -142,16 +138,12 @@
         <p
           data-testid="repayment-rate-status"
           role="status"
-          class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-200"
+          class="border-ok bg-ok-soft text-ok border-l-2 px-3 py-1.5 text-xs"
         >
           Loan repayment rate updated to {form.ratePercent}%.
         </p>
       {:else if form?.rateAction === 'repayment' && form.rateError}
-        <p
-          data-testid="rate-error"
-          role="alert"
-          class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-1.5 text-xs text-rose-200"
-        >
+        <p data-testid="rate-error" role="alert" class="state-error py-1.5 text-xs">
           {moneyErrorMessage(form.rateError)}
         </p>
       {/if}
@@ -161,7 +153,7 @@
         data-testid="save-repayment-rate"
         disabled={repaymentBusy}
         aria-busy={repaymentBusy}
-        class="rounded-md bg-sky-500 px-3.5 py-1.5 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+        class="btn-primary"
       >
         {repaymentBusy ? 'Saving…' : 'Save repayment rate'}
       </button>

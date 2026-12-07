@@ -81,23 +81,26 @@
     {/if}
 
     {#if !online}
-      <p data-testid="refuel-offline" class="text-sm text-slate-400">
+      <p data-testid="refuel-offline" class="text-fg-muted text-sm">
         Your character is offline. Enter a vehicle in-game to inspect fuel and request refuelling.
       </p>
     {:else if !refuel.in_vehicle}
-      <p data-testid="refuel-no-vehicle" class="text-sm text-slate-400">
+      <p data-testid="refuel-no-vehicle" class="text-fg-muted text-sm">
         No active vehicle detected. Get inside a vehicle in-game for a live fuel quote.
       </p>
     {:else}
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
           <div class="flex items-center gap-2">
-            <span class="text-slate-300">Tank level</span>
+            <span class="text-fg-secondary">Tank level</span>
             {#if refuel.fuel_label}
               <StatusBadge testid="refuel-fuel-label" tone="info" label={refuel.fuel_label} />
             {/if}
           </div>
-          <span data-testid="refuel-tank-readout" class="font-medium text-slate-100 tabular-nums">
+          <span
+            data-testid="refuel-tank-readout"
+            class="text-fg font-mono font-medium tabular-nums"
+          >
             {refuel.fuel_now?.toFixed(1) ?? '0.0'} / {refuel.capacity?.toFixed(1) ?? '0.0'} L ({fuelPercent}%)
           </span>
         </div>
@@ -108,53 +111,55 @@
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Vehicle fuel tank level"
-          class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800"
+          class="bg-sunk h-2.5 w-full overflow-hidden rounded-[2px]"
         >
           <div
-            class="h-full rounded-full transition-all {fuelPercent < 20
-              ? 'bg-rose-500'
+            class="h-full transition-all {fuelPercent < 20
+              ? 'bg-danger'
               : fuelPercent < 50
-                ? 'bg-amber-400'
-                : 'bg-emerald-400'}"
+                ? 'bg-warn'
+                : 'bg-ok'}"
             style="width: {fuelPercent}%"
           ></div>
         </div>
       </div>
 
       {#if refuel.already_full}
-        <p data-testid="refuel-already-full" class="text-sm text-emerald-300">
-          Your tank is already full.
-        </p>
+        <p data-testid="refuel-already-full" class="text-ok text-sm">Your tank is already full.</p>
       {:else}
         <dl
           data-testid="refuel-quote"
-          class="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5 text-sm"
+          class="border-rule-strong bg-panel grid grid-cols-2 gap-x-4 gap-y-2 border-l-2 p-4 text-sm"
         >
-          <dt class="text-slate-400">Fuel needed</dt>
-          <dd class="text-right text-slate-200 tabular-nums">
+          <dt class="text-fg-muted">Fuel needed</dt>
+          <dd class="text-fg text-right font-mono tabular-nums">
             {refuel.litres_needed.toFixed(1)} L
           </dd>
 
-          <dt class="text-slate-400">On-call rate</dt>
-          <dd class="text-right text-slate-200 tabular-nums">
+          <dt class="text-fg-muted">On-call rate</dt>
+          <dd class="text-fg text-right font-mono tabular-nums">
             {refuel.billed_rate !== null ? `$${refuel.billed_rate}/L` : '—'}
           </dd>
 
-          <dt class="text-slate-400">Call-out fee</dt>
-          <dd class="text-right text-slate-200 tabular-nums">${formatAmount(refuel.call_out)}</dd>
+          <dt class="text-fg-muted">Call-out fee</dt>
+          <dd class="text-fg text-right font-mono tabular-nums">
+            ${formatAmount(refuel.call_out)}
+          </dd>
 
-          <dt class="font-semibold text-slate-200">Estimated total</dt>
+          <dt class="text-fg font-semibold">Estimated total</dt>
           <dd
             data-testid="refuel-estimated-fee"
-            class="text-right font-semibold text-sky-300 tabular-nums"
+            class="text-accent text-right font-mono font-semibold tabular-nums"
           >
             ${formatAmount(refuel.estimated_fee)}
           </dd>
 
-          <dt class="text-slate-400">Bank balance</dt>
+          <dt class="text-fg-muted">Bank balance</dt>
           <dd
             data-testid="refuel-bank-balance"
-            class="text-right tabular-nums {refuel.can_afford ? 'text-slate-200' : 'text-rose-300'}"
+            class="text-right font-mono tabular-nums {refuel.can_afford
+              ? 'text-fg'
+              : 'text-danger'}"
           >
             ${formatAmount(refuel.bank_balance)}
           </dd>
@@ -178,7 +183,7 @@
       <p
         role="status"
         data-testid="refuel-success"
-        class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
       >
         On-call truck dispatched: {refuelSuccess.litres.toFixed(1)} L ({refuelSuccess.fuel_label}),
         ~{refuelSuccess.estimated_seconds}s · Fee charged: ${formatAmount(refuelSuccess.fee)}.
@@ -192,7 +197,7 @@
         data-testid="refuel-dispatch-submit"
         disabled={!canDispatch}
         aria-busy={submitting}
-        class="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn-primary"
       >
         {submitting ? 'Dispatching…' : 'Dispatch Refuel Truck'}
       </button>

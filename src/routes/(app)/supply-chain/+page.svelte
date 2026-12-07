@@ -29,20 +29,20 @@
           <a
             href={`/supply-chain/${event.id}`}
             data-testid="supply-chain-card"
-            class="card block space-y-3 transition hover:border-slate-700 hover:bg-slate-900"
+            class="card hover:bg-hover block space-y-3 transition"
           >
             <div class="flex flex-wrap items-start justify-between gap-2">
-              <h2 class="card-title text-slate-100">{event.name}</h2>
+              <h2 class="card-title text-fg mb-0">{event.name}</h2>
               <StatusBadge
                 tone={event.is_active ? 'ok' : 'info'}
                 label={event.is_active ? 'Active' : 'Upcoming'}
               />
             </div>
-            <p class="text-xs text-slate-400">
+            <p class="text-fg-muted font-mono text-xs tabular-nums">
               {formatDate(event.start_at, true)} – {formatDate(event.end_at, true)}
             </p>
-            <div class="flex items-center justify-between text-xs text-sky-300">
-              <span>{formatCountdown(event.end_at)}</span>
+            <div class="text-accent flex items-center justify-between text-xs font-medium">
+              <span class="font-mono tabular-nums">{formatCountdown(event.end_at)}</span>
               <span>View objectives &amp; leaderboard →</span>
             </div>
           </a>

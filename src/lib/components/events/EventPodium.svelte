@@ -15,9 +15,9 @@
   const podium = $derived(results.slice(0, 3));
 
   const MEDAL_STYLES: Record<number, string> = {
-    1: 'border-amber-500/40 bg-amber-950/20',
-    2: 'border-slate-400/30 bg-slate-900/70',
-    3: 'border-orange-700/40 bg-orange-950/20',
+    1: 'border-warn',
+    2: 'border-rule-strong',
+    3: 'border-accent',
   };
 
   function placeLabel(pos: number): string {
@@ -35,11 +35,10 @@
         {#each podium as row (row.participant_id)}
           <div
             data-testid={`podium-pos-${row.position}`}
-            class="rounded-xl border p-4 {MEDAL_STYLES[row.position] ??
-              'border-slate-800 bg-slate-900/60'}"
+            class="bg-panel border-l-2 p-4 {MEDAL_STYLES[row.position] ?? 'border-rule'}"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+              <span class="text-fg-muted font-mono text-xs font-semibold">
                 {placeLabel(row.position)}
               </span>
               {#if row.disqualified}
@@ -50,19 +49,21 @@
                 <StatusBadge tone="info" label={`[${row.team.tag}]`} />
               {/if}
             </div>
-            <p class="mt-2 truncate text-base font-semibold text-slate-100">
+            <p class="font-display text-fg mt-2 truncate text-base font-semibold">
               {row.character_name}
             </p>
             {#if row.vehicle_name || row.vehicle_key}
-              <p class="mt-0.5 truncate text-xs text-slate-400">
+              <p class="text-fg-muted mt-0.5 truncate text-xs">
                 {row.vehicle_name ?? row.vehicle_key}
               </p>
             {/if}
-            <div class="mt-3 flex items-baseline justify-between gap-2 text-xs tabular-nums">
-              <span class="font-medium text-slate-200">
+            <div
+              class="mt-3 flex items-baseline justify-between gap-2 font-mono text-xs tabular-nums"
+            >
+              <span class="text-fg font-medium">
                 {row.net_time !== null ? formatRaceTime(row.net_time) : `${row.laps} laps`}
               </span>
-              <span class="text-slate-400">
+              <span class="text-fg-muted">
                 {formatGapMs(row.gap_ms, row.position)}
               </span>
             </div>
@@ -76,14 +77,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <StatusBadge tone="info" label="Fastest Lap" />
-            <span class="text-sm font-semibold text-slate-100">{fastestLap.character_name}</span>
+            <span class="text-fg text-sm font-semibold">{fastestLap.character_name}</span>
             {#if fastestLap.vehicle_name || fastestLap.vehicle_key}
-              <span class="text-xs text-slate-400">
+              <span class="text-fg-muted text-xs">
                 ({fastestLap.vehicle_name ?? fastestLap.vehicle_key})
               </span>
             {/if}
           </div>
-          <span class="font-mono text-sm font-semibold text-sky-300 tabular-nums">
+          <span class="text-accent font-mono text-sm font-semibold tabular-nums">
             {formatRaceTime(fastestLap.best_lap)}
           </span>
         </div>

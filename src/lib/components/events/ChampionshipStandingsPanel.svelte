@@ -43,16 +43,16 @@
           data-testid={`championship-select-${champ.id}`}
           aria-pressed={active}
           onclick={() => onSelect(champ.id)}
-          class="rounded-xl border p-4 text-left transition {active
-            ? 'border-sky-500/70 bg-sky-950/30'
-            : 'border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900'}"
+          class="border-l-2 p-4 text-left transition {active
+            ? 'border-accent bg-active'
+            : 'border-rule bg-panel hover:border-rule-strong hover:bg-hover'}"
         >
-          <p class="font-semibold text-slate-100">{champ.name}</p>
+          <p class="font-display text-fg font-semibold">{champ.name}</p>
           {#if champ.description}
-            <p class="mt-1 line-clamp-2 text-xs text-slate-400">{champ.description}</p>
+            <p class="text-fg-muted mt-1 line-clamp-2 text-xs">{champ.description}</p>
           {/if}
           {#if champ.event_count !== undefined}
-            <p class="mt-2 text-xs text-slate-400 tabular-nums">
+            <p class="text-fg-muted mt-2 font-mono text-xs tabular-nums">
               {champ.event_count} scheduled {champ.event_count === 1 ? 'event' : 'events'}
             </p>
           {/if}
@@ -63,13 +63,15 @@
     {#if selectedChampionship}
       <Card testid="championship-standings-card" title={`${selectedChampionship.name} Standings`}>
         {#if loading}
-          <p class="mt-2 text-sm text-slate-400" role="status">Loading championship standings…</p>
+          <p class="text-fg-muted mt-2 text-sm" role="status">Loading championship standings…</p>
         {:else if error}
           <p class="state-error mt-3" role="alert">{error}</p>
         {:else}
           <div class="mt-4 grid gap-6 lg:grid-cols-2">
             <div class="space-y-2">
-              <h3 class="text-sm font-semibold text-slate-200">Personal Standings</h3>
+              <h3 class="font-display text-fg-secondary text-sm font-semibold">
+                Personal Standings
+              </h3>
               {#if personalStandings.length === 0}
                 <EmptyState
                   testid="championship-personal-empty"
@@ -90,9 +92,11 @@
                   <tbody>
                     {#each personalStandings as row, idx (`${row.player_id}-${idx}`)}
                       <tr>
-                        <td class="text-slate-300 tabular-nums">#{idx + 1}</td>
-                        <td class="font-medium text-slate-100">{row.character_name}</td>
-                        <td class="font-semibold text-sky-300 tabular-nums">{row.total_points}</td>
+                        <td class="text-fg-muted font-mono tabular-nums">#{idx + 1}</td>
+                        <td class="text-fg font-medium">{row.character_name}</td>
+                        <td class="text-accent font-mono font-semibold tabular-nums"
+                          >{row.total_points}</td
+                        >
                       </tr>
                     {/each}
                   </tbody>
@@ -101,7 +105,7 @@
             </div>
 
             <div class="space-y-2">
-              <h3 class="text-sm font-semibold text-slate-200">Team Standings</h3>
+              <h3 class="font-display text-fg-secondary text-sm font-semibold">Team Standings</h3>
               {#if teamStandings.length === 0}
                 <EmptyState
                   testid="championship-team-empty"
@@ -122,14 +126,18 @@
                   <tbody>
                     {#each teamStandings as row, idx (`${row.team_id ?? idx}`)}
                       <tr>
-                        <td class="text-slate-300 tabular-nums">#{idx + 1}</td>
-                        <td class="font-medium text-slate-100">
+                        <td class="text-fg-muted font-mono tabular-nums">#{idx + 1}</td>
+                        <td class="text-fg font-medium">
                           {#if row.team_tag}
-                            <span class="mr-1.5 text-xs text-slate-400">[{row.team_tag}]</span>
+                            <span class="text-fg-muted mr-1.5 font-mono text-xs"
+                              >[{row.team_tag}]</span
+                            >
                           {/if}
                           {row.team_name ?? 'Unknown Team'}
                         </td>
-                        <td class="font-semibold text-sky-300 tabular-nums">{row.total_points}</td>
+                        <td class="text-accent font-mono font-semibold tabular-nums"
+                          >{row.total_points}</td
+                        >
                       </tr>
                     {/each}
                   </tbody>

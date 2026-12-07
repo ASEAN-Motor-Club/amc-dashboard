@@ -39,17 +39,20 @@
         </div>
       {:else}
         {@const spentPct = progressPercent(term.total_spent, term.initial_budget)}
-        <div class="mt-4 space-y-4">
+        <div class="mt-4 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="text-xs tracking-wide text-slate-400 uppercase">Current Minister</p>
-              <p data-testid="ministry-minister-name" class="mt-1 text-lg font-semibold">
+              <p class="text-fg-muted text-xs">Current minister</p>
+              <p
+                data-testid="ministry-minister-name"
+                class="font-display text-fg mt-1 text-lg font-semibold"
+              >
                 {term.minister_name}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <StatusBadge tone="ok" label="Active term" />
-              <span class="text-xs text-slate-400">
+              <span class="text-fg-muted font-mono text-xs tabular-nums">
                 {formatDate(term.start_date)} – {formatDate(term.end_date)} ({formatCountdown(
                   term.end_date,
                 )})
@@ -57,41 +60,43 @@
             </div>
           </div>
 
-          <div class="grid gap-3 sm:grid-cols-4">
-            <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <p class="text-xs text-slate-400">Initial Budget</p>
-              <p class="mt-1 text-base font-semibold tabular-nums">
+          <div
+            class="metric-strip divide-rule grid-cols-2 divide-y sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+          >
+            <div class="p-3.5">
+              <p class="text-fg-muted text-xs">Initial budget</p>
+              <p class="text-fg mt-1 font-mono text-base font-semibold tabular-nums">
                 {formatAmount(term.initial_budget)}
               </p>
             </div>
-            <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <p class="text-xs text-slate-400">Remaining Budget</p>
-              <p class="mt-1 text-base font-semibold tabular-nums">
+            <div class="p-3.5">
+              <p class="text-fg-muted text-xs">Remaining budget</p>
+              <p class="text-fg mt-1 font-mono text-base font-semibold tabular-nums">
                 {formatAmount(term.current_budget)}
               </p>
             </div>
-            <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <p class="text-xs text-slate-400">Total Spent</p>
-              <p class="mt-1 text-base font-semibold tabular-nums">
+            <div class="p-3.5">
+              <p class="text-fg-muted text-xs">Total spent</p>
+              <p class="text-fg mt-1 font-mono text-base font-semibold tabular-nums">
                 {formatAmount(term.total_spent)}
               </p>
             </div>
-            <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <p class="text-xs text-slate-400">Jobs Created / Expired</p>
-              <p class="mt-1 text-base font-semibold tabular-nums">
+            <div class="p-3.5">
+              <p class="text-fg-muted text-xs">Jobs created / expired</p>
+              <p class="text-fg mt-1 font-mono text-base font-semibold tabular-nums">
                 {term.created_jobs_count} / {term.expired_jobs_count}
               </p>
             </div>
           </div>
 
           <div>
-            <div class="flex justify-between text-xs text-slate-400">
+            <div class="text-fg-muted flex justify-between text-xs">
               <span>Budget utilization</span>
-              <span class="tabular-nums">{spentPct}%</span>
+              <span class="font-mono tabular-nums">{spentPct}%</span>
             </div>
-            <div class="mt-1.5 h-2 rounded bg-slate-800">
+            <div class="bg-sunk mt-1.5 h-2">
               <div
-                class="h-2 rounded bg-sky-500"
+                class="bg-accent h-2"
                 style={`width:${spentPct}%`}
                 role="progressbar"
                 aria-label="Ministry budget utilization"
@@ -114,31 +119,28 @@
           />
         </div>
       {:else}
-        <div class="mt-4 space-y-4">
+        <div class="divide-rule mt-4 divide-y">
           {#each elections as election (election.id)}
-            <article
-              data-testid="ministry-election"
-              class="space-y-3 rounded-lg border border-slate-800 bg-slate-950/50 p-4"
-            >
+            <article data-testid="ministry-election" class="space-y-3 py-4 first:pt-0 last:pb-0">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="font-medium">Election #{election.id}</h3>
+                  <h3 class="font-display text-fg font-medium">Election #{election.id}</h3>
                   <StatusBadge tone={electionTone(election.phase)} label={election.phase} />
                 </div>
-                <p class="text-xs text-slate-400">
+                <p class="text-fg-muted font-mono text-xs tabular-nums">
                   Candidacy ends {formatDate(election.candidacy_end_at, true)} · Poll ends
                   {formatDate(election.poll_end_at, true)}
                 </p>
               </div>
 
               {#if election.winner_name}
-                <p class="text-sm text-emerald-300">
+                <p class="border-ok text-ok border-l-2 pl-3 text-sm">
                   Winner: <span class="font-semibold">{election.winner_name}</span>
                 </p>
               {/if}
 
               {#if election.candidates.length === 0}
-                <p class="text-xs text-slate-400">No candidates stood in this election.</p>
+                <p class="text-fg-muted text-xs">No candidates stood in this election.</p>
               {:else}
                 <Table caption={`Candidates for Ministry Election #${election.id}`}>
                   <thead>
@@ -151,9 +153,9 @@
                   <tbody>
                     {#each election.candidates as candidate (candidate.candidate_name)}
                       <tr>
-                        <td class="font-medium">{candidate.candidate_name}</td>
-                        <td class="text-slate-300">{candidate.manifesto || '—'}</td>
-                        <td class="tabular-nums">{formatAmount(candidate.vote_count)}</td>
+                        <td class="text-fg font-medium">{candidate.candidate_name}</td>
+                        <td class="text-fg-secondary">{candidate.manifesto || '—'}</td>
+                        <td class="font-mono tabular-nums">{formatAmount(candidate.vote_count)}</td>
                       </tr>
                     {/each}
                   </tbody>

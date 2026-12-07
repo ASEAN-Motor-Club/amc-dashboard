@@ -16,32 +16,32 @@
   <Card title={`Summary · Last ${summary.days} days`} testid="summary-totals-card">
     <dl class="grid gap-4 text-sm sm:grid-cols-5">
       <div>
-        <dt class="text-slate-400">Deliveries</dt>
-        <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+        <dt class="text-fg-muted">Deliveries</dt>
+        <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
           {formatAmount(summary.totals.count)}
         </dd>
       </div>
       <div>
-        <dt class="text-slate-400">Quantity</dt>
-        <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+        <dt class="text-fg-muted">Quantity</dt>
+        <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
           {formatAmount(summary.totals.quantity)}
         </dd>
       </div>
       <div>
-        <dt class="text-slate-400">Base payment</dt>
-        <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+        <dt class="text-fg-muted">Base payment</dt>
+        <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
           {formatAmount(summary.totals.payment)}
         </dd>
       </div>
       <div>
-        <dt class="text-slate-400">Subsidies</dt>
-        <dd class="mt-0.5 font-medium text-slate-100 tabular-nums">
+        <dt class="text-fg-muted">Subsidies</dt>
+        <dd class="text-fg mt-0.5 font-mono font-medium tabular-nums">
           {formatAmount(summary.totals.subsidy)}
         </dd>
       </div>
       <div>
-        <dt class="text-slate-400">Total earnings</dt>
-        <dd class="mt-0.5 font-semibold text-emerald-300 tabular-nums">
+        <dt class="text-fg-muted">Total earnings</dt>
+        <dd class="text-ok mt-0.5 font-mono font-semibold tabular-nums">
           {formatAmount(summary.totals.total_earnings)}
         </dd>
       </div>
@@ -66,20 +66,20 @@
         <tbody>
           {#each summary.by_cargo as row (row.cargo)}
             <tr data-testid="cargo-summary-row">
-              <td class="font-medium text-slate-100">
+              <td class="text-fg font-medium">
                 <div>{row.cargo}</div>
-                <div class="mt-1 h-1.5 w-32 rounded bg-slate-800">
+                <div class="bg-sunk mt-1 h-1.5 w-32 rounded-[2px]">
                   <div
-                    class="h-1.5 rounded bg-sky-500"
+                    class="bg-accent h-1.5 rounded-[2px]"
                     style={`width:${progressPercent(row.total_earnings, maxCargoEarnings)}%`}
                   ></div>
                 </div>
               </td>
-              <td class="tabular-nums">{formatAmount(row.count)}</td>
-              <td class="tabular-nums">{formatAmount(row.quantity)}</td>
-              <td class="tabular-nums">{formatAmount(row.payment)}</td>
-              <td class="tabular-nums">{formatAmount(row.subsidy)}</td>
-              <td class="font-medium text-emerald-300 tabular-nums">
+              <td class="font-mono tabular-nums">{formatAmount(row.count)}</td>
+              <td class="font-mono tabular-nums">{formatAmount(row.quantity)}</td>
+              <td class="font-mono tabular-nums">{formatAmount(row.payment)}</td>
+              <td class="font-mono tabular-nums">{formatAmount(row.subsidy)}</td>
+              <td class="text-ok font-mono font-medium tabular-nums">
                 {formatAmount(row.total_earnings)}
               </td>
             </tr>
@@ -107,12 +107,12 @@
         <tbody>
           {#each summary.by_day as row (row.date)}
             <tr data-testid="day-summary-row">
-              <td class="font-medium text-slate-100">{formatDate(row.date)}</td>
-              <td class="tabular-nums">{formatAmount(row.count)}</td>
-              <td class="tabular-nums">{formatAmount(row.quantity)}</td>
-              <td class="tabular-nums">{formatAmount(row.payment)}</td>
-              <td class="tabular-nums">{formatAmount(row.subsidy)}</td>
-              <td class="font-medium text-emerald-300 tabular-nums">
+              <td class="text-fg font-medium">{formatDate(row.date)}</td>
+              <td class="font-mono tabular-nums">{formatAmount(row.count)}</td>
+              <td class="font-mono tabular-nums">{formatAmount(row.quantity)}</td>
+              <td class="font-mono tabular-nums">{formatAmount(row.payment)}</td>
+              <td class="font-mono tabular-nums">{formatAmount(row.subsidy)}</td>
+              <td class="text-ok font-mono font-medium tabular-nums">
                 {formatAmount(row.total_earnings)}
               </td>
             </tr>

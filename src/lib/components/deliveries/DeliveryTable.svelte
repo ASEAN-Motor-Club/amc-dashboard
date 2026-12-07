@@ -33,7 +33,9 @@
       <tbody>
         {#each deliveries as delivery, index (delivery.id ?? index)}
           <tr data-testid="delivery-row">
-            <td class="whitespace-nowrap">{formatDate(delivery.timestamp, true)}</td>
+            <td class="font-mono whitespace-nowrap tabular-nums"
+              >{formatDate(delivery.timestamp, true)}</td
+            >
             <td>
               <span class="inline-flex flex-wrap items-center gap-1.5">
                 <span>{delivery.cargo}</span>
@@ -42,17 +44,17 @@
                 {/if}
               </span>
             </td>
-            <td class="text-slate-300">{routeLabel(delivery)}</td>
-            <td class="tabular-nums">{formatAmount(delivery.quantity)}</td>
-            <td class="tabular-nums">{formatAmount(delivery.payment)}</td>
-            <td class="tabular-nums">{formatAmount(delivery.subsidy)}</td>
+            <td class="text-fg-secondary">{routeLabel(delivery)}</td>
+            <td class="font-mono tabular-nums">{formatAmount(delivery.quantity)}</td>
+            <td class="font-mono tabular-nums">{formatAmount(delivery.payment)}</td>
+            <td class="font-mono tabular-nums">{formatAmount(delivery.subsidy)}</td>
             <td>{delivery.job_name ?? '—'}</td>
           </tr>
         {/each}
       </tbody>
     </Table>
     {#if totals && totals.count > deliveries.length}
-      <p class="text-xs text-slate-400 tabular-nums" data-testid="deliveries-truncated">
+      <p class="text-fg-muted font-mono text-xs tabular-nums" data-testid="deliveries-truncated">
         Showing latest {deliveries.length} of {formatAmount(totals.count)}
       </p>
     {/if}

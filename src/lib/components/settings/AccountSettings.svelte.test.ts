@@ -92,3 +92,11 @@ it('renders conflict banner when discord link fails with already_linked', async 
     'already linked to another AMC player',
   );
 });
+
+it('renders Appearance & Theme selector and updates document theme', async () => {
+  await render(AccountSettings, { account: ACCOUNT, theme: 'ledger' });
+
+  const vistaBtn = page.getByTestId('settings-theme-vista');
+  await userEvent.click(vistaBtn);
+  expect(document.documentElement.dataset.theme).toBe('vista');
+});

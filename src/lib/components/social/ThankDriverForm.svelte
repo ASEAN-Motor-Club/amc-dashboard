@@ -43,41 +43,37 @@
 </script>
 
 <Card title="Thank a driver" label="Send a thank-you" testid="thank-driver-card">
-  <p class="mt-1 text-xs text-slate-400">
-    Send an in-game thank-you as <span class="font-medium text-slate-200"
+  <p class="text-fg-muted mt-1 text-xs">
+    Send an in-game thank-you as <span class="text-fg font-medium"
       >{characterName ?? 'your active character'}</span
     > (1-hour cooldown per recipient; both characters must be online).
   </p>
 
   {#if !online}
-    <p
-      role="status"
-      data-testid="thank-offline-notice"
-      class="mt-3 rounded-lg border border-amber-800/80 bg-amber-950/40 px-3 py-2 text-xs text-amber-200"
-    >
+    <p role="status" data-testid="thank-offline-notice" class="state-warning mt-3 text-xs">
       Join the game server with your active character to send a thank-you.
     </p>
   {/if}
 
   {#if onlineRecipients.length > 0}
     <div class="mt-3">
-      <p class="text-xs font-medium text-slate-400">Online drivers</p>
+      <p class="text-fg-muted text-xs font-medium">Online drivers</p>
       <div class="mt-1.5 flex flex-wrap gap-1.5" data-testid="online-recipient-chips">
         {#each onlineRecipients as recipient (recipient.name)}
           <button
             type="button"
             disabled={recipient.cooldown_active}
             onclick={() => selectRecipient(recipient.name)}
-            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition {targetName ===
+            class="inline-flex items-center gap-1.5 rounded-[2px] border-l-2 px-2.5 py-1 text-xs transition {targetName ===
             recipient.name
-              ? 'border-sky-500 bg-sky-950/70 text-sky-200'
+              ? 'border-accent bg-accent-soft text-accent font-medium'
               : recipient.cooldown_active
-                ? 'cursor-not-allowed border-slate-800 bg-slate-900/40 text-slate-500'
-                : 'border-slate-700 bg-slate-900/70 text-slate-200 hover:border-slate-500'}"
+                ? 'border-rule bg-panel text-fg-muted cursor-not-allowed opacity-60'
+                : 'border-rule-strong bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
           >
             <span>{recipient.name}</span>
             {#if recipient.cooldown_active}
-              <span class="text-[11px] text-slate-500">
+              <span class="text-fg-muted text-[11px]">
                 ({formatCooldownRemaining(recipient.cooldown_remaining_seconds)})
               </span>
             {/if}
@@ -100,7 +96,7 @@
     }}
   >
     <div>
-      <label for="thank-target" class="block text-xs font-medium text-slate-300">
+      <label for="thank-target" class="text-fg-secondary block text-xs font-medium">
         Player name
       </label>
       <input
@@ -111,13 +107,13 @@
         maxlength={64}
         bind:value={targetName}
         placeholder="Exact or prefix character name"
-        class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500"
+        class="input-field placeholder:text-fg-muted mt-1 w-full text-sm"
       />
     </div>
 
     <div>
-      <label for="thank-reason" class="block text-xs font-medium text-slate-300">
-        Note <span class="text-slate-500">(optional)</span>
+      <label for="thank-reason" class="text-fg-secondary block text-xs font-medium">
+        Note <span class="text-fg-muted">(optional)</span>
       </label>
       <input
         id="thank-reason"
@@ -126,7 +122,7 @@
         maxlength={200}
         bind:value={reason}
         placeholder="e.g. Tow rescue, convoy lead, fuel assist"
-        class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500"
+        class="input-field placeholder:text-fg-muted mt-1 w-full text-sm"
       />
     </div>
 
@@ -137,7 +133,7 @@
     {:else if form?.ok}
       <p
         role="status"
-        class="rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200"
+        class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-xs"
         data-testid="thank-success"
       >
         Thank-you sent to <span class="font-semibold">{form.recipient_name}</span>.
@@ -150,7 +146,7 @@
         disabled={submitting || !online || !targetName.trim()}
         title={!online ? 'Must be online in game to send a thank-you' : undefined}
         data-testid="thank-submit"
-        class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn-primary"
       >
         {submitting ? 'Sending…' : 'Send thank-you'}
       </button>

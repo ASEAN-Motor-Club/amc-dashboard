@@ -78,10 +78,10 @@
                       href={`/deliveries?days=${data.days}&series=${option}`}
                       data-testid={`delivery-series-${option}`}
                       aria-current={option === data.seriesDays ? 'page' : undefined}
-                      class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===
+                      class="rounded-[2px] border px-2.5 py-1 font-mono text-xs font-medium transition {option ===
                       data.seriesDays
-                        ? 'bg-slate-700 text-slate-50'
-                        : 'text-slate-300 hover:bg-slate-800'}"
+                        ? 'border-accent bg-accent-soft text-accent'
+                        : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
                     >
                       {option} days
                     </a>

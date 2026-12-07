@@ -72,56 +72,78 @@
 </svelte:head>
 
 {#if data.guest}
-  <main class="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-8 px-6 py-16">
-    <div class="space-y-4">
-      <p class="text-sm font-medium tracking-[0.2em] text-sky-300 uppercase">ASEAN Motor Club</p>
-      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Your player dashboard</h1>
-      <p class="max-w-xl text-base text-slate-300">
-        Your login streak and shield days, bank balance, deliveries, jobs and government record —
-        the same numbers you get from in-game commands, from your browser.
-      </p>
-    </div>
-
-    {#if failed}
-      <p role="alert" class="state-error">Sign-in failed. Please try again.</p>
-    {/if}
-
-    <div>
-      <div class="flex flex-wrap items-center gap-3">
-        <a
-          href="/auth/steam/login?next=%2F"
-          data-sveltekit-reload
-          data-testid="steam-login-button"
-          class="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-3 font-medium text-slate-950 transition hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
-        >
-          Sign in with Steam
-        </a>
-        <a
-          href="/auth/login?next=%2F"
-          data-sveltekit-reload
-          data-testid="discord-login-button"
-          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
-        >
-          Sign in with Discord
-        </a>
+  <main class="mx-auto flex min-h-screen max-w-5xl items-center px-6 py-16">
+    <div class="grid w-full gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-center">
+      <div class="space-y-5">
+        <p class="text-accent text-sm font-medium">ASEAN Motor Club</p>
+        <h1 class="font-display text-fg text-4xl font-semibold tracking-tight sm:text-5xl">
+          Your player dashboard
+        </h1>
+        <p class="text-fg-secondary max-w-xl text-base leading-relaxed">
+          Your login streak and shield days, bank balance, deliveries, jobs and government record —
+          the same numbers you get from in-game commands, from your browser.
+        </p>
+        <dl class="border-rule grid grid-cols-2 gap-4 border-t pt-5 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="text-fg-muted text-xs">Streaks</dt>
+            <dd class="text-fg mt-0.5 font-medium">Daily rewards &amp; shields</dd>
+          </div>
+          <div>
+            <dt class="text-fg-muted text-xs">Banking</dt>
+            <dd class="text-fg mt-0.5 font-medium">Ledger, loans &amp; rates</dd>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <dt class="text-fg-muted text-xs">Operations</dt>
+            <dd class="text-fg mt-0.5 font-medium">Jobs, events &amp; radio</dd>
+          </div>
+        </dl>
       </div>
-      <p class="mt-3 text-sm text-slate-300">
-        Sign in with Steam directly (no Discord required), or use Discord with club membership.
-      </p>
+
+      <div class="lg:border-rule space-y-5 lg:border-l lg:pl-10">
+        <div class="space-y-1.5">
+          <h2 class="font-display text-fg text-xl font-semibold">Member sign-in</h2>
+          <p class="text-fg-muted text-sm">
+            Sign in with Steam directly (no Discord required), or use Discord with club membership.
+          </p>
+        </div>
+
+        {#if failed}
+          <p role="alert" class="state-error">Sign-in failed. Please try again.</p>
+        {/if}
+
+        <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+          <a
+            href="/auth/steam/login?next=%2F"
+            data-sveltekit-reload
+            data-testid="steam-login-button"
+            class="btn-primary w-full justify-center py-3"
+          >
+            Sign in with Steam
+          </a>
+          <a
+            href="/auth/login?next=%2F"
+            data-sveltekit-reload
+            data-testid="discord-login-button"
+            class="btn-secondary w-full justify-center py-3"
+          >
+            Sign in with Discord
+          </a>
+        </div>
+      </div>
     </div>
   </main>
 {:else}
   <section class="mx-auto max-w-6xl space-y-6">
-    <header class="space-y-1">
-      <p class="text-xs tracking-[0.2em] text-sky-300 uppercase">Club Cockpit</p>
+    <header class="border-rule space-y-1.5 border-b pb-4">
+      <p class="text-accent text-xs font-medium">Club cockpit</p>
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 class="text-2xl font-semibold tracking-tight">Overview</h1>
-        <p class="text-sm text-slate-400" data-testid="home-greeting">
+        <h1 class="font-display text-fg text-2xl font-semibold tracking-tight">Overview</h1>
+        <p class="text-fg-muted text-sm" data-testid="home-greeting">
           Welcome back, {discordName}.
         </p>
         {#if govActive}
           <span
-            class="rounded border border-emerald-800 bg-emerald-950/60 px-1.5 py-0.5 text-xs text-emerald-200"
+            class="border-ok bg-ok-soft text-ok inline-flex items-center rounded-[2px] border-l-2 px-2 py-0.5 text-xs font-medium"
             data-testid="home-gov-badge"
           >
             Gov employee
@@ -133,8 +155,8 @@
 
     <StatStrip {balance} {earned} {deliveries} {activeJobs} />
 
-    <div class="grid gap-4 lg:grid-cols-3">
-      <div class="min-w-0 space-y-4 lg:col-span-2">
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="min-w-0 space-y-6 lg:col-span-2">
         <QuickActionsDeck />
 
         {#if data.streak?.state === 'ok'}
@@ -147,12 +169,12 @@
           />
         {/if}
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-6 sm:grid-cols-2">
           <CockpitEventsCard events={eventsData} />
           <ClubNewsCard community={communityData} />
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-6 sm:grid-cols-2">
           {#if data.deliveries?.state === 'ok'}
             <RecentDeliveries
               deliveries={data.deliveries.data.deliveries}
@@ -178,7 +200,7 @@
         </div>
       </div>
 
-      <div class="min-w-0 space-y-4">
+      <div class="min-w-0 space-y-6">
         {#if data.bank?.state === 'ok'}
           <MoneyPanel bank={data.bank.data} />
         {:else if data.bank}
@@ -195,22 +217,22 @@
           <section class="card" aria-label="Your characters" data-testid="characters">
             <h2 class="card-title">Your characters</h2>
             {#if data.characters.length === 0}
-              <p class="mt-2 text-sm text-slate-400" data-testid="characters-empty">
+              <p class="text-fg-muted mt-2 text-sm" data-testid="characters-empty">
                 No linked characters yet.
               </p>
             {:else}
-              <ul class="mt-2 space-y-1 text-sm text-slate-300">
+              <ul class="divide-rule text-fg-secondary mt-2 divide-y text-sm">
                 {#each data.characters as character (character.guid)}
-                  <li class="flex items-baseline justify-between gap-2">
+                  <li class="flex items-baseline justify-between gap-2 py-1.5">
                     <span class="truncate">{character.name}</span>
                     {#if character.guid === characterGuid}
-                      <span class="shrink-0 text-xs text-sky-300">viewing</span>
+                      <span class="text-accent shrink-0 text-xs font-medium">viewing</span>
                     {/if}
                   </li>
                 {/each}
               </ul>
             {/if}
-            <p class="mt-3 text-xs text-slate-400">Switch characters from the header.</p>
+            <p class="text-fg-muted mt-3 text-xs">Switch characters from the header.</p>
           </section>
         {/if}
 
@@ -221,7 +243,7 @@
               <li>
                 <a
                   href={link.href}
-                  class="rounded border border-slate-700 px-2 py-1 text-slate-300 transition hover:border-slate-500 hover:text-white"
+                  class="bg-panel text-fg-secondary hover:bg-hover hover:text-fg inline-block rounded-[2px] px-2.5 py-1 transition"
                 >
                   {link.label}
                 </a>
@@ -229,7 +251,7 @@
             {/each}
           </ul>
           {#if data.summary?.state === 'ok'}
-            <p class="mt-3 text-xs text-slate-400 tabular-nums">
+            <p class="text-fg-muted mt-3 font-mono text-xs tabular-nums">
               {formatAmount(data.summary.data.characters)}
               linked
               {data.summary.data.characters === 1 ? 'character' : 'characters'}

@@ -60,9 +60,9 @@
   <Card label="Government status">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Status</p>
+        <p class="text-fg-muted text-xs">Status</p>
         <div class="mt-2 flex flex-wrap items-center gap-2.5">
-          <p data-testid="gov-status" class="text-lg font-medium">
+          <p data-testid="gov-status" class="font-display text-fg text-lg font-semibold">
             {gov.is_employee ? `Employee · level ${gov.level}` : 'Not currently an employee'}
           </p>
           <StatusBadge
@@ -79,11 +79,14 @@
             />
           {/if}
         </div>
-        <p data-testid="gov-contributions" class="mt-2 text-sm text-slate-400 tabular-nums">
+        <p
+          data-testid="gov-contributions"
+          class="text-fg-muted mt-2 font-mono text-sm tabular-nums"
+        >
           {formatAmount(gov.contributions)} lifetime contributions
         </p>
         {#if gov.is_employee && gov.until}
-          <p class="mt-1 text-sm text-slate-400">
+          <p class="text-fg-muted mt-1 text-sm">
             Role active until {formatDate(gov.until, true)} ({formatCountdown(gov.until)}).
           </p>
         {/if}
@@ -96,7 +99,7 @@
             data-testid="gov-activate-open"
             disabled={!gov.character_guid || activating}
             onclick={() => (confirmOpen = true)}
-            class="rounded-md bg-sky-500 px-3.5 py-2 text-sm font-semibold text-sky-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-primary"
           >
             Activate 24h Gov Role
           </button>
@@ -109,7 +112,7 @@
         <p
           data-testid="gov-activate-result"
           role="status"
-          class="mt-4 rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+          class="border-ok bg-ok-soft text-ok mt-4 border-l-2 px-3.5 py-2.5 text-sm"
         >
           {#if form.activateResult.status === 'already_active'}
             Government Employee (GOV{form.activateResult.level}) is already active.
@@ -122,11 +125,7 @@
           {/if}
         </p>
       {:else if form.error}
-        <p
-          data-testid="gov-activate-error"
-          role="alert"
-          class="mt-4 rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
-        >
+        <p data-testid="gov-activate-error" role="alert" class="state-error mt-4">
           Could not activate government role ({form.error}).
         </p>
       {/if}
@@ -156,11 +155,11 @@
     busy={activating}
     onConfirm={handleConfirmActivate}
   >
-    <ul class="list-disc space-y-1.5 pl-5 text-sm text-slate-300">
+    <ul class="text-fg-secondary list-disc space-y-1.5 pl-5 text-sm">
       <li>ALL your income goes directly to the Treasury for 24 hours.</li>
       <li>You will receive no job subsidies or completion bonuses.</li>
       <li>
-        You will receive <span class="font-semibold text-emerald-300">2× UBI</span> (Government Salary).
+        You will receive <span class="text-ok font-mono font-semibold">2× UBI</span> (Government Salary).
       </li>
       <li>All redirected contributions permanently count toward your GOV level.</li>
     </ul>
@@ -189,9 +188,9 @@
             <tbody>
               {#each overview.top_10 as entry (entry.rank)}
                 <tr data-testid="gov-leaderboard-row">
-                  <td class="tabular-nums">#{entry.rank}</td>
-                  <td>{entry.name}</td>
-                  <td class="tabular-nums">{formatAmount(entry.contributions)}</td>
+                  <td class="text-fg-secondary font-mono tabular-nums">#{entry.rank}</td>
+                  <td class="text-fg font-medium">{entry.name}</td>
+                  <td class="font-mono tabular-nums">{formatAmount(entry.contributions)}</td>
                 </tr>
               {/each}
             </tbody>
@@ -211,10 +210,10 @@
               href={`/gov?days=${option}`}
               data-testid={`gov-series-${option}`}
               aria-current={option === days ? 'page' : undefined}
-              class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium {option ===
+              class="rounded-[2px] border px-2.5 py-1 text-xs font-medium transition {option ===
               days
-                ? 'bg-slate-700 text-slate-50'
-                : 'text-slate-300 hover:bg-slate-800'}"
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
             >
               {option} days
             </a>
@@ -253,8 +252,8 @@
           <tbody>
             {#each gov.monthly as month (month.month)}
               <tr data-testid="gov-month-row">
-                <td>{month.month}</td>
-                <td class="tabular-nums">{formatAmount(month.contribution)}</td>
+                <td class="font-mono tabular-nums">{month.month}</td>
+                <td class="font-mono tabular-nums">{formatAmount(month.contribution)}</td>
               </tr>
             {/each}
           </tbody>
@@ -267,11 +266,19 @@
     {#if gov.recent.length === 0}
       <EmptyState testid="gov-recent-empty" message="No recent contribution events." />
     {:else}
-      {#each gov.recent as event, index (`${event.timestamp}:${index}`)}
-        <p data-testid="gov-event" class="mt-2 text-sm text-slate-400">
-          {formatDate(event.timestamp, true)} · {formatAmount(event.contribution)}
-        </p>
-      {/each}
+      <div class="divide-rule divide-y">
+        {#each gov.recent as event, index (`${event.timestamp}:${index}`)}
+          <p
+            data-testid="gov-event"
+            class="text-fg-secondary flex items-center justify-between gap-4 py-2 text-sm"
+          >
+            <span>{formatDate(event.timestamp, true)}</span>
+            <span class="text-fg font-mono font-medium tabular-nums">
+              {formatAmount(event.contribution)}
+            </span>
+          </p>
+        {/each}
+      </div>
     {/if}
   </Card>
 </div>

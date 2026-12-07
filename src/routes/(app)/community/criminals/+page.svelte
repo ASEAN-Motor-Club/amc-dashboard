@@ -23,12 +23,7 @@
       title="Criminal Board"
       description="Active wanted bounties, boss cut rate, top criminal leaderboard, and illicit delivery risk ladder."
     />
-    <a
-      href="/community"
-      class="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 transition hover:border-slate-500 hover:text-white"
-    >
-      ← Back to Community
-    </a>
+    <a href="/community" class="btn-secondary"> ← Back to Community </a>
   </div>
 
   {#if data.board.state !== 'ok'}
@@ -45,18 +40,16 @@
 
     {#if board.caller.is_wanted && board.caller.active_wanted}
       <div
-        class="rounded-xl border border-rose-700 bg-rose-950/40 p-4 text-rose-100"
+        class="border-danger bg-danger-soft text-fg border-l-[3px] p-4"
         role="alert"
         data-testid="caller-wanted-alert"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-xs font-semibold tracking-wider text-rose-300 uppercase">
-              Active Wanted Flag
-            </p>
+            <p class="text-danger text-xs font-semibold">Active wanted flag</p>
             <p class="mt-1 text-lg font-semibold">
               {formatWantedStars(board.caller.active_wanted.stars)}
-              <span class="ml-2 text-sm font-normal text-rose-200">
+              <span class="text-fg-secondary ml-2 font-mono text-sm font-normal">
                 (${formatAmount(board.caller.active_wanted.bounty)} bounty ·
                 {Math.round(board.caller.active_wanted.wanted_remaining)}s heat)
               </span>
@@ -67,57 +60,63 @@
       </div>
     {/if}
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="criminals-summary">
-      <Card>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Active bounties</p>
-        <p class="mt-2 text-2xl font-semibold text-rose-300 tabular-nums">
+    <div
+      class="metric-strip divide-rule grid-cols-2 divide-x divide-y lg:grid-cols-4 lg:divide-y-0"
+      data-testid="criminals-summary"
+    >
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Active bounties</p>
+        <p class="font-display text-danger mt-1 text-2xl font-semibold tabular-nums">
           {formatAmount(board.active_bounties.length)}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 font-mono text-xs">
           ${formatAmount(board.total_active_bounty)} total pool
         </p>
-      </Card>
+      </div>
 
-      <Card>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Current boss</p>
-        <p class="mt-2 truncate text-xl font-semibold text-amber-300">
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Current boss</p>
+        <p class="font-display text-warn mt-1 truncate text-xl font-semibold">
           {board.boss ? board.boss.name : 'None'}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 font-mono text-xs">
           {board.boss
             ? `C${board.boss.criminal_level} · $${formatAmount(board.boss.criminal_score)}`
             : 'No criminal record yet'}
         </p>
-      </Card>
+      </div>
 
-      <Card>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Your standing</p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums">
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Your standing</p>
+        <p class="font-display text-fg mt-1 text-2xl font-semibold tabular-nums">
           {#if board.caller.criminal_score > 0}
             C{board.caller.criminal_level}
           {:else}
             Clean
           {/if}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 font-mono text-xs">
           {#if board.caller.rank}
             Rank #{board.caller.rank} · ${formatAmount(board.caller.criminal_score)}
           {:else}
             No criminal score
           {/if}
         </p>
-      </Card>
+      </div>
 
-      <Card>
-        <p class="text-xs tracking-wide text-slate-400 uppercase">Boss cut</p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums" data-testid="criminals-boss-cut">
+      <div class="p-4">
+        <p class="text-fg-muted text-xs">Boss cut</p>
+        <p
+          class="font-display text-fg mt-1 text-2xl font-semibold tabular-nums"
+          data-testid="criminals-boss-cut"
+        >
           {#if board.caller.is_boss}
             Collector
           {:else}
             {board.boss_cut_percent}%
           {/if}
         </p>
-        <p class="mt-1 text-xs text-slate-400">
+        <p class="text-fg-muted mt-1 text-xs">
           {#if board.caller.is_boss}
             You receive the boss cut
           {:else if board.caller.criminal_score > 0}
@@ -126,7 +125,7 @@
             5%–20% by criminal level
           {/if}
         </p>
-      </Card>
+      </div>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
@@ -139,7 +138,7 @@
             />
           </div>
         {:else}
-          <ul class="mt-3 divide-y divide-slate-800">
+          <ul class="divide-rule mt-3 divide-y">
             {#each board.active_bounties as entry (entry.name)}
               <li
                 class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
@@ -147,10 +146,10 @@
               >
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-sm text-amber-300" aria-label="{entry.stars} stars">
+                    <span class="text-warn text-sm" aria-label="{entry.stars} stars">
                       {formatWantedStars(entry.stars)}
                     </span>
-                    <span class="truncate text-sm font-semibold text-slate-100">
+                    <span class="text-fg truncate text-sm font-semibold">
                       {entry.name}
                     </span>
                     {#if entry.is_self}
@@ -160,14 +159,14 @@
                       {entry.online ? 'Online' : 'Offline'}
                     </StatusBadge>
                   </div>
-                  <p class="mt-0.5 text-xs text-slate-400">
+                  <p class="text-fg-muted mt-0.5 text-xs">
                     {Math.round(entry.wanted_remaining)}s heat remaining
                     {#if entry.origin}
                       · {entry.origin.replaceAll('_', ' ')}
                     {/if}
                   </p>
                 </div>
-                <span class="shrink-0 text-sm font-semibold text-emerald-300 tabular-nums">
+                <span class="text-ok shrink-0 font-mono text-sm font-semibold tabular-nums">
                   {entry.bounty > 0 ? `$${formatAmount(entry.bounty)}` : 'No bounty'}
                 </span>
               </li>
@@ -182,7 +181,7 @@
             <EmptyState message="No criminal records yet." testid="criminal-leaderboard-empty" />
           </div>
         {:else}
-          <ol class="mt-3 divide-y divide-slate-800">
+          <ol class="divide-rule mt-3 divide-y">
             {#each board.leaderboard as row (row.rank + ':' + row.name)}
               <li
                 class="flex items-center justify-between gap-3 py-2.5 text-sm"
@@ -190,25 +189,23 @@
               >
                 <div class="flex min-w-0 items-center gap-2">
                   <span
-                    class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums {row.is_boss
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-slate-800 text-slate-300'}"
+                    class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] font-mono text-xs font-semibold tabular-nums {row.is_boss
+                      ? 'bg-warn-soft text-warn'
+                      : 'bg-panel text-fg-secondary'}"
                   >
                     {row.rank}
                   </span>
-                  <span class="truncate font-medium text-slate-100">{row.name}</span>
+                  <span class="text-fg truncate font-medium">{row.name}</span>
                   {#if row.is_boss}
-                    <StatusBadge tone="warn">BOSS</StatusBadge>
+                    <StatusBadge tone="warn">Boss</StatusBadge>
                   {/if}
                   {#if row.is_self}
                     <StatusBadge tone="info">You</StatusBadge>
                   {/if}
                 </div>
-                <div class="shrink-0 text-right tabular-nums">
-                  <span class="font-medium text-emerald-300"
-                    >${formatAmount(row.criminal_score)}</span
-                  >
-                  <span class="ml-1.5 text-xs text-slate-400">C{row.criminal_level}</span>
+                <div class="shrink-0 text-right font-mono tabular-nums">
+                  <span class="text-ok font-medium">${formatAmount(row.criminal_score)}</span>
+                  <span class="text-fg-muted ml-1.5 text-xs">C{row.criminal_level}</span>
                 </div>
               </li>
             {/each}
@@ -218,7 +215,7 @@
     </div>
 
     <Card title="Wanted risk ladder" label="Wanted trigger risk ladder" testid="risk-ladder-card">
-      <p class="mt-1 text-xs text-slate-400">
+      <p class="text-fg-muted mt-1 text-xs">
         Chance per illicit delivery to trigger a Wanted flag for your current score (with no cop
         within 1km). Criminal score decays with a 7-day half-life after 48h without illicit runs;
         arrests confiscate the issued bounty from it.
@@ -235,18 +232,16 @@
           <tbody>
             {#each board.risk_ladder as tier (tier.pay)}
               <tr data-testid="risk-ladder-row">
-                <td class="font-medium text-slate-100">{tier.label}</td>
-                <td class="text-slate-300 tabular-nums">
+                <td class="text-fg font-medium">{tier.label}</td>
+                <td class="text-fg-secondary tabular-nums">
                   <div class="flex items-center gap-3">
-                    <div class="h-1.5 w-28 overflow-hidden rounded-full bg-slate-800">
+                    <div class="bg-sunk h-1.5 w-28 overflow-hidden rounded-[2px]">
                       <div
-                        class="h-full rounded-full {tier.guaranteed
-                          ? 'bg-rose-500'
-                          : 'bg-amber-400'}"
+                        class="h-full {tier.guaranteed ? 'bg-danger' : 'bg-warn'}"
                         style="width: {Math.min(100, Math.round(tier.chance * 100))}%"
                       ></div>
                     </div>
-                    <span>{tier.guaranteed ? '100%' : `${tier.percent}%`}</span>
+                    <span class="font-mono">{tier.guaranteed ? '100%' : `${tier.percent}%`}</span>
                   </div>
                 </td>
                 <td class="text-right">

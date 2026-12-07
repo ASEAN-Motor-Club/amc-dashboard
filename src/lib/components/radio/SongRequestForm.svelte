@@ -103,14 +103,12 @@
 </script>
 
 <Card title="Request a Song" testid="song-request-card">
-  <p class="mt-1 text-sm text-slate-400">
+  <p class="text-fg-muted mt-1 text-sm">
     Search by title &amp; artist or paste a YouTube link.
     {#if selectedCharacter}
-      Requesting as <span class="font-medium text-slate-200">{selectedCharacter.name}</span>.
+      Requesting as <span class="text-fg font-medium">{selectedCharacter.name}</span>.
     {:else}
-      <span class="text-amber-300"
-        >No character selected — select one in the header to request.</span
-      >
+      <span class="text-warn">No character selected — select one in the header to request.</span>
     {/if}
   </p>
 
@@ -135,22 +133,22 @@
         autocomplete="off"
         placeholder="e.g. Initial D - Deja Vu or https://youtu.be/..."
         data-testid="song-request-input"
-        class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500"
+        class="input-field placeholder:text-fg-muted min-w-0 flex-1 text-sm"
       />
       <button
         type="submit"
         disabled={!canSubmit}
         aria-busy={submitting}
         data-testid="song-request-submit"
-        class="shrink-0 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn-primary shrink-0"
       >
         {submitting ? 'Queueing…' : 'Request Song'}
       </button>
     </div>
 
-    <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="text-fg-muted flex items-center justify-between text-xs">
       <span>Click any Top Liked track below to prefill this field.</span>
-      <span class="tabular-nums">{query.length}/{MAX_QUERY_LENGTH}</span>
+      <span class="font-mono tabular-nums">{query.length}/{MAX_QUERY_LENGTH}</span>
     </div>
 
     {#if clientError}
@@ -165,7 +163,7 @@
           : 'song-request-success'}
         class={serverFeedback.kind === 'error'
           ? 'state-error'
-          : 'rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200'}
+          : 'border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm'}
       >
         {serverFeedback.text}
       </p>

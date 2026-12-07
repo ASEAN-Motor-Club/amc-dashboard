@@ -25,7 +25,7 @@
 <div role="alert" data-testid="fetch-error" class="state-error">
   <span>{message()}</span>
   {#if state === 'unauthorized'}
-    <a href="/auth/login" data-sveltekit-reload class="ml-2 underline hover:text-white">
+    <a href="/auth/login" data-sveltekit-reload class="hover:text-fg ml-2 underline">
       Sign in again
     </a>
   {/if}

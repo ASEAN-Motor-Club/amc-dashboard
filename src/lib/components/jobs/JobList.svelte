@@ -15,7 +15,7 @@
 </script>
 
 <section aria-label="Active jobs" class="space-y-4">
-  <h2 class="text-lg font-semibold">Active jobs (server-wide)</h2>
+  <h2 class="font-display text-fg text-lg font-semibold">Active jobs (server-wide)</h2>
   {#if active.length === 0}
     <EmptyState testid="jobs-empty" message="No active jobs." />
   {:else}
@@ -24,18 +24,20 @@
       {@const route = routeSummary(job.source_points, job.destination_points)}
       <article data-testid="active-job" class="card">
         <div class="flex flex-wrap items-baseline justify-between gap-3">
-          <h3 class="font-medium">{jobTitle}</h3>
-          <div class="flex flex-wrap items-baseline gap-2 text-xs text-slate-400">
+          <h3 class="font-display text-fg font-medium">{jobTitle}</h3>
+          <div
+            class="text-fg-muted flex flex-wrap items-baseline gap-2 font-mono text-xs tabular-nums"
+          >
             <span>×{job.bonus_multiplier} bonus</span>
             <span aria-hidden="true">·</span>
             <span>{formatCountdown(job.expired_at)}</span>
           </div>
         </div>
         {#if job.description}
-          <p class="mt-1 text-sm text-slate-300">{job.description}</p>
+          <p class="text-fg-secondary mt-1 text-sm">{job.description}</p>
         {/if}
         {#if job.cargos.length > 0 || route}
-          <p class="mt-1.5 text-xs text-slate-400">
+          <p class="text-fg-muted mt-1.5 text-xs">
             {#if job.cargos.length > 0}
               <span>{job.cargos.join(', ')}</span>
             {/if}
@@ -47,10 +49,10 @@
             {/if}
           </p>
         {/if}
-        <div class="mt-3 h-2 rounded bg-slate-800">
+        <div class="bg-sunk mt-3 h-2 rounded-[2px]">
           <div
             data-testid="job-progress"
-            class="h-2 rounded bg-sky-500"
+            class="bg-accent h-2 rounded-[2px]"
             style={`width:${progressPercent(job.quantity_fulfilled, job.quantity_requested)}%`}
             role="progressbar"
             aria-label={`Progress for ${jobTitle}`}
@@ -59,7 +61,7 @@
             aria-valuemax={job.quantity_requested}
           ></div>
         </div>
-        <p class="mt-2 text-sm text-slate-400">
+        <p class="text-fg-muted mt-2 font-mono text-sm tabular-nums">
           {formatAmount(job.quantity_fulfilled)} / {formatAmount(job.quantity_requested)} delivered ·
           {formatAmount(job.completion_bonus)} completion bonus
         </p>
@@ -69,7 +71,7 @@
 </section>
 
 <section aria-label="Your job history" class="mt-8 space-y-4">
-  <h2 class="text-lg font-semibold">Your history</h2>
+  <h2 class="font-display text-fg text-lg font-semibold">Your history</h2>
   {#if history.length === 0}
     <EmptyState testid="history-empty" message="No contributions yet." />
   {:else}
@@ -87,10 +89,12 @@
         {#each history as row (row.id)}
           <tr data-testid="history-row">
             <td>{row.name ?? `Job ${row.id}`}</td>
-            <td>{formatDate(row.latest_timestamp)}</td>
-            <td class="tabular-nums">{formatAmount(row.fulfilled)}</td>
-            <td class="tabular-nums">{formatAmount(row.payment)}</td>
-            <td class="tabular-nums">{formatAmount(row.subsidy)}</td>
+            <td class="text-fg-secondary font-mono tabular-nums"
+              >{formatDate(row.latest_timestamp)}</td
+            >
+            <td class="font-mono tabular-nums">{formatAmount(row.fulfilled)}</td>
+            <td class="font-mono tabular-nums">{formatAmount(row.payment)}</td>
+            <td class="font-mono tabular-nums">{formatAmount(row.subsidy)}</td>
           </tr>
         {/each}
       </tbody>

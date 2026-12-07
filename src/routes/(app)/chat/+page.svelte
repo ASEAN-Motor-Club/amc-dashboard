@@ -286,11 +286,11 @@
     <PageHeader title="Chat" description="Public in-game chat, translated into your language." />
     {#if data.chat.state === 'ok'}
       <div class="flex items-center gap-2 pb-1">
-        <label for="chat-language" class="text-sm text-slate-400">Language</label>
+        <label for="chat-language" class="text-fg-muted text-sm">Language</label>
         <select
           id="chat-language"
           data-testid="chat-language"
-          class="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100"
+          class="input-select text-sm"
           value={languageState.selected}
           onchange={onLanguageChange}
           disabled={languageState.saving}
@@ -301,7 +301,7 @@
           {/each}
         </select>
         {#if languageState.saving}
-          <span class="text-xs text-slate-400" role="status">Saving…</span>
+          <span class="text-fg-muted text-xs" role="status">Saving…</span>
         {/if}
       </div>
     {/if}
@@ -322,16 +322,16 @@
   {:else}
     <div class="flex flex-wrap items-center justify-between gap-2">
       <p
-        class="flex items-center gap-2 text-sm text-slate-400"
+        class="text-fg-muted flex items-center gap-2 text-sm"
         data-testid="chat-status"
         role="status"
       >
         <span
           class="inline-block h-2 w-2 rounded-full {status === 'live'
-            ? 'bg-emerald-400'
+            ? 'bg-ok'
             : status === 'connecting'
-              ? 'bg-amber-400'
-              : 'bg-slate-600'}"
+              ? 'bg-warn'
+              : 'bg-rule-strong'}"
           aria-hidden="true"
         ></span>
         {#if status === 'live'}
@@ -347,7 +347,7 @@
           type="button"
           data-testid="chat-reconnect"
           onclick={reconnectStream}
-          class="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
+          class="btn-secondary px-2.5 py-1 text-xs"
         >
           Reconnect
         </button>
@@ -369,7 +369,7 @@
             type="button"
             data-testid="chat-jump-latest"
             onclick={jumpToLatest}
-            class="rounded-md border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-200 hover:bg-slate-800"
+            class="btn-secondary px-3 py-1 text-xs"
           >
             Jump to latest
           </button>
@@ -387,7 +387,7 @@
         void send();
       }}
     >
-      <label for="chat-input" class="block text-sm font-medium text-slate-300">Message</label>
+      <label for="chat-input" class="text-fg-secondary block text-sm font-medium">Message</label>
       <div class="flex flex-wrap items-start gap-2">
         <input
           id="chat-input"
@@ -401,14 +401,14 @@
           enterkeyhint="send"
           placeholder={composerPlaceholder(languageState.selected)}
           aria-describedby="chat-counter chat-sends-as"
-          class="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+          class="input-field min-w-0 flex-1 text-sm"
         />
         <button
           type="submit"
           data-testid="chat-send"
           disabled={gate !== null}
           aria-busy={sending}
-          class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+          class="btn-primary"
         >
           {sending ? 'Sending…' : 'Send'}
         </button>
@@ -418,7 +418,7 @@
         <span
           id="chat-sends-as"
           data-testid="chat-sends-as"
-          class="text-slate-400"
+          class="text-fg-muted"
           aria-live="polite"
         >
           {sendsAs ?? ''}
@@ -427,43 +427,40 @@
           id="chat-counter"
           data-testid="chat-counter"
           aria-live="polite"
-          class="tabular-nums {draft.length > MAX_CHAT_LENGTH ? 'text-rose-300' : 'text-slate-400'}"
+          class="font-mono tabular-nums {draft.length > MAX_CHAT_LENGTH
+            ? 'text-danger'
+            : 'text-fg-muted'}"
         >
           {draft.length}/{MAX_CHAT_LENGTH}
         </span>
       </div>
 
       {#if commandHint}
-        <p id="chat-hint" class="text-xs text-amber-300" data-testid="chat-command-hint">
+        <p id="chat-hint" class="text-warn text-xs" data-testid="chat-command-hint">
           Commands are not available here; use the in-game chat.
         </p>
       {/if}
 
       {#if blockMessage && gate !== 'command' && gate !== 'empty'}
-        <p id="chat-reason" class="text-xs text-slate-400" data-testid="chat-reason">
+        <p id="chat-reason" class="text-fg-muted text-xs" data-testid="chat-reason">
           {blockMessage}
         </p>
       {/if}
 
       {#if previewState.status === 'error'}
-        <p class="text-xs text-slate-400" data-testid="chat-preview-error">
+        <p class="text-fg-muted text-xs" data-testid="chat-preview-error">
           Translation preview unavailable — your message will still be sent.
         </p>
       {/if}
 
       {#if sendError}
-        <p
-          class="text-sm text-rose-300"
-          role="alert"
-          aria-live="assertive"
-          data-testid="chat-error"
-        >
+        <p class="text-danger text-sm" role="alert" aria-live="assertive" data-testid="chat-error">
           {sendError}
         </p>
       {/if}
 
       {#if announceNote}
-        <p class="text-xs text-slate-400" role="status" data-testid="chat-announce-note">
+        <p class="text-fg-muted text-xs" role="status" data-testid="chat-announce-note">
           {announceNote}
         </p>
       {/if}

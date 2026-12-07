@@ -73,32 +73,32 @@
 <div class="space-y-4" data-testid="event-control-panel">
   <div class="grid gap-4 lg:grid-cols-2">
     <Card title="1. Setup & Track Confirmation" testid="control-card-setup">
-      <div class="space-y-3 text-xs text-slate-300">
-        <dl class="grid grid-cols-2 gap-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+      <div class="text-fg-secondary space-y-3 text-xs">
+        <dl class="border-rule-strong bg-panel grid grid-cols-2 gap-3 border-l-2 p-3">
           <div>
-            <dt class="text-slate-400">Track</dt>
-            <dd class="font-medium text-slate-100">
+            <dt class="text-fg-muted">Track</dt>
+            <dd class="text-fg font-medium">
               {detail.race_setup?.track_name ?? 'Custom route'}
             </dd>
           </div>
           <div>
-            <dt class="text-slate-400">Format</dt>
-            <dd class="font-medium text-slate-100 tabular-nums">
+            <dt class="text-fg-muted">Format</dt>
+            <dd class="text-fg font-mono font-medium tabular-nums">
               {detail.race_setup?.num_laps ?? 0} laps · {detail.race_setup?.num_sections ?? 0} sections
             </dd>
           </div>
           {#if detail.race_setup?.max_hp}
             <div>
-              <dt class="text-slate-400">Power Cap</dt>
-              <dd class="font-medium text-amber-200 tabular-nums">{detail.race_setup.max_hp} HP</dd>
+              <dt class="text-fg-muted">Power cap</dt>
+              <dd class="text-warn font-mono font-medium tabular-nums">
+                {detail.race_setup.max_hp} HP
+              </dd>
             </div>
           {/if}
           <div>
-            <dt class="text-slate-400">Race Legality</dt>
-            <dd
-              class="font-semibold {legality === 'illegal' ? 'text-rose-300' : 'text-emerald-300'}"
-            >
-              {legality.toUpperCase()}
+            <dt class="text-fg-muted">Race legality</dt>
+            <dd class="font-semibold {legality === 'illegal' ? 'text-danger' : 'text-ok'}">
+              {legality === 'illegal' ? 'Illegal' : 'Legal'}
             </dd>
           </div>
         </dl>
@@ -109,7 +109,7 @@
             data-testid="control-setup-btn"
             disabled={isBusy}
             onclick={() => (setupModalOpen = true)}
-            class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-sky-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-primary text-xs"
           >
             {busyAction === 'setup' ? 'Setting up…' : 'Confirm & Setup Event'}
           </button>
@@ -119,10 +119,10 @@
             data-testid="control-legality-btn"
             disabled={isBusy}
             onclick={() => (legalityModalOpen = true)}
-            class="rounded-md border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 {legality ===
+            class="rounded-[2px] border px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 {legality ===
             'illegal'
-              ? 'border-emerald-700 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-900/60'
-              : 'border-rose-700 bg-rose-950/60 text-rose-200 hover:bg-rose-900/60'}"
+              ? 'border-ok-line bg-ok-soft text-ok hover:bg-hover'
+              : 'border-danger-line bg-danger-soft text-danger hover:bg-hover'}"
           >
             {legality === 'illegal' ? 'Mark as Legal' : 'Mark as Illegal'}
           </button>
@@ -131,20 +131,20 @@
     </Card>
 
     <Card title="2. Starting Grid" testid="control-card-grid">
-      <div class="space-y-3 text-xs text-slate-300">
-        <p class="text-slate-400">
+      <div class="text-fg-secondary space-y-3 text-xs">
+        <p class="text-fg-muted">
           Arrange joined drivers onto road-aligned starting grid slots. Optionally seed grid order
-          from a previous finished event ID or <span class="font-mono text-slate-200">last</span>.
+          from a previous finished event ID or <span class="text-fg font-mono">last</span>.
         </p>
         <div class="flex flex-wrap items-end gap-2">
           <label class="flex-1 space-y-1">
-            <span class="block text-slate-400">Previous Event ID (optional)</span>
+            <span class="text-fg-muted block">Previous event ID (optional)</span>
             <input
               type="text"
               data-testid="control-grid-event-input"
               bind:value={gridEventId}
               placeholder="e.g. 225 or last"
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-600"
+              class="input-field placeholder:text-fg-muted w-full font-mono text-xs"
             />
           </label>
           <button
@@ -152,7 +152,7 @@
             data-testid="control-grid-btn"
             disabled={isBusy}
             onclick={() => (gridModalOpen = true)}
-            class="rounded-md bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-indigo-950 hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-primary text-xs"
           >
             {busyAction === 'grid' ? 'Gridding…' : 'Auto Grid'}
           </button>
@@ -161,16 +161,16 @@
     </Card>
 
     <Card title="3. Countdown Start" testid="control-card-countdown">
-      <div class="space-y-3 text-xs text-slate-300">
+      <div class="text-fg-secondary space-y-3 text-xs">
         <div class="flex flex-wrap items-center gap-2">
           {#each [3, 5, 10, 15, 30] as preset (preset)}
             <button
               type="button"
               onclick={() => (countdownSeconds = preset)}
-              class="rounded border px-2 py-1 text-[11px] tabular-nums transition {countdownSeconds ===
+              class="rounded-[2px] border px-2 py-1 font-mono text-[11px] tabular-nums transition {countdownSeconds ===
               preset
-                ? 'border-sky-500 bg-sky-500/20 text-sky-200'
-                : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'}"
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
             >
               {preset}s
             </button>
@@ -178,7 +178,7 @@
         </div>
         <div class="flex flex-wrap items-end gap-2">
           <label class="flex-1 space-y-1">
-            <span class="block text-slate-400">Countdown duration (3–30 s)</span>
+            <span class="text-fg-muted block">Countdown duration (3–30 s)</span>
             <input
               type="number"
               min="3"
@@ -186,7 +186,7 @@
               step="1"
               data-testid="control-countdown-input"
               bind:value={countdownSeconds}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 tabular-nums"
+              class="input-field w-full font-mono text-xs tabular-nums"
             />
           </label>
           <button
@@ -194,7 +194,7 @@
             data-testid="control-countdown-btn"
             disabled={isBusy || !countdownValid}
             onclick={() => void onControl('countdown', { countdown_seconds: countdownSeconds })}
-            class="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-primary text-xs"
           >
             {busyAction === 'countdown' ? 'Starting…' : `Start ${countdownSeconds}s Countdown`}
           </button>
@@ -203,16 +203,16 @@
     </Card>
 
     <Card title="4. Staggered Start" testid="control-card-staggered">
-      <div class="space-y-3 text-xs text-slate-300">
+      <div class="text-fg-secondary space-y-3 text-xs">
         <div class="flex flex-wrap items-center gap-2">
           {#each [5, 10, 20, 30, 60] as preset (preset)}
             <button
               type="button"
               onclick={() => (staggerDelaySeconds = preset)}
-              class="rounded border px-2 py-1 text-[11px] tabular-nums transition {staggerDelaySeconds ===
+              class="rounded-[2px] border px-2 py-1 font-mono text-[11px] tabular-nums transition {staggerDelaySeconds ===
               preset
-                ? 'border-amber-500 bg-amber-500/20 text-amber-200'
-                : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'}"
+                ? 'border-warn-line bg-warn-soft text-warn'
+                : 'border-rule bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
             >
               {preset}s
             </button>
@@ -220,7 +220,7 @@
         </div>
         <div class="flex flex-wrap items-end gap-2">
           <label class="flex-1 space-y-1">
-            <span class="block text-slate-400">Release interval per driver (1–60 s)</span>
+            <span class="text-fg-muted block">Release interval per driver (1–60 s)</span>
             <input
               type="number"
               min="1"
@@ -228,7 +228,7 @@
               step="1"
               data-testid="control-stagger-input"
               bind:value={staggerDelaySeconds}
-              class="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 tabular-nums"
+              class="input-field w-full font-mono text-xs tabular-nums"
             />
           </label>
           <button
@@ -236,7 +236,7 @@
             data-testid="control-stagger-btn"
             disabled={isBusy || !staggerValid}
             onclick={() => (staggerModalOpen = true)}
-            class="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn-danger text-xs"
           >
             {busyAction === 'staggered' ? 'Launching…' : 'Launch Staggered Start'}
           </button>
@@ -249,9 +249,9 @@
     <p
       role={feedback.ok ? 'status' : 'alert'}
       data-testid="control-feedback"
-      class="rounded-lg border px-3 py-2 text-xs {feedback.ok
-        ? 'border-emerald-800 bg-emerald-950/50 text-emerald-200'
-        : 'border-rose-800 bg-rose-950/50 text-rose-200'}"
+      class="border-l-2 px-3.5 py-2.5 text-xs {feedback.ok
+        ? 'border-ok bg-ok-soft text-ok'
+        : 'border-danger bg-danger-soft text-danger'}"
     >
       {feedback.message}
     </p>
@@ -292,7 +292,7 @@
 
 <ConfirmModal
   bind:open={legalityModalOpen}
-  title={nextLegality === 'illegal' ? 'Mark event as ILLEGAL?' : 'Mark event as LEGAL?'}
+  title={nextLegality === 'illegal' ? 'Mark event as illegal?' : 'Mark event as legal?'}
   description={nextLegality === 'illegal'
     ? 'Illegal races enforce start-line disqualification, the 60-second police broadcast, and race Wanted stars.'
     : 'Legal races remove underground criminal enforcement and Wanted stars.'}
@@ -301,11 +301,11 @@
   busy={busyAction === 'legality'}
   onConfirm={confirmLegality}
 >
-  <label class="flex items-center gap-2 text-xs text-slate-300">
+  <label class="text-fg-secondary flex items-center gap-2 text-xs">
     <input
       type="checkbox"
       bind:checked={announceLegality}
-      class="h-4 w-4 rounded border-slate-700 bg-slate-950 text-sky-500"
+      class="border-rule-strong bg-sunk accent-accent h-4 w-4 rounded-[2px] border"
     />
     Announce legality change in in-game chat
   </label>

@@ -34,17 +34,16 @@
 
 <section aria-label="Bank ledger" class="card">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2 class="text-lg font-semibold">Recent ledger</h2>
-    <nav aria-label="Ledger direction" class="flex flex-wrap gap-2 text-xs">
+    <h2 class="card-title mb-0">Recent ledger</h2>
+    <nav aria-label="Ledger direction" class="flex flex-wrap gap-1.5 text-xs">
       {#each directions as option (option)}
         <a
           href={href(1, option)}
           data-testid={`ledger-direction-${option}`}
           aria-current={option === direction ? 'page' : undefined}
-          class="rounded-md border border-slate-700 px-2.5 py-1 font-medium capitalize {option ===
-          direction
-            ? 'bg-slate-700 text-slate-50'
-            : 'text-slate-300 hover:bg-slate-800'}"
+          class="rounded-[2px] px-2.5 py-1 font-medium capitalize transition {option === direction
+            ? 'bg-accent text-on-accent'
+            : 'bg-panel text-fg-secondary hover:bg-hover hover:text-fg'}"
         >
           {option}
         </a>
@@ -73,24 +72,28 @@
       </thead>
       <tbody>
         {#each items as item (item.id)}
-          <tr data-testid="ledger-row" class="border-t border-slate-800">
-            <td class="py-2 pr-4 whitespace-nowrap text-slate-300">{formatDate(item.date)}</td>
-            <td class="py-2 pr-4 whitespace-nowrap text-slate-400">
+          <tr data-testid="ledger-row" class="border-rule border-t">
+            <td class="text-fg-secondary py-2 pr-4 whitespace-nowrap">{formatDate(item.date)}</td>
+            <td class="text-fg-muted py-2 pr-4 font-mono whitespace-nowrap">
               {formatDate(item.created_at, true)}
             </td>
-            <td class="py-2 pr-4 text-slate-400 tabular-nums">{item.id}</td>
-            <td class="py-2 pr-4 text-slate-300 tabular-nums">{item.journal_id}</td>
+            <td class="text-fg-muted py-2 pr-4 font-mono tabular-nums">{item.id}</td>
+            <td class="text-fg-secondary py-2 pr-4 font-mono tabular-nums">{item.journal_id}</td>
             <td class="py-2 pr-4">{item.description}</td>
-            <td class="py-2 pr-4 text-right tabular-nums">{formatAmount(Number(item.debit))}</td>
-            <td class="py-2 pr-4 text-right tabular-nums">{formatAmount(Number(item.credit))}</td>
+            <td class="py-2 pr-4 text-right font-mono tabular-nums">
+              {formatAmount(Number(item.debit))}
+            </td>
+            <td class="py-2 pr-4 text-right font-mono tabular-nums">
+              {formatAmount(Number(item.credit))}
+            </td>
             <td
-              class="py-2 pr-4 text-right font-medium tabular-nums {item.amount < 0
-                ? 'text-rose-300'
-                : 'text-emerald-300'}"
+              class="py-2 pr-4 text-right font-mono font-medium tabular-nums {item.amount < 0
+                ? 'text-danger'
+                : 'text-ok'}"
             >
               {formatSignedAmount(item.amount)}
             </td>
-            <td class="py-2 text-right text-slate-300">{item.account_name}</td>
+            <td class="text-fg-secondary py-2 text-right">{item.account_name}</td>
           </tr>
         {/each}
       </tbody>
@@ -102,15 +105,15 @@
   {/if}
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-    <span data-testid="ledger-position" class="text-slate-400 tabular-nums">
+    <span data-testid="ledger-position" class="text-fg-muted font-mono tabular-nums">
       {start}–{end} of {total}
     </span>
-    <div class="flex gap-3">
+    <div class="flex gap-2">
       {#if page > 1}
         <a
           href={href(page - 1, direction)}
           data-testid="ledger-prev"
-          class="rounded-md border border-slate-700 px-3 py-1 text-slate-200 hover:bg-slate-800"
+          class="btn-secondary px-3 py-1 text-xs"
         >
           Prev
         </a>
@@ -118,7 +121,7 @@
         <span
           data-testid="ledger-prev"
           aria-disabled="true"
-          class="rounded-md px-3 py-1 text-slate-600"
+          class="text-fg-muted inline-flex items-center px-3 py-1 text-xs opacity-50"
         >
           Prev
         </span>
@@ -127,7 +130,7 @@
         <a
           href={href(page + 1, direction)}
           data-testid="ledger-next"
-          class="rounded-md border border-slate-700 px-3 py-1 text-slate-200 hover:bg-slate-800"
+          class="btn-secondary px-3 py-1 text-xs"
         >
           Next
         </a>

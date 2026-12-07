@@ -1,6 +1,7 @@
 import { presenceEndpoints } from '$lib/api/endpoints';
 import type { PresenceResponse } from '$lib/api/types';
 import { LOCALE_COOKIE, normalizeLocale } from '$lib/i18n';
+import { normalizeTheme, THEME_COOKIE } from '$lib/theme/themes';
 import { dashboardFetch } from '$lib/server/api';
 import {
   CHARACTER_COOKIE,
@@ -32,6 +33,7 @@ function redirectToLogin(url: URL): never {
 
 export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
   const locale = normalizeLocale(cookies.get(LOCALE_COOKIE));
+  const theme = normalizeTheme(cookies.get(THEME_COOKIE));
   const authFailed = url.searchParams.get('auth') === 'failed';
   if (!locals.session || (authFailed && url.pathname === '/')) {
     // `/` doubles as the public landing page; every other app route requires
@@ -44,6 +46,7 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
         capabilities: null,
         presence: null,
         locale,
+        theme,
       };
     }
     redirectToLogin(url);
@@ -61,6 +64,7 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
         capabilities: null,
         presence: null,
         locale,
+        theme,
       };
     }
     redirectToLogin(url);
@@ -139,5 +143,6 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
     capabilities,
     presence,
     locale,
+    theme,
   };
 };

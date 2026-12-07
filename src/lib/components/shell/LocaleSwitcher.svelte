@@ -73,7 +73,7 @@
     disabled={pending}
     aria-busy={pending}
     onchange={handleChange}
-    class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 transition hover:border-slate-600 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+    class="input-select text-xs"
   >
     {#each LOCALE_OPTIONS as option (option.code)}
       <option value={option.code} data-testid={`locale-option-${option.code}`}>

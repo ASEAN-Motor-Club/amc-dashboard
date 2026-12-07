@@ -80,7 +80,7 @@
 
     <div class="flex items-center gap-3">
       {#if disableLocked}
-        <span data-testid="rp-cooldown-note" class="text-xs text-amber-300 tabular-nums">
+        <span data-testid="rp-cooldown-note" class="text-warn font-mono text-xs tabular-nums">
           RP unlock in {status.rp_cooldown_remaining_minutes}m
         </span>
       {/if}
@@ -89,7 +89,7 @@
         data-testid="rp-mode-trigger"
         disabled={submitting || disableLocked}
         onclick={() => (confirmOpen = true)}
-        class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn-secondary px-3 py-1.5 text-xs font-semibold"
       >
         {status.rp_mode ? 'Disable RP Mode' : 'Enable RP Mode'}
       </button>
@@ -107,7 +107,7 @@
     <p
       role="status"
       data-testid="rp-mode-success"
-      class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+      class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
     >
       RP Mode {form?.rp_mode ? 'enabled' : 'disabled'}.
     </p>
@@ -132,16 +132,16 @@
     onConfirm={submitToggle}
   >
     {#if nextEnabled}
-      <p class="text-slate-300">RP mode enforces realistic driving rules for at least 1 hour:</p>
-      <ul class="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-400">
+      <p class="text-fg-secondary">RP mode enforces realistic driving rules for at least 1 hour:</p>
+      <ul class="text-fg-muted mt-2 list-disc space-y-1 pl-5 text-xs">
         <li>On-call refuel, roadside recovery, teleporting, and autopilot are disabled.</li>
         <li>Your currently spawned personal vehicles will be despawned.</li>
         <li>
-          The <span class="font-semibold text-slate-200">[R]</span> tag will be added to your name.
+          The <span class="text-fg font-mono font-semibold">[R]</span> tag will be added to your name.
         </li>
       </ul>
     {:else}
-      <p class="text-slate-300">
+      <p class="text-fg-secondary">
         Disable RP mode and restore standard roadside recovery, teleport, and on-call refuel access?
       </p>
     {/if}

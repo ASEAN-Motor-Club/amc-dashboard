@@ -33,7 +33,7 @@
       />
     </div>
   {:else}
-    <ul class="mt-3 divide-y divide-slate-800/80" data-testid="request-history-list">
+    <ul class="divide-rule mt-3 divide-y" data-testid="request-history-list">
       {#each requests as item, index (`${item.id ?? 'row'}-${index}-${item.song_title}`)}
         {@const href = safeUrl(item.song_url)}
         {@const ago = formatTimestamp(item.requested_at)}
@@ -44,17 +44,17 @@
                 {href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block truncate text-sm font-medium text-slate-100 hover:text-sky-300"
+                class="text-fg hover:text-accent block truncate text-sm font-medium"
                 title={item.song_title}
               >
                 {item.song_title}
               </a>
             {:else}
-              <p class="truncate text-sm font-medium text-slate-100" title={item.song_title}>
+              <p class="text-fg truncate text-sm font-medium" title={item.song_title}>
                 {item.song_title}
               </p>
             {/if}
-            <p class="mt-0.5 text-xs text-slate-400">
+            <p class="text-fg-muted mt-0.5 text-xs">
               {item.requester_name || 'Listener'}
               {#if ago}
                 <span aria-hidden="true">·</span> {ago}

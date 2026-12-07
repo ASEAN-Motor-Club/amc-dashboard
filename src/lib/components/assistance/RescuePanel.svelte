@@ -81,7 +81,7 @@
       use:enhance={onCreateSubmit}
     >
       <div>
-        <label for="rescue-message" class="block text-sm text-slate-300">
+        <label for="rescue-message" class="text-fg-secondary block text-sm">
           Situation note (optional)
         </label>
         <input
@@ -93,7 +93,7 @@
           placeholder="e.g. Flipped truck near Hallim coast, need winch"
           bind:value={message}
           disabled={!online || submittingCreate}
-          class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 disabled:opacity-60"
+          class="input-field placeholder:text-fg-muted mt-1 w-full text-sm"
         />
       </div>
 
@@ -103,17 +103,20 @@
           data-testid="rescue-request-submit"
           disabled={createDisabled}
           aria-busy={submittingCreate}
-          class="rounded-md bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+          class="btn-primary"
         >
           {submittingCreate ? 'Sending…' : 'Request Rescue'}
         </button>
 
         {#if !online}
-          <span data-testid="rescue-offline-note" class="text-xs text-amber-300">
+          <span data-testid="rescue-offline-note" class="text-warn text-xs">
             Join the game server to call for rescue.
           </span>
         {:else if effectiveCooldown > 0}
-          <span data-testid="rescue-cooldown-timer" class="text-xs text-slate-300 tabular-nums">
+          <span
+            data-testid="rescue-cooldown-timer"
+            class="text-fg-secondary font-mono text-xs tabular-nums"
+          >
             Cooldown: {formatSecondsCountdown(effectiveCooldown)}
           </span>
         {/if}
@@ -128,7 +131,7 @@
       <p
         role="status"
         data-testid="rescue-created-banner"
-        class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
       >
         Rescue request #{form.rescue_id} sent to online rescuers.
       </p>
@@ -136,26 +139,29 @@
       <p
         role="status"
         data-testid="rescue-responded-banner"
-        class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+        class="border-ok bg-ok-soft text-ok border-l-2 px-4 py-3 text-sm"
       >
         You are now responding to rescue #{form.rescue_id}. Use /tp in-game to assist.
       </p>
     {/if}
 
-    <div class="space-y-2.5">
-      <h3 class="text-sm font-semibold text-slate-200">Open Rescue Board</h3>
+    <div class="border-rule space-y-2.5 border-t pt-4">
+      <h3 class="text-fg text-sm font-semibold">Open Rescue Board</h3>
       {#if openRescues.length === 0}
         <EmptyState testid="rescue-board-empty" message="No open rescue requests right now." />
       {:else}
-        <ul data-testid="rescue-board-list" class="space-y-3">
+        <ul data-testid="rescue-board-list" class="space-y-2.5">
           {#each openRescues as item (item.id)}
             <li
               data-testid="rescue-board-item"
-              class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 p-3.5"
+              class="flex flex-wrap items-center justify-between gap-3 border-l-2 {item.responder_count >
+              0
+                ? 'border-ok'
+                : 'border-warn'} bg-panel p-4"
             >
               <div class="min-w-0 space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-medium text-slate-100">{item.character_name}</span>
+                  <span class="text-fg font-medium">{item.character_name}</span>
                   <StatusBadge
                     tone={item.responder_count > 0 ? 'ok' : 'warn'}
                     label={`${item.responder_count} responder${item.responder_count === 1 ? '' : 's'}`}
@@ -164,10 +170,10 @@
                     <StatusBadge tone="info" label="You responded" />
                   {/if}
                 </div>
-                <p class="text-sm text-slate-300">
+                <p class="text-fg-secondary text-sm">
                   {item.message || 'No additional notes provided.'}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-fg-muted text-xs">
                   Requested {formatDate(item.timestamp, true)}
                 </p>
               </div>
@@ -181,7 +187,7 @@
                     item.is_own ||
                     item.responded_by_me ||
                     respondingId === item.id}
-                  class="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+                  class="btn-primary px-3 py-1.5 text-xs"
                 >
                   {#if item.is_own}
                     Your request

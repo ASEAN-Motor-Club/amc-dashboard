@@ -32,15 +32,15 @@
     <li class="card" data-testid="chat-message" data-own={message.own ? 'true' : undefined}>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <span class="flex items-baseline gap-2">
-          <span class="font-medium text-slate-100">{message.character_name}</span>
+          <span class="text-fg font-medium">{message.character_name}</span>
           {#if message.own}
             <span class="badge text-xs" data-testid="chat-own">you</span>
           {/if}
           {#if message.pending}
-            <span class="text-xs text-slate-400" role="status">Sending…</span>
+            <span class="text-fg-muted text-xs" role="status">Sending…</span>
           {/if}
         </span>
-        <time class="text-xs text-slate-400" datetime={message.timestamp}>
+        <time class="text-fg-muted font-mono text-xs" datetime={message.timestamp}>
           {formatDate(message.timestamp, true)}
         </time>
       </div>
@@ -48,20 +48,20 @@
       {#if message.own}
         <!-- Your own line: the original-language text you typed stays the
              primary line, with the English that actually went out below it. -->
-        <p class="mt-1 break-words text-slate-200">{message.text}</p>
+        <p class="text-fg-secondary mt-1 break-words">{message.text}</p>
         {#if translated}
-          <p class="mt-1 text-sm break-words text-slate-300" data-testid="chat-sent-as">
+          <p class="text-fg-muted mt-1 text-sm break-words" data-testid="chat-sent-as">
             <span class="sr-only">Sent as: </span>
             <span lang="en">{message.translated_text}</span>
           </p>
         {/if}
       {:else if translated && !expanded[key]}
-        <p class="mt-1 break-words text-slate-200">
+        <p class="text-fg-secondary mt-1 break-words">
           <span class="sr-only">Translation: </span>
           <span lang={targetLanguage}>{message.translated_text}</span>
         </p>
       {:else}
-        <p class="mt-1 break-words text-slate-200">
+        <p class="text-fg-secondary mt-1 break-words">
           {#if translated}
             <span class="sr-only">Original: </span>
           {/if}
@@ -74,7 +74,7 @@
       {#if translated && !message.own}
         <button
           type="button"
-          class="mt-1 text-xs text-slate-400 underline-offset-2 hover:text-slate-200 hover:underline"
+          class="text-fg-muted hover:text-fg mt-1 text-xs underline-offset-2 hover:underline"
           aria-expanded={expanded[key] ?? false}
           data-testid="chat-original-toggle"
           onclick={() => toggle(message)}

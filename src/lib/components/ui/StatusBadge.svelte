@@ -4,11 +4,11 @@
   export type StatusTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info';
 
   const TONE_CLASSES: Record<StatusTone, string> = {
-    neutral: 'border-slate-700 bg-slate-800/80 text-slate-200',
-    ok: 'border-emerald-800 bg-emerald-950/70 text-emerald-200',
-    warn: 'border-amber-800 bg-amber-950/70 text-amber-200',
-    danger: 'border-rose-800 bg-rose-950/70 text-rose-200',
-    info: 'border-sky-800 bg-sky-950/70 text-sky-200',
+    neutral: 'border-l-rule-strong bg-panel text-fg-secondary',
+    ok: 'border-l-ok bg-ok-soft text-ok',
+    warn: 'border-l-warn bg-warn-soft text-warn',
+    danger: 'border-l-danger bg-danger-soft text-danger',
+    info: 'border-l-info bg-info-soft text-info',
   };
 
   let {
@@ -28,7 +28,7 @@
 
 <span
   data-testid={testid}
-  class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium {TONE_CLASSES[
+  class="inline-flex items-center gap-1.5 rounded-[2px] border-l-2 px-2 py-0.5 text-xs font-medium {TONE_CLASSES[
     tone
   ]} {className}"
 >

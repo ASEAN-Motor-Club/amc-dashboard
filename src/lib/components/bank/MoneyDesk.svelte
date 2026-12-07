@@ -254,8 +254,8 @@
 <Card testid="money-desk" label="Money Desk">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h2 class="card-title">Money Desk</h2>
-      <p class="mt-0.5 text-xs text-slate-400">
+      <h2 class="card-title mb-0">Money desk</h2>
+      <p class="text-fg-muted mt-0.5 text-xs">
         Withdrawals, loans, treasury donations, vouchers, and burns.
       </p>
     </div>
@@ -275,9 +275,9 @@
       <WithdrawalForm balance={bank.balance} {attemptId} {presence} {form} />
     {:else if activeTab === 'loan' || activeTab === 'donate' || activeTab === 'burn'}
       {@const kind = activeTab as MoneyActionKind}
-      <div class="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+      <div class="bg-panel space-y-4 p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-lg font-semibold capitalize">
+          <h3 class="font-display text-fg text-lg font-semibold">
             {kind === 'loan'
               ? 'Take a Loan'
               : kind === 'donate'
@@ -291,40 +291,42 @@
         </div>
 
         {#if kind === 'loan'}
-          <div class="grid gap-2 text-sm text-slate-300 sm:grid-cols-3">
+          <div class="text-fg-secondary grid gap-2 text-sm sm:grid-cols-3">
             <p>
               Available headroom:
-              <span class="font-semibold text-slate-100 tabular-nums">
+              <span class="text-fg font-mono font-semibold tabular-nums">
                 {formatAmount(loanHeadroom)}
               </span>
             </p>
             <p>
               Credit:
-              <span class="font-semibold text-slate-100 tabular-nums">
+              <span class="text-fg font-mono font-semibold tabular-nums">
                 {bank.credit_score} · {bank.credit_label}
               </span>
             </p>
             <p class="sm:text-right">
-              <a href="/loans" class="text-sky-300 underline hover:text-sky-200">
+              <a href="/loans" class="text-accent hover:text-accent-hover underline">
                 Credit bands &amp; NPL details
               </a>
             </p>
           </div>
-          <p class="text-xs text-slate-400">
+          <p class="text-fg-muted text-xs">
             Requires at least one completed in-game delivery. Loan funds are sent to your wallet;
             repayment is deducted automatically from future earnings.
           </p>
         {:else if kind === 'donate'}
-          <p class="text-sm text-slate-400">
+          <p class="text-fg-muted text-sm">
             Available balance:
-            <span class="font-medium text-slate-200 tabular-nums">{formatAmount(bank.balance)}</span
-            >. Donations transfer from your checking account to the ASEAN Treasury.
+            <span class="text-fg font-mono font-medium tabular-nums">
+              {formatAmount(bank.balance)}
+            </span>. Donations transfer from your checking account to the ASEAN Treasury.
           </p>
         {:else}
-          <p class="text-sm text-slate-400">
+          <p class="text-fg-muted text-sm">
             Available balance reference:
-            <span class="font-medium text-slate-200 tabular-nums">{formatAmount(bank.balance)}</span
-            >. Burning removes cash permanently from your in-game wallet.
+            <span class="text-fg font-mono font-medium tabular-nums">
+              {formatAmount(bank.balance)}
+            </span>. Burning removes cash permanently from your in-game wallet.
           </p>
         {/if}
 
@@ -338,7 +340,7 @@
         >
           <input type="hidden" name="action" value={kind} />
           <div>
-            <label for={`${kind}-amount`} class="block text-sm text-slate-300">Amount</label>
+            <label for={`${kind}-amount`} class="text-fg-secondary block text-sm">Amount</label>
             <input
               id={`${kind}-amount`}
               data-testid={`${kind}-amount`}
@@ -351,32 +353,20 @@
               oninput={(e) => setActionAmount(kind, (e.currentTarget as HTMLInputElement).value)}
               disabled={previewBusy || confirmBusy}
               required
-              class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums"
+              class="input-field mt-1 w-full font-mono text-sm tabular-nums"
             />
           </div>
 
           {#if clientAmountError[kind]}
-            <p
-              data-testid={`${kind}-error`}
-              role="alert"
-              class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
-            >
+            <p data-testid={`${kind}-error`} role="alert" class="state-error">
               {clientAmountError[kind]}
             </p>
           {:else if form?.previewAction === kind && form.previewError}
-            <p
-              data-testid={`${kind}-error`}
-              role="alert"
-              class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
-            >
+            <p data-testid={`${kind}-error`} role="alert" class="state-error">
               {moneyErrorMessage(form.previewError)}
             </p>
           {:else if form?.moneyAction === kind && form.moneyError}
-            <p
-              data-testid={`${kind}-error`}
-              role="alert"
-              class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
-            >
+            <p data-testid={`${kind}-error`} role="alert" class="state-error">
               {moneyErrorMessage(form.moneyError)}
             </p>
           {/if}
@@ -385,17 +375,17 @@
             <p
               data-testid={`${kind}-success`}
               role="status"
-              class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+              class="border-ok bg-ok-soft text-ok border-l-2 px-3 py-2 text-sm"
             >
               {#if kind === 'loan'}
                 Loan of {formatAmount(form.moneyResult.amount)} approved (fee:
                 {formatAmount(form.moneyResult.fee ?? 0)}). New loan balance:
-                <span class="tabular-nums">
+                <span class="font-mono tabular-nums">
                   {formatAmount(form.moneyResult.loan_balance_after ?? 0)}
                 </span>.
               {:else if kind === 'donate'}
                 Donated {formatAmount(form.moneyResult.amount)} to the treasury. New balance:
-                <span class="tabular-nums">
+                <span class="font-mono tabular-nums">
                   {formatAmount(form.moneyResult.balance_after ?? 0)}
                 </span>.
               {:else}
@@ -409,10 +399,7 @@
             data-testid={`${kind}-preview-submit`}
             disabled={previewBusy || confirmBusy}
             aria-busy={previewBusy}
-            class="rounded-md px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 {kind ===
-            'burn'
-              ? 'bg-rose-600 text-white hover:bg-rose-500'
-              : 'bg-sky-500 text-slate-950 hover:bg-sky-400'}"
+            class={kind === 'burn' ? 'btn-danger' : 'btn-primary'}
           >
             {previewBusy
               ? 'Calculating…'
@@ -425,14 +412,14 @@
         </form>
       </div>
     {:else if activeTab === 'voucher'}
-      <div class="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+      <div class="bg-panel space-y-4 p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-lg font-semibold">Redeem Voucher</h3>
+          <h3 class="font-display text-fg text-lg font-semibold">Redeem Voucher</h3>
           <StatusBadge tone="ok" label="Offline-safe" />
         </div>
-        <p class="text-sm text-slate-400">
-          Enter a reward voucher code (e.g. <span class="font-mono text-slate-200">V-A3F8K2</span>)
-          to deposit funds directly into your bank account.
+        <p class="text-fg-muted text-sm">
+          Enter a reward voucher code (e.g. <span class="text-fg font-mono">V-A3F8K2</span>) to
+          deposit funds directly into your bank account.
         </p>
 
         <form
@@ -444,7 +431,7 @@
           use:enhance={onVoucherSubmit}
         >
           <div>
-            <label for="voucher-code" class="block text-sm text-slate-300">Voucher code</label>
+            <label for="voucher-code" class="text-fg-secondary block text-sm">Voucher code</label>
             <input
               id="voucher-code"
               data-testid="voucher-code"
@@ -455,16 +442,12 @@
               bind:value={voucherCode}
               disabled={voucherBusy}
               required
-              class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 uppercase"
+              class="input-field mt-1 w-full font-mono text-sm"
             />
           </div>
 
           {#if form?.voucherError}
-            <p
-              data-testid="voucher-error"
-              role="alert"
-              class="rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
-            >
+            <p data-testid="voucher-error" role="alert" class="state-error">
               {moneyErrorMessage(form.voucherError)}
             </p>
           {/if}
@@ -473,11 +456,13 @@
             <p
               data-testid="voucher-success"
               role="status"
-              class="rounded-md border border-emerald-900 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+              class="border-ok bg-ok-soft text-ok border-l-2 px-3 py-2 text-sm"
             >
               Redeemed voucher <span class="font-mono">{form.voucherResult.code}</span> for
               {formatAmount(form.voucherResult.amount)} ({form.voucherResult.reason}). New balance:
-              <span class="tabular-nums">{formatAmount(form.voucherResult.balance_after)}</span>.
+              <span class="font-mono tabular-nums">
+                {formatAmount(form.voucherResult.balance_after)}
+              </span>.
             </p>
           {/if}
 
@@ -486,7 +471,7 @@
             data-testid="voucher-submit"
             disabled={voucherBusy}
             aria-busy={voucherBusy}
-            class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+            class="btn-primary"
           >
             {voucherBusy ? 'Redeeming…' : 'Redeem Voucher'}
           </button>
@@ -520,33 +505,35 @@
       onCancel={closeModal}
     >
       <div class="space-y-3" data-testid="money-preview-summary">
-        <dl class="grid grid-cols-2 gap-2 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-          <dt class="text-slate-400">Amount</dt>
-          <dd class="text-right font-semibold text-slate-100 tabular-nums">
+        <dl class="border-rule bg-panel grid grid-cols-2 gap-2 border-t border-b p-3">
+          <dt class="text-fg-muted">Amount</dt>
+          <dd class="text-fg text-right font-mono font-semibold tabular-nums">
             {formatAmount(activePreview.amount)}
           </dd>
-          <dt class="text-slate-400">Fee</dt>
-          <dd data-testid="preview-fee" class="text-right tabular-nums">
+          <dt class="text-fg-muted">Fee</dt>
+          <dd data-testid="preview-fee" class="text-right font-mono tabular-nums">
             {formatAmount(activePreview.fee)}
           </dd>
-          <dt class="text-slate-400">Net to wallet / treasury</dt>
-          <dd data-testid="preview-net" class="text-right tabular-nums">
+          <dt class="text-fg-muted">Net to wallet / treasury</dt>
+          <dd data-testid="preview-net" class="text-right font-mono tabular-nums">
             {formatAmount(activePreview.net_amount)}
           </dd>
           {#if activePreview.action === 'loan' && activePreview.loan_balance_after != null}
-            <dt class="text-slate-400">Loan balance before</dt>
-            <dd class="text-right tabular-nums">
+            <dt class="text-fg-muted">Loan balance before</dt>
+            <dd class="text-right font-mono tabular-nums">
               {formatAmount(activePreview.loan_balance_before ?? 0)}
             </dd>
-            <dt class="text-slate-400">Loan balance after</dt>
-            <dd class="text-right font-semibold text-slate-100 tabular-nums">
+            <dt class="text-fg-muted">Loan balance after</dt>
+            <dd class="text-fg text-right font-mono font-semibold tabular-nums">
               {formatAmount(activePreview.loan_balance_after)}
             </dd>
           {:else}
-            <dt class="text-slate-400">Bank balance before</dt>
-            <dd class="text-right tabular-nums">{formatAmount(activePreview.balance_before)}</dd>
-            <dt class="text-slate-400">Bank balance after</dt>
-            <dd class="text-right font-semibold text-slate-100 tabular-nums">
+            <dt class="text-fg-muted">Bank balance before</dt>
+            <dd class="text-right font-mono tabular-nums">
+              {formatAmount(activePreview.balance_before)}
+            </dd>
+            <dt class="text-fg-muted">Bank balance after</dt>
+            <dd class="text-fg text-right font-mono font-semibold tabular-nums">
               {formatAmount(activePreview.balance_after)}
             </dd>
           {/if}
@@ -555,7 +542,7 @@
         {#if activePreview.warnings.length > 0}
           <ul
             data-testid="preview-warnings"
-            class="list-disc space-y-1 rounded-lg border border-amber-900/70 bg-amber-950/30 py-2 pr-3 pl-7 text-xs text-amber-200"
+            class="state-warning list-disc space-y-1 py-2 pr-3 pl-7 text-xs"
           >
             {#each activePreview.warnings as warning, idx (idx)}
               <li>{warning}</li>
