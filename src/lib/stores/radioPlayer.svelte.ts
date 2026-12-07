@@ -1,4 +1,4 @@
-export const RADIO_STREAM_URL = 'https://radio.aseanmotorclub.com/stream';
+export const RADIO_STREAM_URL = 'https://radio.aseanmotorclub.com:8443/stream';
 
 export interface RadioMetadataUpdate {
   songTitle?: string | null;
