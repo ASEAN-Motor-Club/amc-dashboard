@@ -1,6 +1,10 @@
 import { fail } from '@sveltejs/kit';
 import { radioEndpoints } from '$lib/api/endpoints/radio';
-import type { RadioActionResponse, RadioStateResponse } from '$lib/api/types/radio';
+import type {
+  RadioActionResponse,
+  RadioStateResponse,
+  RadioUserRequestsResponse,
+} from '$lib/api/types/radio';
 import { dashboardFetch, dashboardRequest, type DashboardRequestResult } from '$lib/server/api';
 import { selectedCharacterGuid } from '$lib/server/character';
 import type { Actions, PageServerLoad } from './$types';
@@ -9,9 +13,13 @@ const MAX_QUERY_LENGTH = 200;
 
 export const load: PageServerLoad = async ({ locals, parent }) => {
   const { selectedCharacter, capabilities } = await parent();
-  const radio = await dashboardFetch<RadioStateResponse>('/dashboard/radio', locals);
+  const [radio, myRequests] = await Promise.all([
+    dashboardFetch<RadioStateResponse>('/dashboard/radio', locals),
+    dashboardFetch<RadioUserRequestsResponse>('/dashboard/radio/my-requests', locals),
+  ]);
   return {
     radio,
+    myRequests,
     selectedCharacter,
     isAdmin: Boolean(capabilities?.admin),
   };

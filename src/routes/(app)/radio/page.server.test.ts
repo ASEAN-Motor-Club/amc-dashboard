@@ -8,6 +8,7 @@ import { createMeLoader } from '$lib/server/me';
 import { GUID_DRIVER, ME_PAYLOAD } from '../../../test/fixtures/dashboard';
 import { DEFAULT_CLAIMS, TEST_SECRET, signedCharacter } from '../../../test/session-fixture';
 import { actions, load } from './+page.server';
+import { GET as getMyRequests } from './my-requests/+server';
 import { GET as getStatus } from './status/+server';
 
 type RequestActionEvent = Parameters<typeof actions.request>[0];
@@ -16,6 +17,7 @@ type SkipActionEvent = Parameters<typeof actions.skip>[0];
 type TrendingActionEvent = Parameters<typeof actions.queueTrending>[0];
 type LoadEvent = Parameters<typeof load>[0];
 type StatusGetEvent = Parameters<typeof getStatus>[0];
+type MyRequestsGetEvent = Parameters<typeof getMyRequests>[0];
 
 const SESSION = { ...DEFAULT_CLAIMS, exp: 4_102_444_800 };
 
@@ -69,6 +71,7 @@ describe('/radio server load, actions, and status endpoint', () => {
     const fetchSpy = stubBackend(200, radioPayload);
 
     const result = (await load({
+      url: new URL('http://localhost/radio'),
       locals: { session: SESSION, me: createMeLoader({ session: SESSION }) },
       parent: async () => ({
         selectedCharacter: { guid: GUID_DRIVER, name: 'Driver' },
@@ -79,12 +82,17 @@ describe('/radio server load, actions, and status endpoint', () => {
           event_staff: false,
         },
       }),
-    } as unknown as LoadEvent)) as { isAdmin: boolean; radio: unknown };
+    } as unknown as LoadEvent)) as { isAdmin: boolean; radio: unknown; myRequests: unknown };
 
     expect(result.isAdmin).toBe(true);
     expect(result.radio).toEqual({ state: 'ok', data: radioPayload });
+    expect(result.myRequests).toEqual({ state: 'ok', data: radioPayload });
     expect(fetchSpy).toHaveBeenCalledWith(
       'https://api.test.invalid/api/dashboard/radio',
+      expect.objectContaining({ headers: expect.any(Headers) }),
+    );
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://api.test.invalid/api/dashboard/radio/my-requests',
       expect.objectContaining({ headers: expect.any(Headers) }),
     );
   });
@@ -204,5 +212,28 @@ describe('/radio server load, actions, and status endpoint', () => {
     } as unknown as StatusGetEvent);
     expect(resp.status).toBe(200);
     expect(await resp.json()).toEqual(payload);
+  });
+
+  it('proxies /radio/my-requests for per-user request history', async () => {
+    const myRequestsPayload = {
+      online: true,
+      requests: [
+        {
+          id: 1,
+          song_title: 'Deja Vu',
+          song_url: 'https://youtu.be/dejavu',
+          requester_name: 'Driver',
+          requested_at: '2026-12-07T08:00:00Z',
+          can_rerequest: false,
+          blocked_reason: 'recently_queued',
+        },
+      ],
+    };
+    stubBackend(200, myRequestsPayload);
+    const resp = await getMyRequests({
+      locals: { session: SESSION, me: createMeLoader({ session: SESSION }) },
+    } as unknown as MyRequestsGetEvent);
+    expect(resp.status).toBe(200);
+    expect(await resp.json()).toEqual(myRequestsPayload);
   });
 });

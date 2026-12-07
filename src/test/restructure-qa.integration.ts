@@ -325,6 +325,29 @@ const WAVE_MOCKS: Record<string, unknown> = {
     recent_requests: [],
     top_liked: [],
   },
+  '/api/dashboard/radio/my-requests': {
+    online: true,
+    requests: [
+      {
+        id: 1,
+        song_title: 'Midnight Highway',
+        song_url: 'https://youtu.be/midnight',
+        requester_name: 'TestDriver',
+        requested_at: '2026-12-07T08:00:00Z',
+        can_rerequest: false,
+        blocked_reason: 'now_playing',
+      },
+      {
+        id: 2,
+        song_title: 'Running in the 90s',
+        song_url: 'https://youtu.be/90s',
+        requester_name: 'TestDriver',
+        requested_at: '2026-12-01T08:00:00Z',
+        can_rerequest: true,
+        blocked_reason: null,
+      },
+    ],
+  },
   '/api/dashboard/assistance/status': {
     character_guid: GUID_DRIVER,
     character_name: 'TestDriver',

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { RadioStateResponse } from '$lib/api/types/radio';
+  import type { RadioStateResponse, RadioUserRequestsResponse } from '$lib/api/types/radio';
   import FetchError from '$lib/components/FetchError.svelte';
+  import MyRequestsList from '$lib/components/radio/MyRequestsList.svelte';
   import RequestHistory from '$lib/components/radio/RequestHistory.svelte';
   import SongRequestForm from '$lib/components/radio/SongRequestForm.svelte';
   import StudioPlayer from '$lib/components/radio/StudioPlayer.svelte';
@@ -15,9 +16,14 @@
   let { data, form = null }: { data: PageData; form?: ActionData | null } = $props();
 
   let polledRadio = $state<RadioStateResponse | null>(null);
+  let polledMyRequests = $state<RadioUserRequestsResponse | null>(null);
   let requestQuery = $state('');
 
   const activeRadio = $derived(polledRadio ?? (data.radio.state === 'ok' ? data.radio.data : null));
+  const activeMyRequests = $derived(
+    polledMyRequests?.requests ??
+      (data.myRequests?.state === 'ok' ? data.myRequests.data.requests : []),
+  );
 
   function syncPlayerMetadata(state: RadioStateResponse | null): void {
     if (!state) return;
@@ -34,13 +40,18 @@
 
   async function refreshRadioStatus(): Promise<void> {
     try {
-      const response = await fetch('/radio/status', {
-        headers: { Accept: 'application/json' },
-      });
-      if (!response.ok) return;
-      const nextState = (await response.json()) as RadioStateResponse;
-      polledRadio = nextState;
-      syncPlayerMetadata(nextState);
+      const [statusRes, myReqRes] = await Promise.all([
+        fetch('/radio/status', { headers: { Accept: 'application/json' } }),
+        fetch('/radio/my-requests', { headers: { Accept: 'application/json' } }),
+      ]);
+      if (statusRes.ok) {
+        const nextState = (await statusRes.json()) as RadioStateResponse;
+        polledRadio = nextState;
+        syncPlayerMetadata(nextState);
+      }
+      if (myReqRes.ok) {
+        polledMyRequests = (await myReqRes.json()) as RadioUserRequestsResponse;
+      }
     } catch {
       // Ignore transient poll errors; next interval will retry.
     }
@@ -63,7 +74,7 @@
 <section class="mx-auto max-w-5xl space-y-6">
   <PageHeader
     title="AMC Radio"
-    description="Live radio player, track requests, and listener voting."
+    description="Live radio player, track requests, your request history, and listener voting."
   />
 
   {#if data.radio.state !== 'ok' && !activeRadio}
@@ -84,6 +95,12 @@
       bind:query={requestQuery}
       selectedCharacter={data.selectedCharacter}
       {form}
+      onRequested={refreshRadioStatus}
+    />
+
+    <MyRequestsList
+      requests={activeMyRequests}
+      selectedCharacter={data.selectedCharacter}
       onRequested={refreshRadioStatus}
     />
 
