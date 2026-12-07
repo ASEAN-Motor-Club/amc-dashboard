@@ -34,6 +34,8 @@ export interface ChatMessage {
   /** Null when the message is already in the viewer's language. */
   translated_text: string | null;
   detected_language: string | null;
+  /** Origin of the message ('game' or 'discord'). */
+  source?: 'game' | 'discord' | string;
 }
 
 export interface ChatHistoryResponse {

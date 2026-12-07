@@ -150,4 +150,21 @@ describe('ChatFeed', () => {
     expect(originals).toHaveLength(1);
     expect(originals[0].textContent).toContain('Halo semua');
   });
+
+  it('CHAT-FEED-07 renders Discord source badge for Discord translation-channel messages', async () => {
+    const withDiscord: ChatRow[] = [
+      {
+        id: 21,
+        timestamp: '2026-11-30T10:05:00Z',
+        character_name: 'DiscordDriver',
+        text: 'Saya kirim sekarang',
+        translated_text: 'I am delivering now',
+        detected_language: 'id',
+        source: 'discord',
+      },
+    ];
+    await render(ChatFeed, { messages: withDiscord, targetLanguage: 'en' });
+    expect(page.getByTestId('chat-source-discord').elements()).toHaveLength(1);
+    expect(page.getByTestId('chat-source-discord').elements()[0].textContent).toContain('Discord');
+  });
 });
