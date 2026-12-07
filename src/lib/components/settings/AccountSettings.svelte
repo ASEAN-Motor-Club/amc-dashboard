@@ -19,10 +19,34 @@
   let {
     account,
     form = null,
+    discordStatus = null,
   }: {
     account: PlayerAccountResponse;
     form?: SettingsActionData | null;
+    discordStatus?: string | null;
   } = $props();
+
+  const discordStatusBanner = $derived.by(() => {
+    switch (discordStatus) {
+      case 'linked':
+        return {
+          tone: 'border-emerald-800 bg-emerald-950/60 text-emerald-200',
+          text: 'Discord account linked successfully.',
+        };
+      case 'already_linked':
+        return {
+          tone: 'border-rose-800 bg-rose-950/60 text-rose-200',
+          text: 'This Discord account is already linked to another AMC player.',
+        };
+      case 'link_failed':
+        return {
+          tone: 'border-rose-800 bg-rose-950/60 text-rose-200',
+          text: 'Could not link Discord account. Please try again.',
+        };
+      default:
+        return null;
+    }
+  });
 
   let selectedLanguage = $derived(form?.languageResult?.language ?? account.language);
   let pending = $state(false);
@@ -175,6 +199,37 @@
         </dd>
       </div>
     </dl>
+
+    {#if discordStatusBanner}
+      <p
+        role="status"
+        data-testid="discord-link-status"
+        class="mt-4 rounded-md border px-3 py-2 text-xs {discordStatusBanner.tone}"
+      >
+        {discordStatusBanner.text}
+      </p>
+    {/if}
+
+    {#if !account.verified}
+      <div
+        class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5"
+      >
+        <div>
+          <p class="text-sm font-medium text-slate-100">Link your Discord account</p>
+          <p class="mt-0.5 text-xs text-slate-400">
+            Connect Discord in one click without running /verify in game chat.
+          </p>
+        </div>
+        <a
+          href="/auth/discord/link"
+          data-sveltekit-reload
+          data-testid="link-discord-button"
+          class="rounded-md bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+        >
+          Link Discord account
+        </a>
+      </div>
+    {/if}
 
     {#if account.forced_name}
       <p
