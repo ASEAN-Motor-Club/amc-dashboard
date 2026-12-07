@@ -65,6 +65,14 @@ describe('/radio server load, actions, and status endpoint', () => {
         like_count: 5,
       },
       listeners: 8,
+      queued_songs: [
+        {
+          position: 1,
+          song_title: 'Gas Gas Gas',
+          song_url: 'https://youtu.be/gas',
+          requester_name: 'Bravo',
+        },
+      ],
       recent_requests: [],
       top_liked: [],
     };

@@ -3,6 +3,7 @@
   import type { RadioStateResponse, RadioUserRequestsResponse } from '$lib/api/types/radio';
   import FetchError from '$lib/components/FetchError.svelte';
   import MyRequestsList from '$lib/components/radio/MyRequestsList.svelte';
+  import QueuedSongsList from '$lib/components/radio/QueuedSongsList.svelte';
   import RequestHistory from '$lib/components/radio/RequestHistory.svelte';
   import SongRequestForm from '$lib/components/radio/SongRequestForm.svelte';
   import StudioPlayer from '$lib/components/radio/StudioPlayer.svelte';
@@ -90,6 +91,8 @@
       {form}
       onActionComplete={refreshRadioStatus}
     />
+
+    <QueuedSongsList queue={activeRadio.queued_songs ?? []} />
 
     <SongRequestForm
       bind:query={requestQuery}
