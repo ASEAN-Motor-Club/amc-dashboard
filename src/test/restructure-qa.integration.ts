@@ -797,7 +797,7 @@ describe('restructure QA: desktop and mobile layout & accessibility', () => {
       await page.waitForFunction((id) => document.documentElement.dataset.theme === id, themeId);
 
       // Reload to verify SSR hooks.server.ts injects the persisted cookie theme cleanly
-      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.reload({ waitUntil: 'networkidle' });
       const ssrTheme = await page.evaluate(() => ({
         theme: document.documentElement.dataset.theme,
         font: getComputedStyle(document.body).fontFamily,
