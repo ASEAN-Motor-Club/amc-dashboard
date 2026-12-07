@@ -37,3 +37,20 @@ export interface RadioActionResponse {
   vote?: string | null;
   like_count?: number | null;
 }
+
+export type RadioBlockedReason = 'now_playing' | 'recently_queued' | 'radio_offline' | null;
+
+export interface RadioUserRequest {
+  id?: number | null;
+  song_title: string;
+  song_url?: string | null;
+  requester_name: string | null;
+  requested_at: string | null;
+  can_rerequest: boolean;
+  blocked_reason?: RadioBlockedReason | string | null;
+}
+
+export interface RadioUserRequestsResponse {
+  online: boolean;
+  requests: RadioUserRequest[];
+}
