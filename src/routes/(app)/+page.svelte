@@ -18,10 +18,6 @@
 
   const failed = $derived(page.url.searchParams.get('auth') === 'failed');
 
-  const discordName = $derived(
-    data.me?.state === 'ok' ? (data.me.data.discord_name ?? 'club member') : 'club member',
-  );
-
   // Each headline number prefers the endpoint that owns it and falls back to
   // the summary so a single failure still leaves a plausible strip.
   const balance = $derived(data.bank?.state === 'ok' ? data.bank.data.balance : null);
@@ -56,6 +52,11 @@
     (data.summary?.state === 'ok' ? data.summary.data.character_name : null) ??
       (data.bank?.state === 'ok' ? data.bank.data.character_name : null),
   );
+  const discordName = $derived(
+    data.me?.state === 'ok'
+      ? (data.me.data.discord_name ?? characterName ?? data.session?.name ?? 'club member')
+      : 'club member',
+  );
 
   const communityData = $derived(data.community?.state === 'ok' ? data.community.data : null);
   const radioData = $derived(data.radio?.state === 'ok' ? data.radio.data : null);
@@ -86,15 +87,26 @@
     {/if}
 
     <div>
-      <a
-        href="/auth/login?next=%2F"
-        data-sveltekit-reload
-        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
-      >
-        Sign in with Discord
-      </a>
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href="/auth/steam/login?next=%2F"
+          data-sveltekit-reload
+          data-testid="steam-login-button"
+          class="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-3 font-medium text-slate-950 transition hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+        >
+          Sign in with Steam
+        </a>
+        <a
+          href="/auth/login?next=%2F"
+          data-sveltekit-reload
+          data-testid="discord-login-button"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+        >
+          Sign in with Discord
+        </a>
+      </div>
       <p class="mt-3 text-sm text-slate-300">
-        Club membership is checked from your Discord guilds.
+        Sign in with Steam directly (no Discord required), or use Discord with club membership.
       </p>
     </div>
   </main>

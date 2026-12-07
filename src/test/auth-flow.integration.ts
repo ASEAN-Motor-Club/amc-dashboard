@@ -12,6 +12,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ME_PAYLOAD, OTHER_PLAYER_CANARY } from './fixtures/dashboard';
 import {
   routeDiscordAuthorization,
+  routeDiscordLinkAuthorization,
+  routeSteamAuthorization,
   startMockBackend,
   type MockBackend,
   type MockBackendOptions,
@@ -280,5 +282,41 @@ describe('dashboard auth (browser)', () => {
     } finally {
       delete backendOptions.meStatus;
     }
+  });
+
+  it('completes Steam OpenID login and one-click Link Discord on /settings', async () => {
+    await page.context().clearCookies();
+    await routeSteamAuthorization(page, appUrl);
+    await routeDiscordLinkAuthorization(page, appUrl);
+
+    await page.goto(`${appUrl}/`, { waitUntil: 'networkidle' });
+    const steamBtn = page.getByTestId('steam-login-button');
+    await steamBtn.waitFor({ state: 'visible' });
+    await steamBtn.click();
+
+    await page.waitForURL(`${appUrl}/`, { timeout: 15_000 });
+    await page.getByRole('heading', { name: 'Overview' }).waitFor({ state: 'visible' });
+    await page.getByTestId('steam-avatar-badge').waitFor({ state: 'visible' });
+    expect(
+      backend.requests.some((r) => r.method === 'GET' && r.path === '/api/auth/steam/callback'),
+    ).toBe(true);
+
+    // Navigate to /settings and link Discord in one click
+    await page.goto(`${appUrl}/settings`, { waitUntil: 'domcontentloaded' });
+    const linkBtn = page.getByTestId('link-discord-button');
+    await linkBtn.waitFor({ state: 'visible' });
+    await linkBtn.click();
+
+    await page.waitForURL(`${appUrl}/settings?discord=linked`, { timeout: 15_000 });
+    await page.getByTestId('discord-link-status').waitFor({ state: 'visible' });
+    expect(await page.getByTestId('discord-link-status').textContent()).toContain(
+      'Discord account linked successfully.',
+    );
+    expect(
+      backend.requests.some((r) => r.method === 'POST' && r.path === '/api/auth/discord/link'),
+    ).toBe(true);
+
+    await page.unroute('**/auth/steam/login**');
+    await page.unroute('**/auth/discord/link**');
   });
 });

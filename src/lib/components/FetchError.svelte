@@ -13,7 +13,7 @@
       case 'unauthorized':
         return `Sign in to view your ${resource}.`;
       case 'not_linked':
-        return 'Your Discord account is not linked to a player yet. Run /verify in Discord to link your character.';
+        return 'Your account is not linked to an AMC player profile yet. If you signed in with Steam, join the AMC Motor Town server at least once. If you signed in with Discord, sign in with Steam to link Discord in Settings or run /verify.';
       case 'not_member':
         return 'Dashboard access requires club membership.';
       case 'error':

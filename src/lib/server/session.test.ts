@@ -174,4 +174,32 @@ describe('signed state and session cookies', () => {
       verifyLegacyCharacter(signCharacter('a1b2c3d4e5f60718293a4b5c6d7e8f90', SECRET), SECRET),
     ).toBeNull();
   });
+
+  it('round-trips link state mode and steam provider in session claims', () => {
+    const linkState = signState('link-state', '/settings', SECRET, STATE_TTL, 'link');
+    expect(verifyState(linkState, SECRET)).toMatchObject({
+      state: 'link-state',
+      next: '/settings',
+      mode: 'link',
+    });
+
+    const steamSession = signSession(
+      {
+        sub: '76561198012345678',
+        name: 'Steam Driver',
+        avatar: null,
+        provider: 'steam',
+        member: true,
+        jwt: 'steam.jwt.value',
+      },
+      SECRET,
+    );
+    expect(verifySession(steamSession, SECRET)).toMatchObject({
+      sub: '76561198012345678',
+      name: 'Steam Driver',
+      avatar: null,
+      provider: 'steam',
+      member: true,
+    });
+  });
 });

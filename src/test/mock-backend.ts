@@ -50,6 +50,12 @@ export interface RecordedRequest {
 export interface MockBackendOptions {
   /** Non-200 status for POST /auth/discord/token. */
   tokenStatus?: number;
+  /** Non-200 status for POST /auth/discord/link. */
+  linkStatus?: number;
+  /** Non-200 status for GET /auth/steam/callback. */
+  steamCallbackStatus?: number;
+  /** Override GET /dashboard/player payload. */
+  playerAccount?: Record<string, unknown>;
   /** Non-200 status for GET /dashboard/me. */
   meStatus?: number;
   /** Body of the error JSON returned with meStatus. */
@@ -122,6 +128,95 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
             avatar: null,
           },
         });
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/auth/discord/link') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        if (options.linkStatus && options.linkStatus !== 200) {
+          return json(options.linkStatus, {
+            error: options.linkStatus === 409 ? 'discord_already_linked' : 'discord_link_failed',
+          });
+        }
+        return json(200, {
+          session_token: makeBackendJwt({ member: true }),
+          steam_id: 765611980000001,
+          discord_user: {
+            id: SYNTHETIC_DISCORD_ID,
+            username: 'synthetic_member',
+            global_name: ME_PAYLOAD.discord_name,
+            avatar: null,
+          },
+          player: {
+            unique_id: 765611980000001,
+            discord_name: ME_PAYLOAD.discord_name,
+            display_name: ME_PAYLOAD.discord_name,
+            verified: true,
+          },
+        });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/auth/steam/login') {
+        const state = url.searchParams.get('state') ?? '';
+        const redirect = new URL('https://steamcommunity.com/openid/login');
+        redirect.searchParams.set('openid.mode', 'checkid_setup');
+        redirect.searchParams.set(
+          'openid.return_to',
+          `https://dashboard.aseanmotorclub.com/auth/steam/callback${state ? `?state=${state}` : ''}`,
+        );
+        return json(200, { redirect_url: redirect.toString() });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/auth/steam/callback') {
+        if (options.steamCallbackStatus && options.steamCallbackStatus !== 200) {
+          return json(options.steamCallbackStatus, { error: 'steam_validation_failed' });
+        }
+        return json(200, {
+          session_token: makeBackendJwt({ member: true }),
+          steam_id: 765611980000001,
+          player: {
+            unique_id: 765611980000001,
+            discord_name: null,
+            display_name: 'Steam Driver',
+            verified: false,
+          },
+        });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/dashboard/player') {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
+          return json(401, { detail: 'missing credentials' });
+        }
+        return json(
+          200,
+          options.playerAccount ?? {
+            player_id: 765611980000001,
+            language: 'en-gb',
+            language_label: 'English',
+            available_languages: [
+              { code: 'en-gb', label: 'English' },
+              { code: 'id', label: 'Bahasa Indonesia' },
+              { code: 'zh-hans', label: '简体中文' },
+            ],
+            discord_user_id: null,
+            discord_name: null,
+            verified: false,
+            member: true,
+            social_score: 10,
+            login_streak: 3,
+            job_streak: 1,
+            longest_job_streak: 2,
+            forced_name: null,
+            characters: [],
+            capabilities: {
+              admin: false,
+              police_on_duty: false,
+              gov_employee: false,
+              event_staff: false,
+            },
+          },
+        );
       }
 
       if (req.method === 'GET' && url.pathname === '/api/dashboard/me') {
@@ -360,6 +455,64 @@ export async function routeDiscordAuthorization(page: Page, appUrl: string): Pro
     const callback = new URL('/auth/callback', appUrl);
     callback.searchParams.set('code', 'synthetic-authorization-code');
     callback.searchParams.set('state', state);
+
+    const headers: Record<string, string> = { location: callback.toString() };
+    const setCookies = upstream
+      .headersArray()
+      .filter((header) => header.name.toLowerCase() === 'set-cookie')
+      .map((header) => header.value);
+    if (setCookies.length) headers['set-cookie'] = setCookies.join(', ');
+    await route.fulfill({ status: 302, headers });
+  });
+}
+
+export async function routeDiscordLinkAuthorization(page: Page, appUrl: string): Promise<void> {
+  await page.route('**/auth/discord/link**', async (route) => {
+    const upstream = await route.fetch({ maxRedirects: 0 });
+    const location = upstream.headers()['location'] ?? '';
+    if (!location || !location.startsWith('https://discord.com/')) {
+      await route.fulfill({ status: 404, body: 'missing discord link redirect' });
+      return;
+    }
+    const state = new URL(location).searchParams.get('state') ?? '';
+    const callback = new URL('/auth/callback', appUrl);
+    callback.searchParams.set('code', 'synthetic-link-code');
+    callback.searchParams.set('state', state);
+
+    const headers: Record<string, string> = { location: callback.toString() };
+    const setCookies = upstream
+      .headersArray()
+      .filter((header) => header.name.toLowerCase() === 'set-cookie')
+      .map((header) => header.value);
+    if (setCookies.length) headers['set-cookie'] = setCookies.join(', ');
+    await route.fulfill({ status: 302, headers });
+  });
+}
+
+export async function routeSteamAuthorization(page: Page, appUrl: string): Promise<void> {
+  await page.route('**/auth/steam/login**', async (route) => {
+    const upstream = await route.fetch({ maxRedirects: 0 });
+    const location = upstream.headers()['location'] ?? '';
+    if (!location) {
+      await route.fulfill({ status: 404, body: 'client-side navigation to /auth/steam/login' });
+      return;
+    }
+    const redirectUrl = new URL(location);
+    const returnTo = new URL(redirectUrl.searchParams.get('openid.return_to') ?? '');
+    const callback = new URL('/auth/steam/callback', appUrl);
+    const state = returnTo.searchParams.get('state') ?? '';
+    if (state) callback.searchParams.set('state', state);
+    callback.searchParams.set('openid.mode', 'id_res');
+    callback.searchParams.set(
+      'openid.claimed_id',
+      'https://steamcommunity.com/openid/id/76561198012345678',
+    );
+    callback.searchParams.set(
+      'openid.identity',
+      'https://steamcommunity.com/openid/id/76561198012345678',
+    );
+    callback.searchParams.set('openid.op_endpoint', 'https://steamcommunity.com/openid/login');
+    callback.searchParams.set('openid.return_to', returnTo.toString());
 
     const headers: Record<string, string> = { location: callback.toString() };
     const setCookies = upstream

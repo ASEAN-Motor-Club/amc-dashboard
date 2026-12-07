@@ -108,13 +108,23 @@
         <LiveStatusPill />
         <RadioMiniPlayer />
         <LocaleSwitcher {locale} />
-        <img
-          src={avatarUrl(data.session.sub, data.session.avatar)}
-          alt=""
-          width="32"
-          height="32"
-          class="h-8 w-8 shrink-0 rounded-full bg-slate-800"
-        />
+        {#if data.session.provider === 'steam' && !data.session.avatar}
+          <span
+            data-testid="steam-avatar-badge"
+            aria-hidden="true"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sky-700/70 bg-slate-800 text-xs font-semibold text-sky-200"
+          >
+            {(data.session.name || 'ST').slice(0, 2).toUpperCase()}
+          </span>
+        {:else}
+          <img
+            src={avatarUrl(data.session.sub, data.session.avatar)}
+            alt=""
+            width="32"
+            height="32"
+            class="h-8 w-8 shrink-0 rounded-full bg-slate-800"
+          />
+        {/if}
         <span class="max-w-[28vw] truncate text-sm text-slate-300 sm:max-w-[40vw]"
           >{data.session.name}</span
         >

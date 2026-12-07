@@ -131,6 +131,7 @@ export const load: LayoutServerLoad = async ({ cookies, locals, url }) => {
       sub: locals.session.sub,
       name: locals.session.name,
       avatar: locals.session.avatar,
+      provider: locals.session.provider ?? 'discord',
       member: locals.session.member,
     },
     characters: selectable,

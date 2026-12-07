@@ -13,14 +13,16 @@ export const CHARACTER_TTL = SESSION_TTL;
 export interface StatePayload {
   state: string;
   next: string;
+  mode?: 'login' | 'link';
   exp: number;
 }
 
 export interface SessionPayload {
-  /** Discord user id. */
+  /** Discord user id or SteamID64. */
   sub: string;
   name: string;
   avatar: string | null;
+  provider?: 'discord' | 'steam';
   member: boolean;
   /** Backend JWT. Server-side only; used as a Bearer header by dashboardFetch. */
   jwt: string;
@@ -70,8 +72,11 @@ export function signState(
   next: string,
   secret: string,
   ttl: number = STATE_TTL,
+  mode?: 'login' | 'link',
 ): string {
-  return sign({ state, next, exp: nowSeconds() + ttl }, secret);
+  const payload: Record<string, unknown> = { state, next, exp: nowSeconds() + ttl };
+  if (mode) payload.mode = mode;
+  return sign(payload, secret);
 }
 
 export function verifyState(cookie: string | undefined, secret: string): StatePayload | null {

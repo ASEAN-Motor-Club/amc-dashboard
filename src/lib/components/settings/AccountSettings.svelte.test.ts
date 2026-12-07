@@ -57,4 +57,38 @@ it('renders language selector, Discord identity, and quick links', async () => {
   expect(page.getByTestId('language-save-button').element()).toBeDisabled();
   await userEvent.click(page.getByTestId('language-option-id'));
   expect(page.getByTestId('language-save-button').element()).toBeEnabled();
+  expect(page.getByTestId('link-discord-button').query()).toBeNull();
+});
+
+it('shows one-click Link Discord button when unverified and linked banner', async () => {
+  await render(AccountSettings, {
+    account: {
+      ...ACCOUNT,
+      discord_user_id: null,
+      discord_name: null,
+      verified: false,
+    },
+    discordStatus: 'linked',
+  });
+
+  const btn = page.getByTestId('link-discord-button').element();
+  expect(btn.getAttribute('href')).toBe('/auth/discord/link');
+  expect(page.getByTestId('discord-link-status').element().textContent).toContain(
+    'Discord account linked successfully.',
+  );
+});
+
+it('renders conflict banner when discord link fails with already_linked', async () => {
+  await render(AccountSettings, {
+    account: {
+      ...ACCOUNT,
+      discord_user_id: null,
+      discord_name: null,
+      verified: false,
+    },
+    discordStatus: 'already_linked',
+  });
+  expect(page.getByTestId('discord-link-status').element().textContent).toContain(
+    'already linked to another AMC player',
+  );
 });
