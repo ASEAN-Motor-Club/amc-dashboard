@@ -42,11 +42,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
   const [latestStatus, history, players, activeEventsRaw, dashboardEvents] = await Promise.all([
     fetchPublic<ServerStatusSample>('/v1/server/status/'),
-    fetchPublic<ServerStatusSample[]>(`/v1/server/status/history/?hours=${hours}&limit=288`),
+    fetchPublic<ServerStatusSample[]>(`/v1/server/status/history/?hours=${hours}&limit=96`),
     fetchPublic<ActivePlayer[]>('/players/'),
     fetchPublic<{ active_events?: ActiveWorldEvent[] }>('/active_events'),
     locals.session
-      ? dashboardFetch<{ live?: LiveGameEventSummary[] }>('/dashboard/events', locals)
+      ? dashboardFetch<{ live?: LiveGameEventSummary[] }>(
+          '/dashboard/events?live_only=true',
+          locals,
+        )
       : Promise.resolve(null),
   ]);
 

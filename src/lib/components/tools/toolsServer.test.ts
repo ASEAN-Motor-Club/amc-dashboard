@@ -6,6 +6,7 @@ import {
   load as powerLoad,
 } from '../../../routes/(app)/power/+page.server';
 import { load as statusLoad } from '../../../routes/(app)/status/+page.server';
+import { GET as statusHistoryGet } from '../../../routes/(app)/status/history/+server';
 import {
   actions as travelActions,
   load as travelLoad,
@@ -241,11 +242,13 @@ describe('power, travel, and status server loaders/actions', () => {
 
   it('loads server status, handles 204 empty state, and degrades roster errors cleanly', async () => {
     vi.stubEnv('PUBLIC_API_BASE', 'https://api.test.invalid/api');
+    const seen: string[] = [];
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: string | URL | Request) => {
         const url =
           typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        seen.push(url);
         if (url.endsWith('/v1/server/status/')) {
           return new Response(null, { status: 204 });
         }
@@ -257,6 +260,14 @@ describe('power, travel, and status server loaders/actions', () => {
         }
         if (url.endsWith('/active_events')) {
           return new Response(JSON.stringify({ active_events: [] }), { status: 200 });
+        }
+        if (url.includes('/dashboard/events')) {
+          return new Response(
+            JSON.stringify({ live: [{ id: 1, name: 'GP', state_label: 'Live' }] }),
+            {
+              status: 200,
+            },
+          );
         }
         return new Response('{}', { status: 404 });
       }),
@@ -276,5 +287,86 @@ describe('power, travel, and status server loaders/actions', () => {
     expect(out.latestStatus.state).toBe('empty');
     expect(out.players).toEqual({ state: 'error', status: 503 });
     expect(out.activeEvents).toEqual({ state: 'ok', data: [] });
+    expect(seen).toContain(
+      'https://api.test.invalid/api/v1/server/status/history/?hours=6&limit=96',
+    );
+
+    const authed = (await statusLoad({
+      locals: makeLocals(),
+      url: new URL('http://localhost/status?hours=72'),
+    } as unknown as Parameters<typeof statusLoad>[0])) as {
+      hours: number;
+      liveEvents: { id: number; name: string }[];
+    };
+    expect(authed.hours).toBe(72);
+    expect(authed.liveEvents).toEqual([{ id: 1, name: 'GP', state_label: 'Live' }]);
+    expect(seen).toContain('https://api.test.invalid/api/dashboard/events?live_only=true');
+  });
+
+  it('proxies /status/history with validated hours, limit=96, and matching error statuses', async () => {
+    vi.stubEnv('PUBLIC_API_BASE', 'https://api.test.invalid/api');
+    const seen: string[] = [];
+    let mode: 'ok' | 'empty' | 'error' | 'throw' = 'ok';
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        seen.push(url);
+        if (mode === 'throw') throw new Error('network down');
+        if (mode === 'empty') return new Response(null, { status: 204 });
+        if (mode === 'error') return new Response('unavailable', { status: 503 });
+        return new Response(
+          JSON.stringify([
+            {
+              timestamp: '2026-12-06T12:00:00Z',
+              num_players: 4,
+              fps: 30,
+              used_memory: 1024,
+              fd_total: 100,
+              fd_max_num: 50,
+            },
+          ]),
+          { status: 200 },
+        );
+      }),
+    );
+
+    const okRes = await statusHistoryGet({
+      url: new URL('http://localhost/status/history?hours=72'),
+    } as unknown as Parameters<typeof statusHistoryGet>[0]);
+    expect(okRes.status).toBe(200);
+    expect(await okRes.json()).toHaveLength(1);
+    expect(seen[0]).toBe(
+      'https://api.test.invalid/api/v1/server/status/history/?hours=72&limit=96',
+    );
+
+    const invalidHoursRes = await statusHistoryGet({
+      url: new URL('http://localhost/status/history?hours=999'),
+    } as unknown as Parameters<typeof statusHistoryGet>[0]);
+    expect(invalidHoursRes.status).toBe(200);
+    expect(seen[1]).toBe(
+      'https://api.test.invalid/api/v1/server/status/history/?hours=24&limit=96',
+    );
+
+    mode = 'empty';
+    const emptyRes = await statusHistoryGet({
+      url: new URL('http://localhost/status/history?hours=6'),
+    } as unknown as Parameters<typeof statusHistoryGet>[0]);
+    expect(emptyRes.status).toBe(200);
+    expect(await emptyRes.json()).toEqual([]);
+
+    mode = 'error';
+    const errRes = await statusHistoryGet({
+      url: new URL('http://localhost/status/history?hours=6'),
+    } as unknown as Parameters<typeof statusHistoryGet>[0]);
+    expect(errRes.status).toBe(503);
+
+    mode = 'throw';
+    const throwRes = await statusHistoryGet({
+      url: new URL('http://localhost/status/history?hours=6'),
+    } as unknown as Parameters<typeof statusHistoryGet>[0]);
+    expect(throwRes.status).toBe(502);
   });
 });
