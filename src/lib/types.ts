@@ -40,6 +40,7 @@ export interface ChatHistoryResponse {
   /** Target locale the backend translated into (10 supported chat target codes). */
   target_language: string;
   messages: ChatMessage[];
+  has_pending_translations?: boolean;
 }
 
 /** Contract of GET /dashboard/settings and PATCH /dashboard/settings/language. */

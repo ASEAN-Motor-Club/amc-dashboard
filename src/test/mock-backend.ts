@@ -342,8 +342,20 @@ export async function startMockBackend(options: MockBackendOptions = {}): Promis
           });
         }
         if (target !== 'en') {
+          const cachedOnly = url.searchParams.get('cached_only') === 'true';
+          if (cachedOnly && target === 'ko') {
+            return json(200, {
+              target_language: target,
+              has_pending_translations: true,
+              messages: CHAT_PAYLOAD.messages.map((msg) => ({
+                ...msg,
+                translated_text: null,
+              })),
+            });
+          }
           return json(200, {
             target_language: target,
+            has_pending_translations: false,
             messages: CHAT_PAYLOAD.messages.map((msg) => ({
               ...msg,
               translated_text: `[${target}] ${msg.text}`,

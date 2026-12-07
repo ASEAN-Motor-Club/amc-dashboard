@@ -124,21 +124,22 @@ export async function dashboardRequest<T>(
 export async function dashboardFetch<T>(
   path: string,
   locals: RequestLocals,
-  init: RequestInit = {},
+  init: DashboardRequestInit = {},
 ): Promise<DashboardResult<T>> {
   const jwt = locals.session?.jwt;
   if (!jwt) return { state: 'unauthorized' };
   if (!path.startsWith('/')) return { state: 'error', status: 400 };
 
-  const headers = new Headers(init.headers);
+  const { timeoutMs, ...fetchInit } = init;
+  const headers = new Headers(fetchInit.headers);
   headers.set('Authorization', `Bearer ${jwt}`);
 
   let response: Response;
   try {
     response = await fetch(`${getEnv().PUBLIC_API_BASE}${path}`, {
-      ...init,
+      ...fetchInit,
       headers,
-      signal: withTimeoutSignal(init.signal),
+      signal: withTimeoutSignal(fetchInit.signal, timeoutMs),
     });
   } catch {
     return { state: 'error', status: 502 };

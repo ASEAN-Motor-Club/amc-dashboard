@@ -620,6 +620,30 @@ describe('live chat page (browser)', () => {
       .toContain('Sends as typed');
   });
 
+  it('CHAT-W-08 initial SSR uses cached_only and hydrates pending translations in background', async () => {
+    await page.goto(`${appUrl}/chat?target=ko`, { waitUntil: 'domcontentloaded' });
+    await expect
+      .poll(() => page.getByTestId('chat-log').textContent(), { timeout: 5000 })
+      .toContain('[ko] Halo semua, ada job ke Pelabuhan?');
+
+    const ssrCachedCalls = backend.requests.filter(
+      (request) =>
+        request.method === 'GET' &&
+        request.path === '/api/dashboard/chat' &&
+        new URLSearchParams(request.query).get('target') === 'ko' &&
+        new URLSearchParams(request.query).get('cached_only') === 'true',
+    );
+    const fullHydrateCalls = backend.requests.filter(
+      (request) =>
+        request.method === 'GET' &&
+        request.path === '/api/dashboard/chat' &&
+        new URLSearchParams(request.query).get('target') === 'ko' &&
+        !new URLSearchParams(request.query).has('cached_only'),
+    );
+    expect(ssrCachedCalls.length).toBeGreaterThanOrEqual(1);
+    expect(fullHydrateCalls.length).toBeGreaterThanOrEqual(1);
+  });
+
   it('CHAT-W-02 an empty feed renders the empty state, not a blank panel', async () => {
     responses.chat = { status: 200, body: CHAT_EMPTY_PAYLOAD };
     await page.goto(`${appUrl}/chat`, { waitUntil: 'domcontentloaded' });
