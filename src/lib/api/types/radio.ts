@@ -20,10 +20,18 @@ export interface RadioTopLikedTrack {
   like_count: number;
 }
 
+export interface RadioQueuedSong {
+  position: number;
+  song_title: string;
+  song_url?: string | null;
+  requester_name: string | null;
+}
+
 export interface RadioStateResponse {
   online: boolean;
   now_playing: RadioNowPlaying | null;
   listeners: number;
+  queued_songs?: RadioQueuedSong[];
   recent_requests: RadioRecentRequest[];
   top_liked: RadioTopLikedTrack[];
 }

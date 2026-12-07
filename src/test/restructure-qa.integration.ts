@@ -323,6 +323,14 @@ const WAVE_MOCKS: Record<string, unknown> = {
       like_count: 4,
     },
     listeners: 7,
+    queued_songs: [
+      {
+        position: 1,
+        song_title: 'Gas Gas Gas',
+        song_url: 'https://youtu.be/gas',
+        requester_name: 'Bravo',
+      },
+    ],
     recent_requests: [],
     top_liked: [],
   },
