@@ -66,6 +66,7 @@ export interface RadioUserRequestsResponse {
 export interface RadioPlaylistSummary {
   id: number;
   discord_id?: string | null;
+  author_name?: string | null;
   name: string;
   song_count: number;
   created_at?: string | null;

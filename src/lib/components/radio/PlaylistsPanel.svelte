@@ -419,7 +419,14 @@
               : 'bg-surface hover:bg-surface-muted text-fg'}"
             onclick={() => selectPlaylist(pl.id)}
           >
-            <span class="min-w-0 truncate text-sm font-medium">{pl.name}</span>
+            <div class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium">{pl.name}</span>
+              {#if activeTab === 'community'}
+                <span class="text-fg-muted block truncate text-xs">
+                  by {pl.author_name || 'Community listener'}
+                </span>
+              {/if}
+            </div>
             <span class="text-fg-muted shrink-0 font-mono text-xs">
               {pl.song_count}
               {pl.song_count === 1 ? 'track' : 'tracks'}
@@ -466,7 +473,8 @@
                   {detail.songs.length}
                   {detail.songs.length === 1 ? 'track' : 'tracks'}
                   {#if !detail.is_owner}
-                    <span aria-hidden="true">·</span> Community playlist
+                    <span aria-hidden="true">·</span> Community playlist by {detail.playlist
+                      .author_name || 'Community listener'}
                   {/if}
                 </p>
               {/if}
