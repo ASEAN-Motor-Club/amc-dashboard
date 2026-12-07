@@ -47,8 +47,8 @@ export const load: PageServerLoad = async ({ cookies, locals, parent, url }) => 
   const explicitTarget = queryTarget ?? cookieTarget;
 
   const chatUrl = explicitTarget
-    ? `/dashboard/chat?limit=50&target=${encodeURIComponent(explicitTarget)}`
-    : '/dashboard/chat?limit=50';
+    ? `/dashboard/chat?limit=50&cached_only=true&target=${encodeURIComponent(explicitTarget)}`
+    : '/dashboard/chat?limit=50&cached_only=true';
 
   const [chat, settings, me, presenceResult] = await Promise.all([
     dashboardFetch<ChatHistoryResponse>(chatUrl, locals),

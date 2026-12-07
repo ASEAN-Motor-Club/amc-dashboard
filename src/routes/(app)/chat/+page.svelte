@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto, invalidateAll } from '$app/navigation';
+  import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { onMount, untrack } from 'svelte';
   import ChatFeed from '$lib/components/chat/ChatFeed.svelte';
@@ -37,7 +37,7 @@
     type PreviewSnapshot,
   } from '$lib/chat/composer';
   import { fetchPreview, patchLanguage, sendMessage } from '$lib/chat/transport';
-  import type { ChatRow } from '$lib/types';
+  import type { ChatHistoryResponse, ChatRow } from '$lib/types';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -79,11 +79,22 @@
     error: null,
   });
 
-  const history = $derived<ChatRow[]>(data.chat.state === 'ok' ? data.chat.data.messages : []);
+  let hydratedChat = $state.raw<{ ssrRef: typeof data.chat; data: ChatHistoryResponse } | null>(
+    null,
+  );
+  let hydrating = $state(false);
+  let historyReqId = 0;
+
+  const activeChat = $derived(
+    hydratedChat && hydratedChat.ssrRef === data.chat
+      ? hydratedChat.data
+      : data.chat.state === 'ok'
+        ? data.chat.data
+        : null,
+  );
+  const history = $derived<ChatRow[]>(activeChat ? activeChat.messages : []);
   const targetLanguage = $derived(
-    data.chat.state === 'ok'
-      ? normalizeLanguage(data.chat.data.target_language)
-      : languageState.selected,
+    activeChat ? normalizeLanguage(activeChat.target_language) : languageState.selected,
   );
   const messages = $derived(buildFeed(history, live, local));
   const filteredMessages = $derived(filterChatMessages(messages, filterQuery));
@@ -116,6 +127,36 @@
 
   const submission = createSubmissionTracker(() => crypto.randomUUID());
 
+  async function loadTranslatedHistory(
+    target: ChatTargetCode,
+    options: { resetLive?: boolean } = {},
+  ): Promise<void> {
+    const reqId = ++historyReqId;
+    const ssrRef = data.chat;
+    hydrating = true;
+    try {
+      const response = await fetch(`/chat/history?target=${encodeURIComponent(target)}`, {
+        headers: { accept: 'application/json' },
+      });
+      if (!response.ok) return;
+      const payload = (await response.json()) as ChatHistoryResponse;
+      if (reqId !== historyReqId) return;
+      if (options.resetLive) {
+        // SSE rows carry the old translation target; reset only on explicit target change.
+        live = [];
+        nearBottom = true;
+        seenCount = 0;
+      }
+      hydratedChat = { ssrRef, data: payload };
+    } catch {
+      // Keep SSR cached messages visible if background hydration fails.
+    } finally {
+      if (reqId === historyReqId) {
+        hydrating = false;
+      }
+    }
+  }
+
   const language = createLanguageController({
     initial: initialTarget,
     save: async (code) => {
@@ -129,21 +170,12 @@
       }
       return outcome.ok;
     },
-    reload: async () => {
-      // SSE rows carry the old translation target; the reloaded history is
-      // the authoritative feed in the new language.
-      live = [];
-      nearBottom = true;
-      seenCount = 0;
+    reload: async (next) => {
+      await loadTranslatedHistory(next, { resetLive: true });
       if (page.url.searchParams.has('target')) {
         const cleanUrl = new URL(page.url);
         cleanUrl.searchParams.delete('target');
-        await goto(cleanUrl.pathname + cleanUrl.search, {
-          replaceState: true,
-          invalidateAll: true,
-        });
-      } else {
-        await invalidateAll();
+        replaceState(cleanUrl.pathname + cleanUrl.search, page.state);
       }
     },
     onChange: (snapshot) => {
@@ -278,16 +310,21 @@
         .split(';')
         .some((part) => part.trim().startsWith(`${CHAT_TARGET_COOKIE}=`));
       const savedRead = parseChatTarget(localStorage.getItem(CHAT_TARGET_STORAGE_KEY));
-      if (
+      const restoringSaved = Boolean(
         savedRead &&
         !hasTargetCookie &&
         !page.url.searchParams.has('target') &&
-        savedRead !== serverTarget
-      ) {
+        savedRead !== serverTarget,
+      );
+      if (restoringSaved && savedRead) {
         void language.select(savedRead);
+      } else if (data.chat.state === 'ok' && data.chat.data.has_pending_translations) {
+        void loadTranslatedHistory(initialTarget, { resetLive: false });
       }
     } catch {
-      // Ignore storage/cookie access failures.
+      if (data.chat.state === 'ok' && data.chat.data.has_pending_translations) {
+        void loadTranslatedHistory(initialTarget, { resetLive: false });
+      }
     }
 
     return () => preview.dispose();
@@ -435,7 +472,7 @@
           </button>
         {/if}
 
-        {#if languageState.saving}
+        {#if languageState.saving || hydrating}
           <span
             class="text-fg-muted font-mono text-xs"
             role="status"
