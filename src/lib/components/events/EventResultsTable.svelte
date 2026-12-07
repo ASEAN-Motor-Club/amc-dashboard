@@ -9,10 +9,16 @@
     results,
     eventState = 3,
     emptyMessage = 'No participants recorded for this event yet.',
+    showAttempts = false,
+    showPoints = false,
+    showRunLink = false,
   }: {
     results: readonly EventResultRow[];
     eventState?: number;
     emptyMessage?: string;
+    showAttempts?: boolean;
+    showPoints?: boolean;
+    showRunLink?: boolean;
   } = $props();
 </script>
 
@@ -25,10 +31,19 @@
         <th scope="col">Pos</th>
         <th scope="col">Driver</th>
         <th scope="col">Vehicle</th>
+        {#if showAttempts}
+          <th scope="col">Runs</th>
+        {/if}
         <th scope="col">Laps</th>
         <th scope="col">Total Time</th>
         <th scope="col">Best Lap</th>
         <th scope="col">Gap</th>
+        {#if showPoints}
+          <th scope="col">Points</th>
+        {/if}
+        {#if showRunLink}
+          <th scope="col">Best Run</th>
+        {/if}
         <th scope="col">Status</th>
       </tr>
     </thead>
@@ -47,6 +62,11 @@
             </div>
           </td>
           <td class="text-fg-secondary">{row.vehicle_name ?? row.vehicle_key ?? '—'}</td>
+          {#if showAttempts}
+            <td class="text-fg-secondary font-mono tabular-nums">
+              {row.runs_count ?? row.attempts_count ?? 1}
+            </td>
+          {/if}
           <td class="text-fg-secondary font-mono tabular-nums">{row.laps}</td>
           <td class="text-fg font-mono font-medium tabular-nums">
             {formatRaceTime(row.total_time ?? row.net_time)}
@@ -57,6 +77,25 @@
           <td class="text-fg-muted font-mono tabular-nums">
             {formatGapMs(row.gap_ms, row.position)}
           </td>
+          {#if showPoints}
+            <td class="text-accent font-mono font-semibold tabular-nums">
+              {row.points ?? '—'}
+            </td>
+          {/if}
+          {#if showRunLink}
+            <td class="text-xs">
+              {#if row.game_event_id}
+                <a
+                  href={`/events/${row.game_event_id}`}
+                  class="text-accent hover:text-accent-hover hover:underline"
+                >
+                  {row.game_event_name ?? `Run #${row.game_event_id}`}
+                </a>
+              {:else}
+                <span class="text-fg-muted">—</span>
+              {/if}
+            </td>
+          {/if}
           <td>
             <div class="flex flex-wrap gap-1">
               {#if row.disqualified}

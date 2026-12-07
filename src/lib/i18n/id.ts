@@ -35,6 +35,7 @@ export const id: MessageCatalog = {
   'nav.events': 'Acara',
   'nav.eventDetail': 'Detail acara',
   'nav.eventControl': 'Kontrol acara',
+  'nav.scheduledEventDetail': 'Detail acara klub',
   'nav.assistance': 'Bantuan Jalan',
   'nav.rescue': 'Penyelamatan',
   'nav.police': 'Kepolisian',

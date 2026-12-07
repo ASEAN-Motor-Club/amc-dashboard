@@ -2,7 +2,9 @@ export type EventLegality = 'legal' | 'illegal';
 
 export type EventControlAction = 'setup' | 'countdown' | 'grid' | 'staggered';
 
-export type EventsTabId = 'live' | 'upcoming' | 'past' | 'championships';
+export type EventsTabId = 'club' | 'live' | 'past' | 'championships';
+
+export type ScheduledEventStatus = 'upcoming' | 'active' | 'completed';
 
 export interface EventTTClassSummary {
   id: number;
@@ -20,6 +22,7 @@ export interface EventStandingPreview {
   disqualified: boolean;
   net_time: number | null;
   best_lap_time: number | null;
+  points?: number | null;
 }
 
 export interface LiveEventSummary {
@@ -48,6 +51,7 @@ export interface LiveEventSummary {
 export interface UpcomingEventSummary {
   id: number;
   name: string;
+  status?: ScheduledEventStatus;
   start_time: string;
   end_time: string | null;
   description: string;
@@ -57,9 +61,20 @@ export interface UpcomingEventSummary {
   race_setup_hash: string | null;
   championship: { id: number; name: string } | null;
   tt_class: EventTTClassSummary | null;
+  allowed_vehicle_types?: string[];
   discord_event_id: string | null;
   discord_thread_id: string | null;
   discord_url: string | null;
+}
+
+export interface ScheduledEventSummary extends UpcomingEventSummary {
+  status: ScheduledEventStatus;
+  run_count: number;
+  live_run_count: number;
+  participant_count: number;
+  winner_name: string | null;
+  best_time: number | null;
+  podium: EventStandingPreview[];
 }
 
 export interface PastEventSummary {
@@ -91,6 +106,8 @@ export interface ChampionshipSummary {
 export interface EventListResponse {
   live: LiveEventSummary[];
   upcoming: UpcomingEventSummary[];
+  active_scheduled?: ScheduledEventSummary[];
+  past_scheduled?: ScheduledEventSummary[];
   past: PastEventSummary[];
   championships: ChampionshipSummary[];
 }
@@ -123,6 +140,52 @@ export interface EventResultRow {
   wrong_engine: boolean;
   wrong_vehicle: boolean;
   team: EventTeamInfo | null;
+  game_event_id?: number | null;
+  game_event_name?: string | null;
+  attempts_count?: number;
+  runs_count?: number;
+  points?: number | null;
+}
+
+export interface ScheduledEventRunSummary {
+  id: number;
+  guid: string;
+  name: string;
+  state: number;
+  state_label: string;
+  start_time: string;
+  last_updated: string;
+  race_legality: EventLegality;
+  track_name: string | null;
+  num_laps: number;
+  participant_count: number;
+  winner_name: string | null;
+  best_time: number | null;
+  best_lap_time: number | null;
+  podium: EventStandingPreview[];
+}
+
+export interface ScheduledEventDetailResponse {
+  id: number;
+  name: string;
+  status: ScheduledEventStatus;
+  start_time: string | null;
+  end_time: string | null;
+  description: string;
+  time_trial: boolean;
+  championship: { id: number; name: string } | null;
+  tt_class: EventTTClassSummary | null;
+  allowed_vehicle_types: string[];
+  discord_event_id: string | null;
+  discord_thread_id: string | null;
+  discord_url: string | null;
+  race_setup: EventRaceSetup | null;
+  run_count: number;
+  live_run_count: number;
+  participant_count: number;
+  fastest_lap: FastestLapSummary | null;
+  rankings: EventResultRow[];
+  runs: ScheduledEventRunSummary[];
 }
 
 export interface FastestLapSummary {
